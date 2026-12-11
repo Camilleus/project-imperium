@@ -72,6 +72,8 @@ public class BuildConfigurationTests
         foreach (string os in new[] { "ubuntu-latest", "windows-latest", "macos-latest" }) Assert.Contains(os, yml);
         Assert.Contains("check_test_count.py", yml);
         Assert.Contains("test_check_test_count.py", yml);
+        Assert.Contains("compare_probe_outputs.py", yml);
+        Assert.Contains("Imperium.DeterminismProbe", yml);
         Assert.Contains("TreatWarningsAsErrors", File.ReadAllText(Path.Combine(RoslynHarness.RepoRoot, "Directory.Build.props")));
         Assert.DoesNotContain("continue-on-error", yml);
     }

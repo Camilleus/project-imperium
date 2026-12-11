@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MIN_TESTS: 20
+  MIN_TESTS: 350
 
 jobs:
   build-test:
@@ -35,17 +35,48 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify test gate rejects missing tests
+      - name: Verify CI gates reject bad input
         shell: bash
-        run: python tools/ci/test_check_test_count.py
+        run: |
+          python tools/ci/test_check_test_count.py
+          python tools/ci/test_compare_probe_outputs.py
       - name: Test
         run: dotnet test Imperium.sln -c Release --no-build --logger "trx;LogFilePrefix=results" --results-directory TestResults
       - name: Enforce test count
         shell: bash
         run: python tools/ci/check_test_count.py TestResults --min-tests "$MIN_TESTS" --min-projects 2
+      - name: Determinism probe
+        shell: bash
+        run: |
+          mkdir -p ProbeOutput
+          dotnet --info > ProbeOutput/dotnet-info.txt
+          dotnet run --project src/Imperium.DeterminismProbe -c Release --no-build -- --out ProbeOutput/probe.txt
+          tail -n 25 ProbeOutput/probe.txt | grep -v " tick=" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-results-${{ matrix.os }}
           path: TestResults
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.os }}
+          path: ProbeOutput
+          if-no-files-found: warn
+
+  probe-compare:
+    name: probe-compare (cross-platform)
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: probe-*
+          path: probes
+      - name: Compare probe outputs across operating systems
+        run: python tools/ci/compare_probe_outputs.py probes/probe-ubuntu-latest/probe.txt probes/probe-windows-latest/probe.txt probes/probe-macos-latest/probe.txt --expect 3

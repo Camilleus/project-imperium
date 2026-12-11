@@ -33,7 +33,7 @@ class CompareTests(unittest.TestCase):
 
     def write(self, name, text):
         p = self.dir / name
-        p.write_text(text)
+        p.write_bytes(text.encode("utf-8"))
         return p
 
     def test_identical_outputs_pass(self):

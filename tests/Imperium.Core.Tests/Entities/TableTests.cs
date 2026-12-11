@@ -212,4 +212,61 @@ public class TableTests
         }
         Assert.Equal(Run(), Run());
     }
+
+    [Fact]
+    public void RemovingTheLastAllocatedId_DoesNotMakeItReusable()
+    {
+        Table<Kind, Row> t = NewTable();
+        Id<Kind> first = t.Add(new Row { A = 1 });
+        Id<Kind> last = t.Add(new Row { A = 2 });
+        t.Remove(last);
+        Assert.Equal(2, t.LastAllocatedId);
+        Id<Kind> next = t.Add(new Row { A = 3 });
+        Assert.Equal(3, next.Value);
+        Assert.False(t.IsAlive(last));
+        Assert.True(t.IsAlive(first));
+        Assert.True(t.IsAlive(next));
+    }
+
+    [Fact]
+    public void RemovingEveryRow_ThenAdding_ContinuesTheSequence()
+    {
+        Table<Kind, Row> t = NewTable();
+        var ids = Enumerable.Range(0, 5).Select(_ => t.Add(new Row())).ToList();
+        foreach (Id<Kind> id in ids) t.Remove(id);
+        Assert.Equal(0, t.Count);
+        Assert.Equal(5, t.LastAllocatedId);
+        Assert.Equal(6, t.Add(new Row()).Value);
+        Assert.Equal(new[] { 6 }, t.AliveIds().Select(i => i.Value).ToArray());
+    }
+
+    [Fact]
+    public void AllocatedIds_AreStrictlyIncreasing_UnderInterleavedAddAndRemove()
+    {
+        Table<Kind, Row> t = NewTable();
+        var seen = new HashSet<int>();
+        int previous = 0;
+        for (int i = 0; i < 2000; i++)
+        {
+            Id<Kind> id = t.Add(new Row { A = i });
+            Assert.True(id.Value > previous);
+            Assert.True(seen.Add(id.Value));
+            previous = id.Value;
+            if (i % 2 == 0) t.Remove(id);
+            if (i % 7 == 0 && i > 10) previous = Math.Max(previous, t.LastAllocatedId);
+        }
+        Assert.Equal(2000, t.LastAllocatedId);
+    }
+
+    /// <summary>The only public way to observe the backing array is a ref held across <c>Remove</c>; it must see a cleared row.</summary>
+    [Fact]
+    public void Remove_ClearsTheStoredRow()
+    {
+        Table<Kind, Row> t = NewTable();
+        Id<Kind> id = t.Add(new Row { A = 7, B = 8 });
+        ref Row observer = ref t.Get(id);
+        t.Remove(id);
+        Assert.Equal(0, observer.A);
+        Assert.Equal(0L, observer.B);
+    }
 }

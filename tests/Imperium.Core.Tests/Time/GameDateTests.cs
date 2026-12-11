@@ -68,20 +68,26 @@ public class GameDateTests
     }
 
     [Theory]
-    [InlineData(0, 1, 1)]
     [InlineData(0, 0, 1)]
     [InlineData(0, 13, 1)]
     [InlineData(0, 1, 0)]
     [InlineData(0, 1, 31)]
     [InlineData(0, -1, 1)]
+    [InlineData(0, int.MinValue, 1)]
+    [InlineData(0, 1, int.MaxValue)]
     public void From_InvalidMonthOrDay_Throws(long year, int month, int day)
     {
-        if (month is >= 1 and <= 12 && day is >= 1 and <= 30)
-        {
-            _ = GameDate.From(year, month, day);
-            return;
-        }
         Assert.Throws<ArgumentOutOfRangeException>(() => GameDate.From(year, month, day));
+    }
+
+    [Theory]
+    [InlineData(0, 1, 1, 0L)]
+    [InlineData(0, 12, 30, 359L)]
+    [InlineData(1, 1, 1, 360L)]
+    [InlineData(-1, 12, 30, -1L)]
+    public void From_BoundaryMonthAndDay_Accepted(long year, int month, int day, long totalDays)
+    {
+        Assert.Equal(totalDays, GameDate.From(year, month, day).TotalDays);
     }
 
     [Fact]

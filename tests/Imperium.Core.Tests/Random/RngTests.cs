@@ -243,4 +243,95 @@ public class RngTests
         for (int i = 0; i < n; i++) if (rng.Chance(1, 4)) hits++;
         Assert.InRange(hits, 9_500, 10_500);
     }
+
+    private const ulong Gamma = 0x9E3779B97F4A7C15UL;
+
+    private static ulong InvertXorShiftRight(ulong y, int shift)
+    {
+        ulong x = y;
+        for (int i = 0; i < 64 / shift + 1; i++) x = y ^ (x >> shift);
+        return x;
+    }
+
+    private static ulong InverseOddMultiplier(ulong c)
+    {
+        ulong inv = c;
+        for (int i = 0; i < 6; i++) inv *= 2 - c * inv;
+        return inv;
+    }
+
+    private static ulong InverseMix(ulong y)
+    {
+        y = InvertXorShiftRight(y, 31);
+        y *= InverseOddMultiplier(0x94D049BB133111EBUL);
+        y = InvertXorShiftRight(y, 27);
+        y *= InverseOddMultiplier(0xBF58476D1CE4E5B9UL);
+        return InvertXorShiftRight(y, 30);
+    }
+
+    /// <summary>Seed for which the first NextUInt64 returns <paramref name="firstOutput"/> (SplitMix64 output = Mix(seed + gamma)).</summary>
+    private static ulong SeedProducingFirstOutput(ulong firstOutput) => InverseMix(firstOutput) - Gamma;
+
+    [Fact]
+    public void InverseMix_RoundTripsThroughPublicApi()
+    {
+        foreach (ulong target in new[] { 0UL, 1UL, ulong.MaxValue, 0x0123456789ABCDEFUL, 0xFFFFFFFF00000000UL })
+        {
+            var rng = new Rng(SeedProducingFirstOutput(target));
+            Assert.Equal(target, rng.NextUInt64());
+        }
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(3)]
+    [InlineData(7)]
+    [InlineData(int.MaxValue)]
+    public void NextInt_RejectsDrawsAboveTheUnbiasedLimit_AndRedraws(int bound)
+    {
+        ulong max = ulong.MaxValue;
+        ulong limit = max - max % (ulong)bound - 1;
+        foreach (ulong rejected in new[] { limit + 1, max })
+        {
+            ulong seed = SeedProducingFirstOutput(rejected);
+            var reference = new Rng(seed);
+            reference.NextUInt64();
+            ulong second = reference.NextUInt64();
+            Assert.True(second <= limit, "test precondition: the redraw must be acceptable");
+
+            var rng = new Rng(seed);
+            int result = rng.NextInt(bound);
+
+            Assert.Equal((int)(second % (ulong)bound), result);
+            Assert.Equal(reference.NextUInt64(), rng.NextUInt64());
+        }
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(7)]
+    [InlineData(int.MaxValue)]
+    public void NextInt_AcceptsTheLimitItself_WithoutRedraw(int bound)
+    {
+        ulong max = ulong.MaxValue;
+        ulong limit = max - max % (ulong)bound - 1;
+        ulong seed = SeedProducingFirstOutput(limit);
+        var rng = new Rng(seed);
+        Assert.Equal((int)(limit % (ulong)bound), rng.NextInt(bound));
+        var afterOneDraw = new Rng(seed);
+        afterOneDraw.NextUInt64();
+        Assert.Equal(afterOneDraw.NextUInt64(), rng.NextUInt64());
+    }
+
+    [Fact]
+    public void Chance_RedrawsOnRejection_LikeNextInt()
+    {
+        ulong max = ulong.MaxValue;
+        ulong seed = SeedProducingFirstOutput(max);
+        var expected = new Rng(seed);
+        bool viaNextInt = expected.NextInt(10) < 4;
+        var actual = new Rng(seed);
+        Assert.Equal(viaNextInt, actual.Chance(4, 10));
+        Assert.Equal(expected.NextUInt64(), actual.NextUInt64());
+    }
 }

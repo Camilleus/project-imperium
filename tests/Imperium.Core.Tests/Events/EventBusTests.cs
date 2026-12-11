@@ -227,4 +227,34 @@ public class EventBusTests
         }
         Assert.Equal(Run(), Run());
     }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Size = 64)]
+    private struct Fat
+    {
+        public long A;
+    }
+
+    /// <summary>Delivered events must not be retained: memory after many publish/flush cycles stays bounded.</summary>
+    [Fact]
+    public void DeliveredEvents_AreNotRetained_AcrossManyFlushes()
+    {
+        var bus = new EventBus();
+        long delivered = 0;
+        bus.Subscribe<Fat>(_ => delivered++);
+
+        static void Cycle(EventBus b)
+        {
+            for (int i = 0; i < 10_000; i++) b.Publish(new Fat { A = i });
+            b.Flush();
+        }
+
+        Cycle(bus);
+        Cycle(bus);
+        long baseline = GC.GetTotalMemory(forceFullCollection: true);
+        for (int i = 0; i < 100; i++) Cycle(bus);
+        long after = GC.GetTotalMemory(forceFullCollection: true);
+
+        Assert.Equal(1_020_000, delivered);
+        Assert.True(after - baseline < 8_000_000, $"memory grew by {after - baseline} bytes (a retained 1M-event backlog would be 64 MB)");
+    }
 }

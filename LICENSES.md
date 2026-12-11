@@ -12,7 +12,8 @@ Project Imperium uses different licenses for different kinds of material.
 
 ## Notes
 
+- Third-party software and its licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); copyright attribution for this project is in [NOTICE](NOTICE).
 - No third-party assets are included. Before any asset or dataset is added, its license and origin must be recorded in the pull request.
-- Godot Engine is MIT licensed; its license does not restrict the license of a game built with it. Distributed builds must include Godot's and its dependencies' license notices.
+- Godot Engine is MIT licensed; its license does not restrict the license of a game built with it. Distributed builds must include Godot's and its dependencies' license notices (see THIRD_PARTY_NOTICES.md).
 - Names, logos and the "Project Imperium" title are not licensed for use as trademarks beyond describing this project.
 - Where this file and a license file inside a directory disagree, the license file in that directory wins.

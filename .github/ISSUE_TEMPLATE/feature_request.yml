@@ -1,0 +1,21 @@
+name: Feature or design proposal
+description: Propose a gameplay feature, system or architecture change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Reference the relevant design documents and ADRs, and say which layer or module it touches.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and trade-offs

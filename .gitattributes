@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.cs text diff=csharp
+*.sln text eol=crlf
+*.csproj text
+*.tscn text
+*.tres text
+*.gd text
+*.json text
+*.md text diff=markdown
+*.po text
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.import text

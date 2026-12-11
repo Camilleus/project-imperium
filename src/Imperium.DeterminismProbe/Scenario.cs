@@ -19,13 +19,14 @@ public sealed class Scenario
     public const int InitialSettlements = 12;
     public const int InitialMerchants = 20;
     public const int RegionCount = 3;
+    public const int MaxSettlements = 32;
+    private const int CapacityPerFertilityUnit = 20_000;
 
     private const long AbandonmentThreshold = 600;
     private const uint SysSetup = 0;
     private const uint SysWeather = 1;
     private const uint SysTrade = 2;
     private const uint SysHarvest = 3;
-    private const uint SysTax = 4;
     private const uint SysCensus = 5;
 
     private static readonly Fixed[] Seasonal = BuildSeasonal();
@@ -43,6 +44,15 @@ public sealed class Scenario
     private long _foundings;
     private long _abandonments;
     private long _trades;
+    private readonly Quantity _initialGrain;
+    private readonly long _initialPopulation;
+    private Quantity _grainProduced;
+    private Quantity _grainEaten;
+    private Quantity _grainSpoiled;
+    private Quantity _grainDestroyed;
+    private long _populationGrowth;
+    private long _populationFamineLoss;
+    private long _populationAbandoned;
 
     public Scenario(ulong seed)
     {
@@ -72,6 +82,8 @@ public sealed class Scenario
         }
         RecomputeRadii();
         _initialMoney = TotalMoney();
+        _initialGrain = TotalGrain();
+        _initialPopulation = TotalPopulation();
 
         _bus.Subscribe<FamineEvent>(OnFamine);
         _bus.Subscribe<RevoltEvent>(OnRevolt);
@@ -93,52 +105,55 @@ public sealed class Scenario
         _bus.Flush();
     }
 
-    public ulong Hash(long tick)
+    public ulong Hash(long tick) => ScenarioDigest.Compute(Snapshot(tick));
+
+    public ScenarioSnapshot Snapshot(long tick)
     {
-        var h = new StateHasher();
-        h.Add(tick);
-        h.Add(_weather);
-        h.Add(_crown);
-        h.Add(_famines);
-        h.Add(_revolts);
-        h.Add(_chronicle);
-        foreach (Id<SettlementKind> id in _settlements.AliveIds())
-        {
-            ref Settlement s = ref _settlements.Get(id);
-            h.Add(id.Value);
-            h.Add(s.Population);
-            h.Add(s.Treasury);
-            h.Add(s.Grain);
-            h.Add(s.Fertility);
-            h.Add(s.Unrest);
-            h.Add(s.Radius);
-            h.Add(s.Region);
-        }
-        foreach (Id<MerchantKind> id in _merchants.AliveIds())
-        {
-            ref Merchant m = ref _merchants.Get(id);
-            h.Add(id.Value);
-            h.Add(m.Home.Value);
-            h.Add(m.Cash);
-            h.Add(m.Stock);
-        }
-        return h.Value;
+        var settlements = new List<KeyValuePair<Id<SettlementKind>, Settlement>>(_settlements.Count);
+        foreach (Id<SettlementKind> id in _settlements.AliveIds()) settlements.Add(new(id, _settlements.Get(id)));
+        var merchants = new List<KeyValuePair<Id<MerchantKind>, Merchant>>(_merchants.Count);
+        foreach (Id<MerchantKind> id in _merchants.AliveIds()) merchants.Add(new(id, _merchants.Get(id)));
+        var header = new ScenarioHeader(
+            tick, _weather, _crown, _famines, _revolts, _chronicle, _trades, _foundings, _abandonments,
+            _settlements.LastAllocatedId, _merchants.LastAllocatedId);
+        return new ScenarioSnapshot(header, settlements, merchants);
     }
 
-    /// <summary>Returns the first violated invariant, or null.</summary>
+    /// <summary>
+    /// Returns the first violated invariant, or null. Besides range checks it verifies three double-entry ledgers that are kept
+    /// at the mutation sites and compared with the summed state: money, grain and population balance exactly.
+    /// </summary>
     public string? CheckInvariants()
     {
         if (TotalMoney() != _initialMoney) return $"money not conserved: {TotalMoney()} != {_initialMoney}";
-        if (_settlements.Count != AliveSettlements().Count) return "settlement count does not match alive ids";
-        foreach (Id<SettlementKind> id in _settlements.AliveIds())
+
+        Quantity expectedGrain = _initialGrain + _grainProduced - _grainEaten - _grainSpoiled - _grainDestroyed;
+        if (TotalGrain() != expectedGrain) return $"grain ledger broken: stock {TotalGrain()} != {expectedGrain}";
+
+        long expectedPopulation = _initialPopulation + _populationGrowth - _populationFamineLoss - _populationAbandoned;
+        if (TotalPopulation() != expectedPopulation) return $"population ledger broken: {TotalPopulation()} != {expectedPopulation}";
+
+        List<Id<SettlementKind>> alive = AliveSettlements();
+        if (_settlements.Count != alive.Count) return "settlement count does not match alive ids";
+        if (_settlements.Count != InitialSettlements + _foundings - _abandonments) return "settlement count does not match foundings and abandonments";
+        if (_settlements.LastAllocatedId != InitialSettlements + _foundings) return "settlement ids were reused or skipped";
+        if (_settlements.Count > MaxSettlements) return "settlement cap exceeded";
+        for (int i = 1; i < alive.Count; i++)
+        {
+            if (alive[i].Value <= alive[i - 1].Value) return "alive ids are not strictly ascending";
+        }
+        if (_merchants.Count != InitialMerchants || _merchants.LastAllocatedId != InitialMerchants) return "merchant table changed";
+
+        foreach (Id<SettlementKind> id in alive)
         {
             ref Settlement s = ref _settlements.Get(id);
             if (s.Population < 0) return $"{id} negative population";
             if (s.Treasury < Money.Zero) return $"{id} negative treasury";
             if (s.Grain < Quantity.Zero) return $"{id} negative grain";
             if (s.Unrest < Fixed.Zero || s.Unrest > Fixed.One) return $"{id} unrest out of [0,1]";
-            if (s.Fertility < Fixed.Zero) return $"{id} negative fertility";
+            if (s.Fertility < Fixed.FromRatio(50, 100) || s.Fertility > Fixed.FromRatio(150, 100)) return $"{id} fertility out of [0.5,1.5]";
             if (s.Region is < 0 or >= RegionCount) return $"{id} invalid region";
+            if (s.Population > Capacity(s) * 2L) return $"{id} population {s.Population} far above capacity";
         }
         foreach (Id<MerchantKind> id in _merchants.AliveIds())
         {
@@ -147,9 +162,11 @@ public sealed class Scenario
             if (m.Stock < Quantity.Zero) return $"{id} negative stock";
         }
         if (_crown < Money.Zero) return "negative crown balance";
-        if (_weather < Fixed.Zero || _weather > Fixed.FromInt(2)) return "weather out of range";
+        if (_weather < Fixed.FromRatio(30, 100) || _weather > Fixed.FromRatio(120, 100)) return "weather out of [0.3,1.2]";
         return null;
     }
+
+    private static int Capacity(in Settlement s) => (Fixed.FromInt(CapacityPerFertilityUnit) * s.Fertility).ToIntTruncated();
 
     private static Fixed[] BuildSeasonal()
     {
@@ -229,16 +246,23 @@ public sealed class Scenario
             Quantity need = Quantity.FromUnits(s.Population).MulRatio(7, 20);
             Quantity spoiled = s.Grain.MulRatio(1, 10);
             s.Grain = s.Grain + produced - spoiled;
+            _grainProduced += produced;
+            _grainSpoiled += spoiled;
 
             if (s.Grain >= need)
             {
                 s.Grain -= need;
+                _grainEaten += need;
                 Fixed rate = Fixed.FromRatio(rng.NextInt(25), 1000);
-                s.Population = checked(s.Population + (Fixed.FromInt(checked((int)s.Population)) * rate).ToIntTruncated());
+                Fixed room = Fixed.One - Fixed.FromRatio(s.Population, Math.Max(1, Capacity(s)));
+                long growth = (Fixed.FromInt(checked((int)s.Population)) * rate * room).ToIntTruncated();
+                s.Population += growth;
+                _populationGrowth += growth;
                 s.Unrest = Fixed.Max(Fixed.Zero, s.Unrest - Fixed.FromRatio(2, 100));
             }
             else
             {
+                _grainEaten += s.Grain;
                 s.Grain = Quantity.Zero;
                 _bus.Publish(new FamineEvent(id));
             }
@@ -280,38 +304,40 @@ public sealed class Scenario
     {
         if (tick > 0 && Frequency.IsDue(Tier.Yearly, tick, 0))
         {
-            Rng rng = Rng.Derive(_seed, SysCensus, tick, 0);
             foreach (Id<SettlementKind> id in AliveSettlements())
             {
+                Rng rng = Rng.Derive(_seed, SysCensus, tick, (uint)id.Value);
                 ref Settlement parent = ref _settlements.Get(id);
-                if (parent.Population >= 2000 && rng.Chance(1, 3))
+                if (_settlements.Count >= MaxSettlements || parent.Population < 2000 || !rng.Chance(1, 3)) continue;
+
+                long childPopulation = parent.Population / 3;
+                Money childMoney = parent.Treasury.MulRatio(1, 3);
+                Quantity childGrain = parent.Grain.MulRatio(1, 3);
+                var child = new Settlement
                 {
-                    long childPopulation = parent.Population / 3;
-                    Money childMoney = parent.Treasury.MulRatio(1, 3);
-                    Quantity childGrain = parent.Grain.MulRatio(1, 3);
-                    var child = new Settlement
-                    {
-                        Population = childPopulation,
-                        Treasury = childMoney,
-                        Grain = childGrain,
-                        Fertility = Fixed.FromRatio(50 + rng.NextInt(100), 100),
-                        Unrest = Fixed.Zero,
-                        Radius = Fixed.Zero,
-                        Region = parent.Region,
-                    };
-                    parent.Population -= childPopulation;
-                    parent.Treasury -= childMoney;
-                    parent.Grain -= childGrain;
-                    _settlements.Add(child);
-                    _foundings++;
-                    _bus.Publish(new ChronicleEvent(tick, 1));
-                }
+                    Population = childPopulation,
+                    Treasury = childMoney,
+                    Grain = childGrain,
+                    Fertility = Fixed.FromRatio(50 + rng.NextInt(101), 100),
+                    Unrest = Fixed.Zero,
+                    Radius = Fixed.Zero,
+                    Region = parent.Region,
+                };
+                parent.Population -= childPopulation;
+                parent.Treasury -= childMoney;
+                parent.Grain -= childGrain;
+                _settlements.Add(child);
+                _foundings++;
+                _bus.Publish(new ChronicleEvent(tick, 1));
             }
 
             foreach (Id<SettlementKind> id in AliveSettlements())
             {
-                if (_settlements.Get(id).Population >= AbandonmentThreshold) continue;
-                _crown += _settlements.Get(id).Treasury;
+                Settlement s = _settlements.Get(id);
+                if (s.Population >= AbandonmentThreshold) continue;
+                _crown += s.Treasury;
+                _populationAbandoned += s.Population;
+                _grainDestroyed += s.Grain;
                 _settlements.Remove(id);
                 _abandonments++;
                 _bus.Publish(new ChronicleEvent(tick, 2));
@@ -329,6 +355,7 @@ public sealed class Scenario
         ref Settlement s = ref _settlements.Get(e.Settlement);
         long lost = (Fixed.FromInt(checked((int)s.Population)) * Fixed.FromRatio(4, 100)).ToIntTruncated();
         s.Population -= lost;
+        _populationFamineLoss += lost;
         s.Unrest = Fixed.Min(Fixed.One, s.Unrest + Fixed.FromRatio(15, 100));
         if (s.Unrest > Fixed.FromRatio(1, 2)) _bus.Publish(new RevoltEvent(e.Settlement));
     }
@@ -384,6 +411,14 @@ public sealed class Scenario
     {
         long sum = 0;
         foreach (Id<SettlementKind> id in _settlements.AliveIds()) sum += _settlements.Get(id).Population;
+        return sum;
+    }
+
+    private Quantity TotalGrain()
+    {
+        Quantity sum = Quantity.Zero;
+        foreach (Id<SettlementKind> id in _settlements.AliveIds()) sum += _settlements.Get(id).Grain;
+        foreach (Id<MerchantKind> id in _merchants.AliveIds()) sum += _merchants.Get(id).Stock;
         return sum;
     }
 

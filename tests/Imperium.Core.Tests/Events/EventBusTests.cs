@@ -190,6 +190,16 @@ public class EventBusTests
         Assert.Equal(new[] { 1 }, log);
     }
 
+    /// <summary>Pinned: a null handler is accepted at Subscribe and only fails at delivery time.</summary>
+    [Fact]
+    public void NullHandler_IsAcceptedAtSubscribe_AndFailsAtFlush_CurrentBehavior()
+    {
+        var bus = new EventBus();
+        bus.Subscribe<A>(null!);
+        bus.Publish(new A());
+        Assert.Throws<NullReferenceException>(() => bus.Flush());
+    }
+
     [Fact]
     public void SameScenario_ProducesIdenticalDeliveryTrace()
     {

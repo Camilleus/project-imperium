@@ -39,6 +39,10 @@ Effort in "person-months (pm)". Duration assumes the core team in §8.
 - ADR set finalized (0001–0013 accepted or amended).
 - **Exit**: CP-0 and CP-1 results documented; roadmap re-baselined.
 
+### M0.1 — Core verification and determinism (hardening of M0; in progress)
+- Verification of `Imperium.Core` against independent references (Python RNG/hasher references, BigInteger oracle), CI test-count gate, analyzer verification plus a semantic floating-point scan, `Imperium.DeterminismProbe` with cross-OS hash comparison.
+- Status and open decisions: `docs/implementation/M0.1_COMPLETION_REPORT.md`. **Exit**: numeric policy decided (ADR-0014), CI green on 3 OSes, probe golden hashes reviewed and frozen.
+
 ### M1 — World, scheduler, population (≈ 8–10 weeks, ~8 pm)
 - Scheduler with tiers, buckets, phases; `SimState`; command queue; snapshot publisher.
 - Procedural world generator (small): heightmap, rivers, provinces, regions, resources.

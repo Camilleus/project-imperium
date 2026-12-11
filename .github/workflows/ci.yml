@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  MIN_TESTS: 20
+
 jobs:
   build-test:
     name: build-test (${{ matrix.os }})
@@ -29,8 +32,17 @@ jobs:
         run: dotnet restore Imperium.sln
       - name: Build
         run: dotnet build Imperium.sln -c Release --no-restore
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify test gate rejects missing tests
+        shell: bash
+        run: python tools/ci/test_check_test_count.py
       - name: Test
-        run: dotnet test Imperium.sln -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults
+        run: dotnet test Imperium.sln -c Release --no-build --logger "trx;LogFilePrefix=results" --results-directory TestResults
+      - name: Enforce test count
+        shell: bash
+        run: python tools/ci/check_test_count.py TestResults --min-tests "$MIN_TESTS" --min-projects 2
       - uses: actions/upload-artifact@v4
         if: always()
         with:

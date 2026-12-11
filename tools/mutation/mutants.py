@@ -59,12 +59,12 @@ MUTANTS = [
 ('H2 Hasher offset','src/Imperium.Core/Hashing/StateHasher.cs','0xCBF29CE484222325UL','0xCBF29CE484222326UL'),
 ('H3 Hasher Add order-insensitive (xor)','src/Imperium.Core/Hashing/StateHasher.cs','_hash = Rng.Mix(_hash ^ value) + 0x9E3779B97F4A7C15UL','_hash = _hash ^ Rng.Mix(value)'),
 ('H4 Hasher drops Money','src/Imperium.Core/Hashing/StateHasher.cs','public void Add(Money value) => Add(value.Milli);','public void Add(Money value) => Add(0L);'),
-('P1 probe hash omits Unrest','src/Imperium.DeterminismProbe/Scenario.cs','            h.Add(s.Unrest);\n',''),
-('P2 probe hash omits merchants entirely','src/Imperium.DeterminismProbe/Scenario.cs','            h.Add(m.Stock);\n','            h.Add(m.Stock);\n            continue;\n'),
+('P1 digest omits Unrest','src/Imperium.DeterminismProbe/ScenarioDigest.cs','            h.Add(s.Unrest);\n',''),
+('P2 digest omits merchant home','src/Imperium.DeterminismProbe/ScenarioDigest.cs','            h.Add(m.Home.Value);\n',''),
 ('P3 probe tax rate 5->6 percent','src/Imperium.DeterminismProbe/Scenario.cs','s.Treasury.MulRatio(5, 100)','s.Treasury.MulRatio(6, 100)'),
 ('P4 probe leaks 1 milli into crown','src/Imperium.DeterminismProbe/Scenario.cs','            _crown += tax;','            _crown += tax + new Money(1);'),
 ('P5 probe subsidy keeps crown','src/Imperium.DeterminismProbe/Scenario.cs','                _crown = Money.Zero;\n',''),
-('P6 probe census uses wrong stream (partition 1)','src/Imperium.DeterminismProbe/Scenario.cs','Rng.Derive(_seed, SysCensus, tick, 0)','Rng.Derive(_seed, SysCensus, tick, 1)'),
+('P6 census shares one stream','src/Imperium.DeterminismProbe/Scenario.cs','Rng.Derive(_seed, SysCensus, tick, (uint)id.Value)','Rng.Derive(_seed, SysCensus, tick, 1)'),
 ]
 MUTANTS += [
     ('N1 NextInt limit accepts one extra value', 'src/Imperium.Core/Random/Rng.cs', 'ulong.MaxValue - (ulong.MaxValue % (ulong)bound) - 1;', 'ulong.MaxValue - (ulong.MaxValue % (ulong)bound);'),
@@ -96,12 +96,21 @@ MUTANTS += [
     ('C8 Task.Run entry removed from simulation list', 'src/BannedSymbols.Simulation.txt', 'M:System.Threading.Tasks.Task.Run(System.Action);', '// removed;'),
     ('C9 CI gate step removed', '.github/workflows/ci.yml', 'python tools/ci/check_test_count.py TestResults', 'echo TestResults'),
 ]
+MUTANTS += [
+    ('P7 grain eaten not booked', 'src/Imperium.DeterminismProbe/Scenario.cs', '                _grainEaten += need;\n', ''),
+    ('P8 population growth not booked', 'src/Imperium.DeterminismProbe/Scenario.cs', '                _populationGrowth += growth;\n', '                _populationGrowth += 0;\n'),
+    ('P9 settlement cap removed', 'src/Imperium.DeterminismProbe/Scenario.cs', '_settlements.Count >= MaxSettlements || ', ''),
+    ('P10 digest omits settlement count', 'src/Imperium.DeterminismProbe/ScenarioDigest.cs', '        h.Add(snapshot.Settlements.Count);\n', ''),
+    ('P11 digest omits LastAllocatedId', 'src/Imperium.DeterminismProbe/ScenarioDigest.cs', '        h.Add(header.SettlementLastId);\n', ''),
+    ('P12 abandonment forgets grain booking', 'src/Imperium.DeterminismProbe/Scenario.cs', '                _grainDestroyed += s.Grain;\n', '                _grainDestroyed += Quantity.Zero;\n'),
+    ('P13 famine zeroing not booked', 'src/Imperium.DeterminismProbe/Scenario.cs', '                _grainEaten += s.Grain;\n', ''),
+]
 EQUIVALENT = {
+    'P10': 'the settlement count is a length prefix; the 8-word and 4-word entity layouts differ, so no realistic state collides',
     'F8': 'shift by 32 discards the extra bits, identical result',
     'F10': 'Int128 division by zero throws DivideByZeroException anyway',
     'A2': 'a used remainder is set to -1 and can never be the maximum again',
     'T6': 'expression is always id.Value for alive ids',
-    'P2': 'the merchant loop already added every field before the continue',
 }
 BY_DESIGN = {
     'P1': 'scenario/hash change; pinned only once golden hashes are approved',

@@ -1,7 +1,18 @@
-# Review ownership for the files that decide whether CI can be trusted.
+# Review ownership for the files that decide whether CI can be trusted and for architecture-critical code.
 # Enforcement requires branch protection with "Require review from Code Owners" (a repository setting; not changed by this file).
 /.github/ @Camilleus
 /tools/ci/ @Camilleus
 /src/BannedSymbols*.txt @Camilleus
 /Directory.Build.props @Camilleus
 /src/Directory.Build.props @Camilleus
+/global.json @Camilleus
+/Imperium.sln @Camilleus
+/tests/Imperium.Architecture.Tests/ @Camilleus
+/src/Imperium.Core/Hashing/ @Camilleus
+/src/Imperium.Core/Numerics/ @Camilleus
+/src/Imperium.Core/Random/ @Camilleus
+/src/Imperium.Core/Time/ @Camilleus
+/src/Imperium.Core/*.csproj @Camilleus
+/docs/ARCHITECTURE_DECISIONS/ @Camilleus
+/LICENSE @Camilleus
+/docs/LICENSE @Camilleus

@@ -1,4 +1,4 @@
-T:System.Random;Use Imperium.Core.Rng derived from the world seed
+T:System.Random;Use Imperium.Core.Random.Rng derived from the world seed
 T:System.Single;float is not deterministic across platforms; use Fixed, Money or Quantity
 T:System.Double;double is not deterministic across platforms; use Fixed, Money or Quantity
 T:System.Half;floating point is not allowed in simulation code
@@ -16,7 +16,7 @@ M:System.Math.Tan(System.Double);floating point math is not allowed in simulatio
 M:System.Math.Asin(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Acos(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Atan(System.Double);floating point math is not allowed in simulation code
-M:System.Math.Atan2(System.Double);floating point math is not allowed in simulation code
+M:System.Math.Atan2(System.Double,System.Double);floating point math is not allowed in simulation code
 M:System.Math.Sinh(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Cosh(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Tanh(System.Double);floating point math is not allowed in simulation code
@@ -24,7 +24,7 @@ M:System.Math.Exp(System.Double);floating point math is not allowed in simulatio
 M:System.Math.Log(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Log10(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Log2(System.Double);floating point math is not allowed in simulation code
-M:System.Math.Pow(System.Double);floating point math is not allowed in simulation code
+M:System.Math.Pow(System.Double,System.Double);floating point math is not allowed in simulation code
 M:System.Math.Sqrt(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Cbrt(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Floor(System.Double);floating point math is not allowed in simulation code
@@ -32,3 +32,13 @@ M:System.Math.Ceiling(System.Double);floating point math is not allowed in simul
 M:System.Math.Round(System.Double);floating point math is not allowed in simulation code
 M:System.Math.Truncate(System.Double);floating point math is not allowed in simulation code
 T:System.MathF;floating point math is not allowed in simulation code
+M:System.Math.Log(System.Double,System.Double);floating point math is not allowed in simulation code
+M:System.Math.Round(System.Double,System.Int32);floating point math is not allowed in simulation code
+M:System.Math.Round(System.Double,System.MidpointRounding);floating point math is not allowed in simulation code
+M:System.Math.Round(System.Double,System.Int32,System.MidpointRounding);floating point math is not allowed in simulation code
+M:System.Math.IEEERemainder(System.Double,System.Double);floating point math is not allowed in simulation code
+M:System.Math.ScaleB(System.Double,System.Int32);floating point math is not allowed in simulation code
+M:System.Math.CopySign(System.Double,System.Double);floating point math is not allowed in simulation code
+M:System.Math.FusedMultiplyAdd(System.Double,System.Double,System.Double);floating point math is not allowed in simulation code
+M:System.String.GetHashCode();string hash codes are randomized per process; use StateHasher or an explicit stable hash
+T:System.Security.Cryptography.RandomNumberGenerator;Use Imperium.Core.Random.Rng derived from the world seed

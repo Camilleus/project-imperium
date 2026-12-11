@@ -22,6 +22,7 @@ public readonly record struct Quantity(long Milli) : IComparable<Quantity>
 
     public static void Split(Quantity total, ReadOnlySpan<long> weights, Span<Quantity> parts)
     {
+        if (parts.Length != weights.Length) throw new ArgumentException("parts and weights must have equal length");
         Span<long> raw = weights.Length <= 64 ? stackalloc long[weights.Length] : new long[weights.Length];
         Apportion.Split(total.Milli, weights, raw);
         for (int i = 0; i < raw.Length; i++) parts[i] = new Quantity(raw[i]);
@@ -45,7 +46,7 @@ public readonly record struct Quantity(long Milli) : IComparable<Quantity>
 
     public override string ToString()
     {
-        long abs = Math.Abs(Milli);
+        ulong abs = Milli < 0 ? (ulong)(-(Int128)Milli) : (ulong)Milli;
         string sign = Milli < 0 ? "-" : string.Empty;
         return string.Create(CultureInfo.InvariantCulture, $"{sign}{abs / Scale}.{abs % Scale:D3}");
     }

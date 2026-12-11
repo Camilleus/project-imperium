@@ -1,0 +1,7 @@
+# Review ownership for the files that decide whether CI can be trusted.
+# Enforcement requires branch protection with "Require review from Code Owners" (a repository setting; not changed by this file).
+/.github/ @Camilleus
+/tools/ci/ @Camilleus
+/src/BannedSymbols*.txt @Camilleus
+/Directory.Build.props @Camilleus
+/src/Directory.Build.props @Camilleus

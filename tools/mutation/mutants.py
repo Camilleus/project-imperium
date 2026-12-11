@@ -105,6 +105,15 @@ MUTANTS += [
     ('P12 abandonment forgets grain booking', 'src/Imperium.DeterminismProbe/Scenario.cs', '                _grainDestroyed += s.Grain;\n', '                _grainDestroyed += Quantity.Zero;\n'),
     ('P13 famine zeroing not booked', 'src/Imperium.DeterminismProbe/Scenario.cs', '                _grainEaten += s.Grain;\n', ''),
 ]
+MUTANTS += [
+    ('C10 action unpinned in CI', '.github/workflows/ci.yml', 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4\n      - uses: actions/setup-dotnet', 'actions/checkout@v4\n      - uses: actions/setup-dotnet'),
+    ('C11 manifest argument dropped from the gate', '.github/workflows/ci.yml', ' --manifest tools/ci/expected_tests.json', ''),
+    ('C12 JIT matrix step removed', '.github/workflows/ci.yml', 'python tools/ci/run_probe_matrix.py --baseline', 'echo run_probe_matrix --baseline'),
+    ('C13 MIN_TESTS lowered', '.github/workflows/ci.yml', 'MIN_TESTS: 500', 'MIN_TESTS: 10'),
+    ('C14 test filter added to CI', '.github/workflows/ci.yml', '--logger "trx;LogFilePrefix=results" --results-directory TestResults', '--filter Category=Fast --logger "trx;LogFilePrefix=results" --results-directory TestResults'),
+    ('C15 timeout removed from CI', '.github/workflows/ci.yml', '    timeout-minutes: 10\n', ''),
+    ('C16 manifest lowered below one class', 'tools/ci/expected_tests.json', '"Imperium.Core.Tests.Numerics.FixedTests": 49,\n', ''),
+]
 EQUIVALENT = {
     'P10': 'the settlement count is a length prefix; the 8-word and 4-word entity layouts differ, so no realistic state collides',
     'F8': 'shift by 32 discards the extra bits, identical result',

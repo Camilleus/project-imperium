@@ -163,14 +163,75 @@ public class BuildConfigurationTests
         }
     }
 
+    private static string[] CiLines() => File.ReadAllLines(Path.Combine(RoslynHarness.RepoRoot, ".github", "workflows", "ci.yml")).Select(l => l.Trim()).ToArray();
+
     [Fact]
-    public void CiWorkflow_RunsTheGatesOnAllThreeOperatingSystems_WithoutEscapeHatches()
+    public void CiWorkflow_RunsOnAllThreeOperatingSystems()
     {
-        string yml = File.ReadAllText(Path.Combine(RoslynHarness.RepoRoot, ".github", "workflows", "ci.yml"));
-        foreach (string os in new[] { "ubuntu-latest", "windows-latest", "macos-latest" }) Assert.Contains(os, yml);
-        foreach (string needed in new[] { "check_test_count.py", "test_check_test_count.py", "compare_probe_outputs.py", "Imperium.DeterminismProbe" }) Assert.Contains(needed, yml);
-        Assert.DoesNotContain("continue-on-error", yml, StringComparison.Ordinal);
-        Assert.DoesNotContain("if: false", yml, StringComparison.Ordinal);
-        Assert.DoesNotContain("|| true\n      - ", yml, StringComparison.Ordinal);
+        string[] lines = CiLines();
+        Assert.Contains(lines, l => l.StartsWith("os: [", StringComparison.Ordinal) && l.Contains("ubuntu-latest", StringComparison.Ordinal)
+                                    && l.Contains("windows-latest", StringComparison.Ordinal) && l.Contains("macos-latest", StringComparison.Ordinal));
+        Assert.Contains("fail-fast: false", lines);
+    }
+
+    [Theory]
+    [InlineData("python tools/ci/test_check_test_count.py")]
+    [InlineData("python tools/ci/test_compare_probe_outputs.py")]
+    [InlineData("python tools/ci/test_run_probe_matrix.py")]
+    [InlineData("run: dotnet build Imperium.sln -c Release --no-restore")]
+    [InlineData("run: python tools/ci/check_test_count.py TestResults --min-tests \"$MIN_TESTS\" --min-projects 2 --manifest tools/ci/expected_tests.json")]
+    [InlineData("dotnet run --project src/Imperium.DeterminismProbe -c Release --no-build -- --out ProbeOutput/probe.txt")]
+    [InlineData("run: dotnet run --project src/Imperium.DeterminismProbe -c Release --no-build -- --seeds 1,42 --ticks 72000 --out ProbeOutput/probe-long.txt")]
+    [InlineData("run: python tools/ci/run_probe_matrix.py --baseline ProbeOutput/probe.txt")]
+    [InlineData("--expect 3")]
+    public void CiWorkflow_ContainsTheRequiredStep(string fragment)
+    {
+        Assert.Contains(CiLines(), l => l.Contains(fragment, StringComparison.Ordinal) && !l.StartsWith("#", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CiWorkflow_RunsTheWholeSolutionWithTrxAndNoFilter()
+    {
+        string[] testLines = CiLines().Where(l => l.StartsWith("run: dotnet test", StringComparison.Ordinal)).ToArray();
+        Assert.Single(testLines);
+        Assert.Contains("Imperium.sln", testLines[0], StringComparison.Ordinal);
+        Assert.Contains("--logger \"trx;LogFilePrefix=results\"", testLines[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("--filter", testLines[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CiWorkflow_HasNoEscapeHatches_PinsActionsAndBoundsJobs()
+    {
+        string[] lines = CiLines();
+        string text = string.Join('\n', lines);
+        Assert.DoesNotContain("continue-on-error", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("if: false", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("|| true", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("--filter", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("exit 0", text, StringComparison.Ordinal);
+        foreach (string use in lines.Where(l => l.Contains("uses:", StringComparison.Ordinal)))
+        {
+            string reference = use[(use.IndexOf('@') + 1)..].Split(' ')[0];
+            Assert.True(reference.Length == 40 && reference.All(Uri.IsHexDigit), $"action is not pinned to a commit SHA: {use}");
+        }
+        Assert.Equal(2, lines.Count(l => l.StartsWith("timeout-minutes:", StringComparison.Ordinal)));
+        int minTests = int.Parse(lines.Single(l => l.StartsWith("MIN_TESTS:", StringComparison.Ordinal))["MIN_TESTS:".Length..].Trim());
+        Assert.True(minTests >= 500, $"MIN_TESTS lowered to {minTests}");
+    }
+
+    [Fact]
+    public void TestManifest_ListsExistingClassesWithPositiveMinimums()
+    {
+        string json = File.ReadAllText(Path.Combine(RoslynHarness.RepoRoot, "tools", "ci", "expected_tests.json"));
+        var manifest = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, int>>(json)!;
+        Assert.True(manifest.Count >= 17);
+        string[] sources = Directory.EnumerateFiles(Path.Combine(RoslynHarness.RepoRoot, "tests"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !IsBuildOutput(f)).Select(File.ReadAllText).ToArray();
+        foreach ((string owner, int minimum) in manifest)
+        {
+            Assert.True(minimum > 0, owner);
+            string simple = owner.Split('.').Last();
+            Assert.Contains(sources, text => text.Contains($"class {simple}", StringComparison.Ordinal));
+        }
     }
 }

@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from xml.sax.saxutils import quoteattr
 from pathlib import Path
 
 GATE = Path(__file__).with_name("check_test_count.py")
@@ -23,6 +24,62 @@ def run_gate(directory: Path, minimum: int, min_projects: int = 1) -> subprocess
         capture_output=True,
         text=True,
     )
+
+
+RESULT = "<UnitTestResult testName={name} outcome={outcome} />"
+
+
+def trx_with_results(results):
+    body = "".join(RESULT.format(name=quoteattr(n), outcome=quoteattr(o)) for n, o in results)
+    total = len(results)
+    passed = sum(1 for _, o in results if o == "Passed")
+    return (
+        '<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+        f'<Results>{body}</Results><ResultSummary outcome="Completed"><Counters total="{total}" executed="{total}" passed="{passed}" failed="{total - passed}" />'
+        "</ResultSummary></TestRun>"
+    )
+
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def gate(self, results, manifest):
+        (self.dir / "a.trx").write_text(trx_with_results(results))
+        m = self.dir / "manifest.json"
+        m.write_text(__import__("json").dumps(manifest))
+        return subprocess.run(
+            [sys.executable, str(GATE), str(self.dir), "--min-tests", "1", "--manifest", str(m)], capture_output=True, text=True)
+
+    def test_passes_when_every_class_meets_its_minimum(self):
+        r = self.gate([("A.B.Tests.One", "Passed"), ("A.B.Tests.Two(x: 1)", "Passed"), ("A.B.Other.Three", "Passed")], {"A.B.Tests": 2, "A.B.Other": 1})
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_fails_when_a_whole_class_disappears(self):
+        r = self.gate([("A.B.Tests.One", "Passed")], {"A.B.Tests": 1, "A.B.Other": 1})
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("A.B.Other", r.stderr)
+
+    def test_fails_when_a_class_shrinks_below_its_minimum(self):
+        r = self.gate([("A.B.Tests.One", "Passed")], {"A.B.Tests": 2})
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_theory_rows_with_dots_in_arguments_are_attributed_to_the_right_class(self):
+        r = self.gate([('A.B.Tests.Row(file: "x.y.z")', "Passed")], {"A.B.Tests": 1})
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_new_unlisted_class_is_only_a_note(self):
+        r = self.gate([("A.B.Tests.One", "Passed"), ("A.B.New.One", "Passed")], {"A.B.Tests": 1})
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("not in the manifest", r.stderr)
+
+    def test_failed_cases_do_not_count_towards_the_minimum(self):
+        r = self.gate([("A.B.Tests.One", "Passed"), ("A.B.Tests.Two", "Failed")], {"A.B.Tests": 2})
+        self.assertNotEqual(r.returncode, 0)
 
 
 class GateTests(unittest.TestCase):

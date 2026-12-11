@@ -29,7 +29,7 @@ public readonly record struct GameDate(long TotalDays) : IComparable<GameDate>
 
     public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Year}-{Month:D2}-{Day:D2}");
 
-    private static long FloorDiv(long a, long b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+    private static long FloorDiv(long a, long b) => a / b - (a % b < 0 ? 1 : 0);
 
     private static long FloorMod(long a, long b) => a - FloorDiv(a, b) * b;
 }

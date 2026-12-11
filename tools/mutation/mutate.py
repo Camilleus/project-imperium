@@ -61,6 +61,8 @@ def worker(args):
             finally:
                 path.write_text(src)
             verdict = st
+            if key.startswith("V") and st == "INVALID":
+                verdict = "KILLED (build error)"
             if st == "SURVIVED":
                 verdict = ("EQUIVALENT: " + EQUIVALENT[key]) if key in EQUIVALENT else ("BY-DESIGN: " + BY_DESIGN[key]) if key in BY_DESIGN else "SURVIVED (real gap)"
             results.append({"m": name, "verdict": verdict, "failing": det, "probe_changed": changed})

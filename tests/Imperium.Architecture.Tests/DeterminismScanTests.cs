@@ -127,7 +127,7 @@ public class DeterminismScanTests
     [MemberData(nameof(SimulationProjects))]
     public async System.Threading.Tasks.Task SourceProjects_HaveNoBannedApiViolations(string project)
     {
-        var diagnostics = await RoslynHarness.RunBannedApiAnalyzerAsync(CompileProject(project), RoslynHarness.BannedSymbolsPath);
+        var diagnostics = await RoslynHarness.RunBannedApiAnalyzerAsync(CompileProject(project), RoslynHarness.BanListsOf(project));
         Assert.Empty(diagnostics);
     }
 }

@@ -21,6 +21,25 @@ internal static class RoslynHarness
 
     public static string BannedSymbolsPath => Path.Combine(SrcDir, "BannedSymbols.txt");
 
+    public static string SimulationBansPath => Path.Combine(SrcDir, "BannedSymbols.Simulation.txt");
+
+    public static string IoBansPath => Path.Combine(SrcDir, "BannedSymbols.Io.txt");
+
+    public static string[] AllBanLists => new[] { BannedSymbolsPath, SimulationBansPath, IoBansPath };
+
+    /// <summary>The ban lists a source project really receives: src/Directory.Build.props (global list) plus its own AdditionalFiles.</summary>
+    public static string[] BanListsOf(string project)
+    {
+        string csproj = Path.Combine(SrcDir, project, project + ".csproj");
+        var lists = new List<string> { BannedSymbolsPath };
+        foreach (var item in System.Xml.Linq.XDocument.Load(csproj).Descendants("AdditionalFiles"))
+        {
+            string include = ((string?)item.Attribute("Include"))!.Replace('\\', Path.DirectorySeparatorChar);
+            lists.Add(Path.GetFullPath(Path.Combine(SrcDir, project, include)));
+        }
+        return lists.ToArray();
+    }
+
     private static string Metadata(string key) =>
         typeof(RoslynHarness).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == key).Value
         ?? throw new InvalidOperationException(key);
@@ -60,9 +79,9 @@ internal static class RoslynHarness
             .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), new CSharpParseOptions(LanguageVersion.Latest), f))
             .ToArray();
 
-    public static async Task<ImmutableArray<Diagnostic>> RunBannedApiAnalyzerAsync(Compilation compilation, string bannedSymbolsPath)
+    public static async Task<ImmutableArray<Diagnostic>> RunBannedApiAnalyzerAsync(Compilation compilation, params string[] banLists)
     {
-        var options = new AnalyzerOptions(ImmutableArray.Create<AdditionalText>(new FileText(bannedSymbolsPath)));
+        var options = new AnalyzerOptions(banLists.Select(f => (AdditionalText)new FileText(f)).ToImmutableArray());
         CompilationWithAnalyzers withAnalyzers = compilation.WithAnalyzers(BannedApiAnalyzers.Value, options);
         return await withAnalyzers.GetAnalyzerDiagnosticsAsync();
     }

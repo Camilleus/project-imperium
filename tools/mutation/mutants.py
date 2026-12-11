@@ -76,6 +76,26 @@ MUTANTS += [
     ('N7 Apportion remainder uses long (overflow)', N + 'Apportion.cs', 'Int128 scaled = magnitude * weights[i];', 'Int128 scaled = (long)magnitude * weights[i];'),
     ('N8 Fixed.Sqrt starts from wrong bound', N + 'Fixed.cs', 'UInt128 hi = (UInt128)1 << 64;', 'UInt128 hi = (UInt128)1 << 40;'),
 ]
+# V* = a rule violation: the expected outcome is a failed build (verdict KILLED (build)) or failing tests.
+# C* = weakened build configuration: must be killed by BuildConfigurationTests.
+MUTANTS += [
+    ('V1 Task.Run in Core', 'src/Imperium.Core/Entities/Id.cs', 'namespace Imperium.Core.Entities;\n', 'namespace Imperium.Core.Entities;\ninternal static class Gap { internal static object A() => System.Threading.Tasks.Task.Run(() => 1); }\n'),
+    ('V2 File.ReadAllText in Core', 'src/Imperium.Core/Entities/Id.cs', 'namespace Imperium.Core.Entities;\n', 'namespace Imperium.Core.Entities;\ninternal static class Gap { internal static string A() => System.IO.File.ReadAllText("x"); }\n'),
+    ('V3 Stopwatch in probe scenario', 'src/Imperium.DeterminismProbe/Model.cs', 'namespace Imperium.DeterminismProbe;\n', 'namespace Imperium.DeterminismProbe;\ninternal static class Gap { internal static long A() => System.Diagnostics.Stopwatch.GetTimestamp(); }\n'),
+    ('V4 double arithmetic in Core (invisible to the compiler)', 'src/Imperium.Core/Entities/Id.cs', 'namespace Imperium.Core.Entities;\n', 'namespace Imperium.Core.Entities;\ninternal static class Gap { internal static long A(long x) => (long)(x * 1.5); }\n'),
+    ('V5 Environment.ProcessorCount in Core', 'src/Imperium.Core/Entities/Id.cs', 'namespace Imperium.Core.Entities;\n', 'namespace Imperium.Core.Entities;\ninternal static class Gap { internal static int A() => System.Environment.ProcessorCount; }\n'),
+    ('V6 object.GetHashCode in Core', 'src/Imperium.Core/Entities/Id.cs', 'namespace Imperium.Core.Entities;\n', 'namespace Imperium.Core.Entities;\ninternal static class Gap { internal static int A() => new object().GetHashCode(); }\n'),
+    ('V7 foreach over Dictionary in Core', 'src/Imperium.Core/Entities/Id.cs', 'namespace Imperium.Core.Entities;\n', 'namespace Imperium.Core.Entities;\ninternal static class Gap { internal static int A(System.Collections.Generic.Dictionary<int, int> d) { int s = 0; foreach (var kv in d) s += kv.Key; return s; } }\n'),
+    ('C1 NoWarn RS0030 in Core.csproj', 'src/Imperium.Core/Imperium.Core.csproj', '<AllowUnsafeBlocks>false</AllowUnsafeBlocks>', '<AllowUnsafeBlocks>false</AllowUnsafeBlocks><NoWarn>RS0030</NoWarn>'),
+    ('C2 TreatWarningsAsErrors false in Core.csproj', 'src/Imperium.Core/Imperium.Core.csproj', '<AllowUnsafeBlocks>false</AllowUnsafeBlocks>', '<AllowUnsafeBlocks>false</AllowUnsafeBlocks><TreatWarningsAsErrors>false</TreatWarningsAsErrors>'),
+    ('C3 Nullable disable in probe.csproj', 'src/Imperium.DeterminismProbe/Imperium.DeterminismProbe.csproj', '<OutputType>Exe</OutputType>', '<OutputType>Exe</OutputType><Nullable>disable</Nullable>'),
+    ('C4 Simulation list dropped from probe', 'src/Imperium.DeterminismProbe/Imperium.DeterminismProbe.csproj', '    <AdditionalFiles Include="..\\BannedSymbols.Simulation.txt" />\n', ''),
+    ('C5 Io list dropped from Core', 'src/Imperium.Core/Imperium.Core.csproj', '    <AdditionalFiles Include="..\\BannedSymbols.Io.txt" />\n', ''),
+    ('C6 analyzer package dropped from probe', 'src/Imperium.DeterminismProbe/Imperium.DeterminismProbe.csproj', '    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />\n', ''),
+    ('C7 TreatWarningsAsErrors false in tests csproj', 'tests/Imperium.Core.Tests/Imperium.Core.Tests.csproj', '<IsPackable>false</IsPackable>', '<IsPackable>false</IsPackable><TreatWarningsAsErrors>false</TreatWarningsAsErrors>'),
+    ('C8 Task.Run entry removed from simulation list', 'src/BannedSymbols.Simulation.txt', 'M:System.Threading.Tasks.Task.Run(System.Action);', '// removed;'),
+    ('C9 CI gate step removed', '.github/workflows/ci.yml', 'python tools/ci/check_test_count.py TestResults', 'echo TestResults'),
+]
 EQUIVALENT = {
     'F8': 'shift by 32 discards the extra bits, identical result',
     'F10': 'Int128 division by zero throws DivideByZeroException anyway',

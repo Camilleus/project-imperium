@@ -4,6 +4,7 @@
     <RootNamespace>Imperium.DeterminismProbe</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <AdditionalFiles Include="..\BannedSymbols.Simulation.txt" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
     <ProjectReference Include="..\Imperium.Core\Imperium.Core.csproj" />
   </ItemGroup>

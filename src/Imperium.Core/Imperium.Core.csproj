@@ -5,6 +5,8 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <AdditionalFiles Include="..\BannedSymbols.Simulation.txt" />
+    <AdditionalFiles Include="..\BannedSymbols.Io.txt" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
   </ItemGroup>
 </Project>

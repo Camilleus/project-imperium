@@ -24,6 +24,8 @@
 6. **Cross-platform**: CI matrix, fixed-point determinism, documented platform limits — TECHNOLOGY_DECISION §6, TECHNICAL_ARCHITECTURE §13.
 7. **MVP**: ROADMAP §4. 8. **Roadmap**: ROADMAP §2–§3. 9. **Risks**: ROADMAP §6. 10. **Complexity/team**: ROADMAP §8.
 
+Post-M1.B review (2026-12-12): [M1B_INTEGRATION_REVIEW](implementation/M1B_INTEGRATION_REVIEW.md) · [WORLD_IDENTITY_AND_SAVE_COMPATIBILITY](implementation/WORLD_IDENTITY_AND_SAVE_COMPATIBILITY.md) · [MULTI_WORLD_READINESS_SUMMARY](implementation/MULTI_WORLD_READINESS_SUMMARY.md) · [M1_C_IMPLEMENTATION_PLAN](implementation/M1_C_IMPLEMENTATION_PLAN.md)
+
 Status: M0/M0.1 merged; M1 (first playable world) in implementation — see `implementation/M1_IMPLEMENTATION_PLAN.md`.
 
 Documentation in this directory is licensed under [CC BY 4.0](LICENSE).

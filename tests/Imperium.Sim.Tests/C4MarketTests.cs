@@ -54,9 +54,9 @@ public class C4MarketTests
                 foreach (MarketGoodSnapshot good in market.Goods)
                 {
                     Money basePrice = rules.Goods[good.GoodId - 1].BasePrice;
-                    Assert.InRange(good.Price, basePrice.MulRatio(rules.PriceFloorPermille, 1000), basePrice.MulRatio(rules.PriceCeilingPermille, 1000));
+                    Assert.InRange(good.Price.Milli, basePrice.MulRatio(rules.PriceFloorPermille, 1000).Milli, basePrice.MulRatio(rules.PriceCeilingPermille, 1000).Milli);
                     MarketGoodSnapshot old = previous.Markets[market.CountryId - 1].Goods[good.GoodId - 1];
-                    Assert.InRange(good.Price, old.Price.MulRatio(1000 - rules.PriceChangeLimitPermille, 1000), old.Price.MulRatio(1000 + rules.PriceChangeLimitPermille, 1000));
+                    Assert.InRange(good.Price.Milli, old.Price.MulRatio(1000 - rules.PriceChangeLimitPermille, 1000).Milli, old.Price.MulRatio(1000 + rules.PriceChangeLimitPermille, 1000).Milli);
                 }
             }
             previous = current;

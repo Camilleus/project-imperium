@@ -1,4 +1,4 @@
-# Project Imperium — Art Direction
+# The Eons of Nations — Art Direction
 
 Status: Draft v1 (2026-12-12). Owner-approved direction (brief), made concrete here. Evidence: `client/prototypes/historical-diorama/` and `docs/art/*.jpg`. Companion: `TECHNICAL_ART_ARCHITECTURE.md`, `ASSET_PIPELINE.md`, `VISUAL_ROADMAP.md`.
 
@@ -6,7 +6,7 @@ Imperium is a grand strategy game first. Art exists to make the state of the wor
 
 ## 1. Identity in one paragraph
 
-One product, two worlds. **World One — Grand Historical Diorama**: a living tabletop of a real-feeling past; believable proportions, painterly materials, warm natural light, strong silhouettes. **Beyond the Walls — Stylized Fantasy Illustration**: the same diorama language pushed toward illustration — more expressive shapes, more saturated and unusual colour, magical light. Same camera, same readability rules, same UI skeleton, same renderer. Different assets, palettes, lighting and presentation rules.
+One product, two visual directions. **The Eons of Nations — Grand Historical Diorama**: a living tabletop of a real-feeling past; believable proportions, painterly materials, warm natural light, strong silhouettes. **The Rise of Nexara — Stylized Fantasy Illustration**: the same diorama language pushed toward illustration — more expressive shapes, more saturated and unusual colour, magical light. The Rise of Nexara was formerly called Beyond the Walls in working documents. Same camera, same readability rules, same UI skeleton, same renderer. Different assets, palettes, lighting and presentation rules.
 
 ## 2. Shared visual principles (both worlds)
 
@@ -19,7 +19,7 @@ One product, two worlds. **World One — Grand Historical Diorama**: a living ta
 7. **Motion is ambient and cheap.** Drifting cloud shadows, water, smoke, sails, windmills, people — all decorative, all driven by time, never by authority over state.
 8. **State is shown, not guessed.** Anything that is simulation state (ownership, prosperity, war, shortage) has a presentation rule defined in data; art does not invent it.
 
-## 3. World One — Grand Historical Diorama
+## 3. The Eons of Nations — Grand Historical Diorama
 
 **Feel:** a beautiful, living historical model; Civilization VI's clarity, Humankind's terrain painting, Anno 1800's settlement density and industrial charm, Civilization V's restraint.
 
@@ -32,20 +32,20 @@ One product, two worlds. **World One — Grand Historical Diorama**: a living ta
 | Units | Believable proportions (not chibi), readable formations; individual figures only at Level C; banners and tokens carry identity at Level A. |
 | Atmosphere | Cloud shadows, chimney smoke, moving water, sails, mill blades, birds/dust later. |
 
-## 4. Beyond the Walls — Stylized Fantasy Illustration (future)
+## 4. The Rise of Nexara — Stylized Fantasy Illustration (future)
 
-Out of scope for implementation until World One's pipeline is proven (see `VISUAL_ROADMAP.md` §5). Direction only:
+Out of scope for implementation until The Eons of Nations' pipeline is proven (see `VISUAL_ROADMAP.md` §5). Direction only:
 
 - More expressive silhouettes and exaggerated proportions; imaginative architecture, crater-scale terrain, steam machinery, runes, dragons, unusual species.
 - More saturated, unusual palettes (teals, magentas, ambers); stronger rim/emissive accents for magic and magical coal; stronger atmospheric haze and volumetric-feeling light.
 - Illustration-like shading: more pronounced colour shifts in shadow, optional outline/rim accents, richer post (bloom, grading).
-- **Must still read as Imperium:** same camera, same level A/B/C behaviour, same UI chrome, same value-structure and silhouette rules, same border/ownership language. It is *not* childish, *not* Roblox-like, *not* a different game.
+- **Must still read as The Eons of Nations:** same camera, same level A/B/C behaviour, same UI chrome, same value-structure and silhouette rules, same border/ownership language. It is *not* childish, *not* Roblox-like, *not* a different game.
 
 A palette-only probe of this direction (same scene, different profile) is in `docs/art/probe_beyond_view_*.jpg`. It is intentionally crude: it proves the profile mechanism, not the art. Geometry (architecture, vegetation, creatures) is what actually makes the fantasy world, and that is asset work.
 
 ## 5. What differs between profiles
 
-| Axis | Historical | Beyond the Walls |
+| Axis | The Eons of Nations | The Rise of Nexara |
 |---|---|---|
 | Palette, sky, fog, grading | natural, warm-neutral | saturated, unusual, magical |
 | Light | single warm sun | stronger colour contrast, emissive accents, more bloom |
@@ -94,12 +94,12 @@ What it **does not** prove: asset fidelity. All geometry is procedural primitive
 
 ## 11. References (inspiration, not copying)
 
-Civilization VI (strategic readability, stylised landmarks, border/territory language) · Humankind (painterly terrain, regional variety) · Civilization V (restrained realism, UI/map separation) · Anno 1800 (settlement density, industrial/harbour life, camera) · for Beyond the Walls: stylised fantasy environments and animated adventure films for shape language and colour scripting, with Civ VI/Humankind readability retained.
+Civilization VI (strategic readability, stylised landmarks, border/territory language) · Humankind (painterly terrain, regional variety) · Civilization V (restrained realism, UI/map separation) · Anno 1800 (settlement density, industrial/harbour life, camera) · for The Rise of Nexara: stylised fantasy environments and animated adventure films for shape language and colour scripting, with Civ VI/Humankind readability retained.
 
 ## 12. Audio and atmosphere (relationship only; no audio system is planned for M1)
 
 Music is part of world identity, selected by the same profile id as the visuals.
 
-- **World One:** orchestral arrangements, historical instruments, choirs; themes per culture/nation; dynamics follow civilisation arcs (growth, crisis, war, decline) driven by *simulation-derived* mood tags (e.g. prosperity, war, famine), not scripted per frame.
-- **Beyond the Walls:** same epic scale; fantasy motifs, steam-era mechanical textures, unusual instruments, per-species/culture themes; ambient beds for the crater, machinery, magic.
+- **The Eons of Nations:** orchestral arrangements, historical instruments, choirs; themes per culture/nation; dynamics follow civilisation arcs (growth, crisis, war, decline) driven by *simulation-derived* mood tags (e.g. prosperity, war, famine), not scripted per frame.
+- **The Rise of Nexara:** same epic scale; fantasy motifs, steam-era mechanical textures, unusual instruments, per-species/culture themes; ambient beds for the crater, machinery, magic.
 - Linkage: `VisualProfile.AudioProfileId` (future, string) points at an audio bank; the music director consumes the same snapshot mood tags as the UI. Zoom level may drive ambient mix (A: wind/ocean bed + score; C: street, forge, bells). Implementation is post-M1 and needs no change to the profile architecture.

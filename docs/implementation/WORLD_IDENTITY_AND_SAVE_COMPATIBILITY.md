@@ -52,10 +52,10 @@ A save is self-describing: its header names the ruleset and exact package versio
 
 | World | Identity shape | Notes |
 |---|---|---|
-| Historical (World One) | `RulesetId = historical` | Reference ruleset. |
-| Beyond the Walls | own `RulesetId` (e.g. `beyond-the-walls`), own packages (species, rune tech, geography) | A different ruleset, not a flag in `historical`. Its saves cannot load under `historical` (manifest mismatch is caught at step 2/3). |
+| The Eons of Nations historical base game (formerly World One) | `RulesetId = historical` | Reference ruleset. |
+| The Rise of Nexara (formerly Beyond the Walls) | own `RulesetId` (legacy proposal: `beyond-the-walls`), own packages (species, rune tech, geography) | A different ruleset, not a flag in `historical`. Its saves cannot load under `historical` (manifest mismatch is caught at step 2/3). |
 | Return of the Wild | `RulesetId = return-of-the-wild` **or** a content package layered on `historical` | Decide when it is designed. If it reuses the economy code with different mythology/culture content it is a ruleset using the same `SimVersion` but different packages and `ContentHash`; the manifest still separates the saves. |
-| Original mythological fantasy | own ruleset | Same mechanism. |
+| Original mythological fantasy | own ruleset | Archived, uncommitted architecture placeholder; not a canonical expansion. |
 
 Why saves cannot be confused: ruleset id and package hashes are inside `ManifestHash`, which is inside `StateHash`; a save loaded under the wrong rules fails step 3, and even a bypassed check fails step 4. Why simulation rules cannot be confused: rules are selected by `RulesetId` from the registry, never inferred from content; RNG system ids and entity key namespaces must be ruleset-scoped (open point F-04 of the multi-world audit; decide before the second module registers ids).
 

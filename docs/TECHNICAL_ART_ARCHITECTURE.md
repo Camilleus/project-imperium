@@ -1,4 +1,4 @@
-# Project Imperium — Technical Art Architecture
+# The Eons of Nations — Technical Art Architecture
 
 Status: Draft v1 (2026-12-12). Decision record: `ARCHITECTURE_DECISIONS/0016-world-visual-profiles-and-presentation-tiers.md`. Companion: `ART_DIRECTION.md`, `ASSET_PIPELINE.md`, `VISUAL_ROADMAP.md`.
 

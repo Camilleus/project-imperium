@@ -4,7 +4,7 @@
 - Date: 2026-12-12
 
 ## Context
-The product will host several worlds on one simulation platform: World One (Historical) first, later *Beyond the Walls* (fantasy/steampunk). They must look related but not identical. The M1 client is a 2D province map (`_Draw`); ADR-0011 already allows an optional 3D terrain tier driven by the same snapshot data. A standalone prototype (`client/prototypes/historical-diorama/`) shows that a stylised 3D diorama is feasible with stock Godot features, and that the same scene can be re-skinned by swapping a profile resource (palette, light, atmosphere). The prototype also shows that procedural primitives alone do not reach the intended fidelity; authored assets are required.
+The product will host several worlds on one simulation platform: **The Eons of Nations** first, later *The Rise of Nexara* (fantasy/steampunk; formerly Beyond the Walls). They must look related but not identical. The M1 client is a 2D province map (`_Draw`); ADR-0011 already allows an optional 3D terrain tier driven by the same snapshot data. A standalone prototype (`client/prototypes/historical-diorama/`) shows that a stylised 3D diorama is feasible with stock Godot features, and that the same scene can be re-skinned by swapping a profile resource (palette, light, atmosphere). The prototype also shows that procedural primitives alone do not reach the intended fidelity; authored assets are required.
 
 ## Decision
 1. **One renderer architecture for all worlds.** No per-world renderers, cameras or scene hierarchies; no `if (world == …)` in rendering code.

@@ -33,7 +33,7 @@ Explicitly **not** in Phase 0: JSON loader, packs, scheduler, persistence, anyth
 | 1.8 | **Decision doc, no code:** population/identity model — cohort key = location × occupation × declared *identity dimensions*; population *kinds* declare needs/lifecycle parameters; amend `WORLD_MODEL.md` §8 | before the first cohort table is written (post-M1) | F-30, F-31 | S (writing); implementation with M2 |
 | 1.9 | JSON content pipeline per ADR-0008: schemas, loader producing the same `ContentTables`, `PackRef` hashes, base pack only | after M1.H, start of M2 | F-24 | M–L |
 | 1.10 | Persistence assembly split from Host if the container outgrows it (existing plan) | M2+ | — | — |
-| 1.11 | Scenario definition format (map/generator choice + initial state + rule options) | when the second scenario of World One is wanted | F-13 | S–M |
+| 1.11 | Scenario definition format (map/generator choice + initial state + rule options) | when the second scenario of The Eons of Nations is wanted | F-13 | S–M |
 
 Gate for leaving Phase 1: the canary ruleset (0.6) still passes against the shipped Sim; no content constants in Sim systems (0.5a green); save header carries identity (1.2).
 

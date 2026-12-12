@@ -13,7 +13,7 @@ Status: evaluation of the **current repository** (HEAD `15348b7`) against the fo
 
 **Basis column:** **I** = implemented in code on HEAD; **D** = documented design only; **0** = nothing exists. Ratings for systems with basis D or 0 can never be R unless the system is world-neutral infrastructure whose absence does not hinder the world; "N" there does **not** mean "wrongly designed" — the reason column says which.
 
-Worlds: **W1** Historical Diorama · **W2** Beyond the Walls · **W3** Return of the Wild · **W4** Original Mythological Fantasy.
+Worlds/settings: **W1** The Eons of Nations historical base game · **W2** The Rise of Nexara (formerly Beyond the Walls) · **W3** Return of the Wild · **W4** Original Mythological Fantasy (archived, uncommitted architecture placeholder; not a canonical expansion).
 
 ## 1. Kernel and platform
 

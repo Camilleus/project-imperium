@@ -6,7 +6,7 @@ Status: **Recommended** (see ADR-0001). Last reviewed: 2026-12-11.
 
 ## 1. What the decision is really about
 
-Project Imperium is **not** a rendering-bound game. Its hard problems are:
+The Eons of Nations is **not** a rendering-bound game. Its hard problems are:
 
 1. A large, deterministic, data-heavy simulation (economy, demography, politics) running for thousands of simulated years.
 2. A very dense, information-rich UI (tables, trees, charts, tooltips, overlays) with Polish/English localization.

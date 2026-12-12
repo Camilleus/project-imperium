@@ -1,4 +1,4 @@
-# Game Design Document — Project Imperium
+# Game Design Document — The Eons of Nations
 
 Status: Draft v1 (design phase). Detailed mechanics: WORLD_MODEL, ECONOMY_MODEL, POLITICAL_MODEL, SIMULATION_DESIGN.
 
@@ -6,7 +6,7 @@ Status: Draft v1 (design phase). Detailed mechanics: WORLD_MODEL, ECONOMY_MODEL,
 
 ## 1. Vision
 
-Project Imperium is a grand strategy / 4X / civilization simulation in which the player guides a society from prehistoric communities to advanced futuristic civilizations. The world evolves independently of the player: states, cities, economies, religions, dynasties and technologies emerge from interacting systems. **There is no scripted history.** Rome need not emerge; the Renaissance need not occur; industrialization may arrive in an unexpected region, at an unexpected time, or never.
+The Eons of Nations is a grand strategy / 4X / civilization simulation in which the player guides a society from prehistoric communities to advanced futuristic civilizations. The world evolves independently of the player: states, cities, economies, religions, dynasties and technologies emerge from interacting systems. **There is no scripted history.** Rome need not emerge; the Renaissance need not occur; industrialization may arrive in an unexpected region, at an unexpected time, or never.
 
 ### 1.1 Pillars
 
@@ -18,7 +18,7 @@ Project Imperium is a grand strategy / 4X / civilization simulation in which the
 6. **Era-fluid play.** The same game spans very different societies via data-driven era content, not different games.
 
 ### 1.2 Inspirations and identity
-Europa Universalis (geopolitics, institutions), Civilization (tech and eras), Humankind (evolving civilizations), Cities: Skylines (urban planning), The Settlers (production chains), Crusader Kings (dynasties). Imperium's own identity: **a plural-ownership, group-driven, emergent-institution simulation where economy and politics are one system** — the player cultivates conditions rather than picks a fixed ideology.
+Europa Universalis (geopolitics, institutions), Civilization (tech and eras), Humankind (evolving civilizations), Cities: Skylines (urban planning), The Settlers (production chains), Crusader Kings (dynasties). The Eons of Nations' identity: **a plural-ownership, group-driven, emergent-institution simulation where economy and politics are one system** — the player cultivates conditions rather than picks a fixed ideology.
 
 ### 1.3 Target audience and platforms
 Players of deep strategy and simulation games (PC). Linux, Windows, macOS desktop; mouse + keyboard; Polish and English at launch (localization-ready).

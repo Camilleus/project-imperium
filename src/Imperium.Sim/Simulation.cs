@@ -51,6 +51,8 @@ public sealed class Simulation
 
     public EconomySnapshot Economy => (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).Snapshot();
 
+    public EconomyFlowSnapshot EconomyFlows => (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).Flows();
+
     public GameDate Date => StartDate.AddDays(_tick);
 
     public static Simulation Create(WorldParams parameters)
@@ -177,6 +179,8 @@ public sealed class Simulation
             outcomes[i] = Validate(commands[i]);
             if (outcomes[i] == SimReject.None) Apply(commands[i]);
         }
+
+        (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).RunProduction();
 
         foreach (Id<Country> id in _countries.AliveIds())
         {

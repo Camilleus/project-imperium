@@ -15,7 +15,7 @@ Reproducible bugs, regression baselines, replays and balance sweeps require dete
 6. CI compares per-module state hashes across Linux/Windows/macOS and 1 vs N threads.
 
 ## Consequences
-+ Bit-exact reproducibility, cross-platform replays, potential lock-step multiplayer later.
++ Bit-exact reproducibility, cross-platform replays, replay and regression baselines (multiplayer architecture: ADR-0015, authoritative host; lockstep not pursued).
 − Developer friction (fixed-point ergonomics, overflow care → checked arithmetic in debug), some modelling formulas need re-expression.
 − Overflow risk: ranges documented per type (Money max ≈ 9.2e15 units at 1e-3 scale); checked in debug/tests.
 Fallback if too costly: "deterministic per platform" requires an amendment ADR.

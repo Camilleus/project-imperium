@@ -1,6 +1,6 @@
 # Technical Architecture
 
-Status: Draft v1 (design phase). Companion documents: SIMULATION_DESIGN, WORLD_MODEL, ECONOMY_MODEL, POLITICAL_MODEL, ADRs in `ARCHITECTURE_DECISIONS/`.
+Status: Draft v1, amended 2026-12-12 for ADR-0014/0015 (authoritative host, client under `client/`). Companion documents: SIMULATION_DESIGN, WORLD_MODEL, ECONOMY_MODEL, POLITICAL_MODEL, ADRs in `ARCHITECTURE_DECISIONS/`.
 
 ## 1. Principles
 
@@ -24,7 +24,8 @@ src/
   Imperium.Api/           // client-facing contract: commands, view-model snapshots, event feed. Depends on Core
   Imperium.Host/          // simulation host: owns sim thread, scheduler, snapshot publisher. Depends on Sim, Api, Content, Persistence
   Imperium.Headless/      // CLI: run N years, metrics, determinism check, balance sweeps. Depends on Host
-  Imperium.Client/        // Godot .NET project (scenes, UI, renderer). Depends on Api (+ Host to launch it). NOT on Sim internals
+client/
+  Imperium.Client/        // Godot .NET project (scenes, UI, renderer); outside src/ and Imperium.sln. Depends on Api + Host (to launch the in-process host). NOT on Sim
 tests/
   Imperium.Core.Tests/
   Imperium.Sim.Tests/          // unit + invariant + property tests
@@ -36,7 +37,7 @@ tools/
   mapbake/                 // offline map data pipeline (Earth/proc maps → map file)
 ```
 
-Seven shipped assemblies are enough. **Per-module assemblies are deliberately not created**; if a module later needs build isolation, it can be split along existing namespace boundaries because the architecture tests already enforce them.
+Six shipped assemblies plus the Godot client project are enough. **Per-module assemblies are deliberately not created**; if a module later needs build isolation, it can be split along existing namespace boundaries because the architecture tests already enforce them.
 
 ### Assembly dependency rules (enforced by `Imperium.Architecture.Tests`)
 
@@ -47,7 +48,8 @@ Client ──► Api ◄── Host ──► Sim ──► Core
                       └──► Persistence ──► Core
 ```
 - `Sim` never references `Host`, `Client`, `Api`, `Persistence`, Godot or any I/O API.
-- `Client` never references `Sim`.
+- `Client` never references `Sim`; no Godot reference exists anywhere under `src/`.
+- `Host` is authoritative: all state changes enter as validated `Command`s (ADR-0015). `Content` and `Persistence` are not created until needed (M1 ships `Host` with built-in persistence and C# content tables; see `implementation/M1_IMPLEMENTATION_PLAN.md` §3).
 - `Api` contains only plain data types (records/structs) and interfaces.
 
 ## 3. Layered module model inside `Imperium.Sim`

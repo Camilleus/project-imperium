@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Draft v1. Estimates are planning estimates with ±40% uncertainty at this stage; they are re-baselined at the end of M0 and M3.
+Status: Draft v1. **Milestones M1–M4 below are superseded by `implementation/M1_IMPLEMENTATION_PLAN.md` (M1.A–M1.H, first playable world); this roadmap is re-baselined after M1.H.** Until then read "M1" as the new plan, and old M1–M4 content as a backlog. Estimates are planning estimates with ±40% uncertainty at this stage; they are re-baselined at the end of M0 and M3.
 
 ## 1. Strategy
 
@@ -43,7 +43,7 @@ Effort in "person-months (pm)". Duration assumes the core team in §8.
 - Verification of `Imperium.Core` against independent references (Python RNG/hasher references, BigInteger oracle), CI test-count gate, analyzer verification plus a semantic floating-point scan, `Imperium.DeterminismProbe` with cross-OS hash comparison.
 - Status and open decisions: `docs/implementation/M0.1_COMPLETION_REPORT.md`. **Exit**: numeric policy decided (ADR-0014), CI green on 3 OSes, probe golden hashes reviewed and frozen.
 
-### M1 — World, scheduler, population (≈ 8–10 weeks, ~8 pm)
+### M1 (old numbering, superseded — see banner) — World, scheduler, population (≈ 8–10 weeks, ~8 pm)
 - Scheduler with tiers, buckets, phases; `SimState`; command queue; snapshot publisher.
 - Procedural world generator (small): heightmap, rivers, provinces, regions, resources.
 - Population cohorts with demography (births, deaths, aging), carrying capacity via food proxy.

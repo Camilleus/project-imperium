@@ -81,16 +81,6 @@ internal static class EconomySeeder
                     Jobs = checked(deposit.Richness * rules.RawJobsPerRichness),
                     Account = account,
                 });
-                foreach (RecipeInput input in recipe.Inputs)
-                {
-                    for (int sourceIndex = 0; sourceIndex < state.CompanyRows.Count - 1; sourceIndex++)
-                    {
-                        CompanyRow source = state.Company(sourceIndex);
-                        if (source.CountryId != country || source.OutputGood != input.GoodId || ledger.Stock(source.Account, input.GoodId) < input.Amount) continue;
-                        ledger.Move(source.Account, account, input.GoodId, input.Amount);
-                        break;
-                    }
-                }
             }
         }
     }
@@ -119,6 +109,16 @@ internal static class EconomySeeder
                     Jobs = rules.RawJobsPerRichness,
                     Account = account,
                 });
+                foreach (RecipeInput input in recipe.Inputs)
+                {
+                    for (int sourceIndex = 0; sourceIndex < state.CompanyRows.Count - 1; sourceIndex++)
+                    {
+                        CompanyRow source = state.Company(sourceIndex);
+                        if (source.CountryId != country || source.OutputGood != input.GoodId || ledger.Stock(source.Account, input.GoodId) < input.Amount) continue;
+                        ledger.Move(source.Account, account, input.GoodId, input.Amount);
+                        break;
+                    }
+                }
             }
         }
     }

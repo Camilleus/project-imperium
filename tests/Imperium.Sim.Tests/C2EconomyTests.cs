@@ -66,8 +66,7 @@ public class C2EconomyTests
         Assert.Empty(sim.Audit.Violations);
         for (int good = 1; good <= sim.World().Goods.Length; good++)
         {
-            Quantity companyStock = economy.Companies.Where(company => company.OutputGood == good).Aggregate(Quantity.Zero, (sum, company) => sum + company.Stock);
-            Assert.Equal(economy.InitialStocks[good - 1], companyStock);
+            Assert.Equal(economy.InitialStocks[good - 1], economy.StockTotals[good - 1]);
         }
     }
 

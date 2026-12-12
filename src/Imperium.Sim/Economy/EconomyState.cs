@@ -45,7 +45,8 @@ public sealed record EconomySnapshot(
     ImmutableArray<CompanySnapshot> Companies,
     ImmutableArray<MarketSnapshot> Markets,
     Money InitialMoney,
-    ImmutableArray<Quantity> InitialStocks)
+    ImmutableArray<Quantity> InitialStocks,
+    ImmutableArray<Quantity> StockTotals)
 {
     public long Population
     {
@@ -222,7 +223,9 @@ internal sealed class EconomyState
             markets.Add(new MarketSnapshot(row.CountryId, goods.MoveToImmutable()));
         }
         var initialStocks = ImmutableArray.CreateRange(_initialStocks);
-        return new EconomySnapshot(cohorts.MoveToImmutable(), companies.MoveToImmutable(), markets.MoveToImmutable(), _initialMoney, initialStocks);
+        var stockTotals = ImmutableArray.CreateBuilder<Quantity>(_rules.Goods.Length);
+        for (int good = 1; good <= _rules.Goods.Length; good++) stockTotals.Add(_ledger.TotalStock(good));
+        return new EconomySnapshot(cohorts.MoveToImmutable(), companies.MoveToImmutable(), markets.MoveToImmutable(), _initialMoney, initialStocks, stockTotals.MoveToImmutable());
     }
 
     internal void AddTo(ref StateHasher hasher)

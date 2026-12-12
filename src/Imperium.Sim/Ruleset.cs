@@ -1,5 +1,6 @@
 using System;
 using Imperium.Core.Hashing;
+using Imperium.Sim.Economy;
 using Imperium.Sim.World;
 
 namespace Imperium.Sim;
@@ -11,9 +12,9 @@ public sealed record RuleParameters(int MaxTaxBasisPoints, int InitialTaxBasisPo
 /// The rules a world runs under. Contains simulation-affecting data only; colours, textures and display text belong to presentation
 /// and must never be added here.
 /// </summary>
-public sealed record Ruleset(string Key, int Version, string WorldKey, string ScenarioKey, RuleParameters Rules)
+public sealed record Ruleset(string Key, int Version, string WorldKey, string ScenarioKey, RuleParameters Rules, EconomicRules? Economy = null)
 {
-    public static Ruleset HistoricalM1 { get; } = new("historical.mvp", 1, "historical", "m1-default", new RuleParameters(Simulation.MaxTaxBasisPoints, 1000));
+    public static Ruleset HistoricalM1 { get; } = new("historical.mvp", 1, "historical", "m1-default", new RuleParameters(Simulation.MaxTaxBasisPoints, 1000), HistoricalRuleset.Economy);
 
     internal void Validate()
     {
@@ -41,6 +42,7 @@ public static class ContentManifest
         AddText(ref hasher, ruleset.ScenarioKey);
         hasher.Add(ruleset.Rules.MaxTaxBasisPoints);
         hasher.Add(ruleset.Rules.InitialTaxBasisPoints);
+        (ruleset.Economy ?? HistoricalRuleset.Economy).AddTo(ref hasher);
         hasher.Add(world.Goods.Length);
         foreach (GoodInfo good in world.Goods)
         {

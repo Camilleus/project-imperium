@@ -1,4 +1,4 @@
-# Project Imperium — Asset Production Pipeline
+# The Eons of Nations — Asset Production Pipeline
 
 Status: Draft v1 (2026-12-12). A pipeline for a small team using AI assistance — not an AAA studio pipeline. Nothing here is required for M1 (`VISUAL_ROADMAP.md`). Numbers are **initial budgets**, to be revised against measurements (`TECHNICAL_ART_ARCHITECTURE.md` §12).
 
@@ -104,7 +104,7 @@ The validator rejects assets without it.
 | Ship | ≤ 2,500 | ≤ 1,000 | ≤ 300 | shared | 1–2 |
 
 - Texture resolutions: 512² (units, props), 1024² (foliage/atlas), 2048² (landmarks, shared atlas), 4096² never in the first tier.
-- Material standard: `StandardMaterial3D` (or one project spatial shader), albedo (+ optional normal/ORM), roughness ≥ 0.7, metallic 0 except metal parts, no emissive except marked magical/fire accents (needed for Beyond the Walls), no transparency except foliage cutouts (alpha scissor) and VFX.
+- Material standard: `StandardMaterial3D` (or one project spatial shader), albedo (+ optional normal/ORM), roughness ≥ 0.7, metallic 0 except metal parts, no emissive except marked magical/fire accents (needed for The Rise of Nexara), no transparency except foliage cutouts (alpha scissor) and VFX.
 - Per-world frame budgets are in `TECHNICAL_ART_ARCHITECTURE.md` §12; these per-asset budgets are chosen so a typical Level B frame stays under them. They are **not** measured limits: first authored assets must be dropped into the benchmark scene and the table revised.
 
 ## 8. LOD requirements
@@ -149,6 +149,6 @@ The validator rejects assets without it.
 
 `tools/art/validate_assets.py` (present: checks naming, directory placement, sidecar presence/fields, texture size limits from §7 for PNGs, forbidden formats in runtime) and later a Godot headless validator (triangle counts per budget tier, material count, node naming, collision presence, LOD presence) run in CI. A visual checklist per PR: silhouette at A, readability at B, material quality at C, palette recolour works (swap to probe profile and look), no popping LOD transitions.
 
-## 14. Beyond the Walls
+## 14. The Rise of Nexara (formerly Beyond the Walls)
 
-Same pipeline, same budgets, same naming (`world = beyond_the_walls`), same rig/UV/atlas conventions. Differences: allowed emissive accents (magical coal, runes), larger silhouette exaggeration (scale factor in the library), creature rigs (dragons, species) that are *new* assets and not bound to the unit budget above (separate budget set once the world starts), heavier VFX budget. No asset for that world is produced before the Historical kit has passed its Level B/C quality gate.
+Same pipeline, same budgets, legacy proposed naming (`world = beyond_the_walls`), same rig/UV/atlas conventions. The product-facing name is The Rise of Nexara. Differences: allowed emissive accents (magical coal, runes), larger silhouette exaggeration (scale factor in the library), creature rigs (dragons, species) that are *new* assets and not bound to the unit budget above (separate budget set once the world starts), heavier VFX budget. No asset for that world is produced before the Historical kit has passed its Level B/C quality gate.

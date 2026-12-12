@@ -2,11 +2,13 @@
 
 | Document | Purpose |
 |---|---|
+| [Product identity](../../product/PRODUCT_IDENTITY.md) | Official base-game name and naming layers |
+| [Expansion catalogue](../../product/EXPANSIONS.md) | Canonical future expansions and archived working titles |
 | [MULTI_WORLD_ARCHITECTURE_AUDIT](MULTI_WORLD_ARCHITECTURE_AUDIT.md) | Evidence-based audit of the repository (findings F-01…F-33, hardcoded assumptions, score) |
 | [MULTI_WORLD_ARCHITECTURE](MULTI_WORLD_ARCHITECTURE.md) | Target architecture: ruleset boundary, identity, compatibility, presentation |
 | [EXPANSION_COMPATIBILITY_MATRIX](EXPANSION_COMPATIBILITY_MATRIX.md) | System × world readiness (R / P / N / –) with reasons |
 | [MULTI_WORLD_ROADMAP](MULTI_WORLD_ROADMAP.md) | Phase 0 (before M1.C) → Phase 3 (long-term) with triggers |
-| ADR proposals | [0016 identity](../../ARCHITECTURE_DECISIONS/0016-world-identity-and-compatibility-manifest.md), [0017 ruleset boundary](../../ARCHITECTURE_DECISIONS/0017-ruleset-boundary-and-world-composition.md), [0018 controllers and viewers](../../ARCHITECTURE_DECISIONS/0018-controller-identity-and-viewer-scoped-snapshots.md) |
+| ADRs | [0016 identity](../../ARCHITECTURE_DECISIONS/0016-world-identity-and-compatibility-manifest.md), [0017 ruleset boundary](../../ARCHITECTURE_DECISIONS/0017-ruleset-boundary-and-world-composition.md), [0018 controllers and viewers](../../ARCHITECTURE_DECISIONS/0018-controller-identity-and-viewer-scoped-snapshots.md), [0019 presentation](../../ARCHITECTURE_DECISIONS/0019-world-visual-profiles-and-presentation-tiers.md), [0020 product identity and expansion canon](../../ARCHITECTURE_DECISIONS/0020-product-identity-and-expansion-canon.md) |
 
 ## Final report
 

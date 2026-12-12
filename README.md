@@ -1,6 +1,8 @@
-# Project Imperium
+# The Eons of Nations
 
 An open-source grand strategy and civilization simulation game built with Godot 4 .NET and C#.
+
+Project Imperium is the internal development codename. The official product name is The Eons of Nations; see [the product identity](docs/product/PRODUCT_IDENTITY.md) and [the expansion catalogue](docs/product/EXPANSIONS.md).
 
 > *Build a living world, not just a strategy game.*
 
@@ -18,7 +20,7 @@ Key ideas:
 - **Layered detail.** Major states and cities are simulated in detail, distant ones in aggregate. Population is simulated as cohorts, never as individual agents.
 - **Deterministic and data-driven.** Same seed and commands give the same world on every OS. Content lives in data files and is designed to be moddable.
 
-Inspirations: Europa Universalis, Civilization, Humankind, Cities: Skylines, The Settlers, Crusader Kings. Imperium aims at its own identity.
+Inspirations: Europa Universalis, Civilization, Humankind, Cities: Skylines, The Settlers, Crusader Kings. The Eons of Nations aims at its own identity.
 
 ## Technology
 

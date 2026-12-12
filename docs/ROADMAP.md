@@ -79,7 +79,7 @@ Playtests with outside players, balance sweeps, performance, bug triage, packagi
 ## 4. MVP definition and acceptance criteria
 
 ### 4.1 Scope (what ships)
-World "Pocket Imperium" (procedurally generated with a fixed demo seed plus seed selector):
+Reference world "Pocket Imperium" (an internal scenario working title, procedurally generated with a fixed demo seed plus seed selector):
 - **Geography**: ~1,500 hexes, 24 provinces, 6 regions, coast + river + highlands.
 - **Political entities**: 4 states (hereditary monarchy, council/elective republic, tribal chiefdom, a merchant city-state) built from the same parameter vector.
 - **Settlements**: ~14 (3 cities, rest towns/villages) with emergence and growth.

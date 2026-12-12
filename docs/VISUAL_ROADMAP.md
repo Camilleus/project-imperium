@@ -1,4 +1,4 @@
-# Project Imperium — Visual Implementation Roadmap
+# The Eons of Nations — Visual Implementation Roadmap
 
 Status: Draft v1 (2026-12-12). **This is not a milestone system.** It attaches visual work to the existing plan: M1 = `implementation/M1_IMPLEMENTATION_PLAN.md` (M1.A–M1.H); everything after M1.H waits for the ROADMAP re-baseline that plan already announces. Items are named `VIS-n` only so they can be referenced; the re-baseline decides their milestone.
 
@@ -57,7 +57,7 @@ Ordered; each step ends in something the player (or the team) can look at. All d
 
 Building classes by era/culture, industrial buildings and smoke/pollution cues, ports and ships, road/rail/bridge kit, city expansion visuals, battle/siege presentation, unit animation set, resource/production feedback VFX, construction states, destruction/ruins, per-culture styles, audio integration (`ART_DIRECTION.md` §12), localisation-safe world labels, accessibility options (colour-blind palettes, contrast), settings tiers (Low/Medium/High mapping to Mobile/Forward+ features), save-game thumbnails.
 
-## 6. Specific to Beyond the Walls (not scheduled)
+## 6. Specific to The Rise of Nexara (formerly Beyond the Walls; not scheduled)
 
 Do not start before the Historical vertical slice passes its quality gate. Then, in order: (1) real `BeyondTheWallsVisualProfile.tres` replacing the crude probe; (2) crater terrain material set (strata, ash, glow veins) — shader *parameters/textures* first; (3) one fantasy settlement kit through the same pipeline; (4) creature rigs (dragons, species) with their own budget; (5) magical/steam VFX and emissive accents; (6) optional components (crater depth cue, steam vents); (7) music/ambience identity. It needs a fantasy simulation world (a separate project track) before any of it has something to present.
 

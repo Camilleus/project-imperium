@@ -1,9 +1,11 @@
-# Project Imperium — Design Package (Phase 1)
+# The Eons of Nations — Design Package (Phase 1)
 
 *Build a living world, not just a strategy game.*
 
 | Document | Purpose |
 |---|---|
+| [PRODUCT_IDENTITY](product/PRODUCT_IDENTITY.md) | Official base-game identity, naming layers and historical title policy |
+| [EXPANSIONS](product/EXPANSIONS.md) | Canonical future expansion catalogue and scope boundaries |
 | [GAME_DESIGN_DOCUMENT](GAME_DESIGN_DOCUMENT.md) | Vision, pillars, systems, UX, requirement challenges |
 | [TECHNOLOGY_DECISION](TECHNOLOGY_DECISION.md) | Engine comparison and recommendation |
 | [TECHNICAL_ARCHITECTURE](TECHNICAL_ARCHITECTURE.md) | Assemblies, layers, communication, persistence, tooling, testing |
@@ -17,7 +19,7 @@
 | [ASSET_PIPELINE](ASSET_PIPELINE.md) | Asset routes, naming, import settings, budgets, Blender/AI workflow, validation |
 | [VISUAL_ROADMAP](VISUAL_ROADMAP.md) | Visual work attached to the M1 plan and to post-M1 |
 | [architecture/multi-world/](architecture/multi-world/) | Multi-world readiness audit, target architecture, compatibility matrix, roadmap |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016 accepted (amended); ADR-0017 accepted as direction only; ADR-0018 accepted (amended); ADR-0019 accepted conditionally for art direction |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016 accepted (amended); ADR-0017 accepted as direction only; ADR-0018 accepted (amended); ADR-0019 accepted conditionally for art direction; ADR-0020 product identity and expansion canon |
 
 ## Phase-1 summary (final deliverable index)
 

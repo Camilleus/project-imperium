@@ -20,7 +20,8 @@ public class SimulationTests
         Simulation sim = Create(1, 3, 7, 9);
         ImmutableArray<CountryInfo> countries = sim.Countries();
         Assert.Equal(new[] { 1, 2, 3 }, countries.Select(c => c.Id));
-        Assert.Equal(new[] { 7, 9, 0 }, countries.Select(c => c.Controller));
+        Assert.Equal(new[] { 7, 9, 10 }, sim.Grants().Select(g => g.Controller));
+        Assert.Equal(new[] { ControllerKind.Human, ControllerKind.Human, ControllerKind.Ai }, sim.Controllers().OrderBy(c => c.Id == 10 ? 99 : c.Id).Select(c => c.Kind));
         Assert.Equal(0, sim.Tick);
     }
 
@@ -91,10 +92,10 @@ public class SimulationTests
     [InlineData(1, 1, 4000, SimReject.None)]
     [InlineData(1, 1, -1, SimReject.OutOfRange)]
     [InlineData(1, 1, 4001, SimReject.OutOfRange)]
-    [InlineData(1, 2, 100, SimReject.NotController)]
-    [InlineData(2, 1, 100, SimReject.NotController)]
-    [InlineData(0, 3, 100, SimReject.NotController)]
-    [InlineData(-1, 3, 100, SimReject.NotController)]
+    [InlineData(1, 2, 100, SimReject.NotAuthorized)]
+    [InlineData(2, 1, 100, SimReject.NotAuthorized)]
+    [InlineData(0, 3, 100, SimReject.UnknownController)]
+    [InlineData(-1, 3, 100, SimReject.UnknownController)]
     [InlineData(1, 4, 100, SimReject.UnknownTarget)]
     [InlineData(1, 0, 100, SimReject.UnknownTarget)]
     [InlineData(1, -5, 100, SimReject.UnknownTarget)]
@@ -120,7 +121,7 @@ public class SimulationTests
         Simulation without = Create(9, 3, 1);
         SimReject[] outcomes = Run(with, new SetTaxRateCommand(1, 2, 100), new SetTaxRateCommand(1, 1, 99999));
         Run(without);
-        Assert.Equal(new[] { SimReject.NotController, SimReject.OutOfRange }, outcomes);
+        Assert.Equal(new[] { SimReject.NotAuthorized, SimReject.OutOfRange }, outcomes);
         Assert.Equal(without.StateHash(), with.StateHash());
     }
 

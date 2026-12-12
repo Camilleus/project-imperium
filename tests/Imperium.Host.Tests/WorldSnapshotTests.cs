@@ -8,14 +8,14 @@ namespace Imperium.Host.Tests;
 
 public class WorldSnapshotTests
 {
-    private static readonly PlayerId P1 = new(1);
+    private static readonly ControllerId P1 = new(1);
 
     private static SimHost NewHost(ulong seed = 42, int countries = 4) => new(new NewWorldOptions(seed, countries, ImmutableArray.Create(P1)));
 
     [Fact]
     public void NewWorld_PublishesTheDemoWorldInItsFirstSnapshot()
     {
-        WorldSnapshot s = NewHost().Snapshot;
+        WorldSnapshot s = NewHost().Server.World;
         Assert.Equal(4, s.Countries.Length);
         Assert.Equal(24, s.Provinces.Length);
         Assert.Equal(14, s.Settlements.Length);
@@ -26,7 +26,7 @@ public class WorldSnapshotTests
     [Fact]
     public void Snapshot_IsInternallyConsistent()
     {
-        WorldSnapshot s = NewHost(7).Snapshot;
+        WorldSnapshot s = NewHost(7).Server.World;
         var provinceIds = s.Provinces.Select(p => p.Id).ToHashSet();
         var countryIds = s.Countries.Select(c => c.Id).ToHashSet();
         Assert.Equal(s.Provinces.Length, provinceIds.Count);
@@ -52,9 +52,9 @@ public class WorldSnapshotTests
     [Fact]
     public void SameOptions_GiveEqualWorldsAndDifferentSeedsDoNot()
     {
-        WorldSnapshot a = NewHost(5).Snapshot;
-        WorldSnapshot b = NewHost(5).Snapshot;
-        WorldSnapshot c = NewHost(6).Snapshot;
+        WorldSnapshot a = NewHost(5).Server.World;
+        WorldSnapshot b = NewHost(5).Server.World;
+        WorldSnapshot c = NewHost(6).Server.World;
         Assert.Equal(a.StateHash, b.StateHash);
         Assert.Equal(a.Map.CellProvince.ToArray(), b.Map.CellProvince.ToArray());
         Assert.Equal(a.Provinces.Select(p => p.Name), b.Provinces.Select(p => p.Name));
@@ -65,9 +65,9 @@ public class WorldSnapshotTests
     public void Advance_KeepsTheWorldAndMovesTheClock()
     {
         SimHost host = NewHost();
-        WorldSnapshot before = host.Snapshot;
+        WorldSnapshot before = host.Server.World;
         host.Advance(45);
-        WorldSnapshot after = host.Snapshot;
+        WorldSnapshot after = host.Server.World;
         Assert.Equal(45, after.Tick);
         Assert.Equal((1L, 2, 16), (after.Year, after.Month, after.Day));
         Assert.Equal(before.Map.CellProvince.ToArray(), after.Map.CellProvince.ToArray());
@@ -86,8 +86,8 @@ public class WorldSnapshotTests
         CommandResult[] results = host.DrainResults().OrderBy(r => r.RequestId).ToArray();
         Assert.Equal(new[] { ok, denied }, results.Select(r => r.RequestId));
         Assert.True(results[0].Accepted);
-        Assert.Equal(Reject.NotController, results[1].Reason);
-        Assert.Equal(2000, host.Snapshot.Countries[0].TaxBasisPoints);
+        Assert.Equal(Reject.NotAuthorized, results[1].Reason);
+        Assert.Equal(2000, host.Server.World.Countries[0].TaxBasisPoints);
     }
 
     [Fact]
@@ -104,9 +104,9 @@ public class WorldSnapshotTests
         {
             if (logged.Tick > tick) replay.Advance((int)(logged.Tick - tick));
             tick = logged.Tick;
-            replay.Submit(logged.Command);
+            replay.Replay(logged);
         }
         replay.Advance((int)(live.Tick - tick));
-        Assert.Equal(live.Snapshot.StateHash, replay.Snapshot.StateHash);
+        Assert.Equal(live.Server.World.StateHash, replay.Server.World.StateHash);
     }
 }

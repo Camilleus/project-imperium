@@ -87,7 +87,7 @@ public partial class InspectPanel : PanelContainer
         Color ownerColor = Palette.Country(owner.Id.Value);
         var sb = new StringBuilder();
         sb.Append($"[font_size=24][color=#f7cc52]{p.Name}[/color][/font_size]\n");
-        sb.Append($"[color=#{ownerColor.ToHtml(false)}]■[/color] {owner.Name}{(owner.Controller is not null ? " (you)" : " (AI)")}\n\n");
+        sb.Append($"[color=#{ownerColor.ToHtml(false)}]■[/color] {owner.Name}{(owner.Control switch { ControlRelation.Self => " (you)", ControlRelation.Ai => " (AI)", ControlRelation.Human => " (player)", _ => " (uncontrolled)" })}\n\n");
         sb.Append($"Terrain: {ViewFormat.Title(p.Terrain)}\n");
         sb.Append($"Coast: {(p.Coastal ? "yes" : "no")}    River: {(p.HasRiver ? "yes" : "no")}\n");
         sb.Append($"Area: {p.CellCount} cells\n");
@@ -116,7 +116,7 @@ public partial class InspectPanel : PanelContainer
         sb.Append($"  Tax rate: {ViewFormat.Percent(owner.TaxBasisPoints)}\n");
         _text.Text = sb.ToString();
 
-        bool mine = owner.Controller is not null;
+        bool mine = owner.Control == ControlRelation.Self;
         _taxBox.Visible = mine;
         if (mine)
         {

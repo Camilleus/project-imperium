@@ -16,7 +16,8 @@
 | [TECHNICAL_ART_ARCHITECTURE](TECHNICAL_ART_ARCHITECTURE.md) | Presentation architecture, visual profiles, camera, materials, LOD, budgets |
 | [ASSET_PIPELINE](ASSET_PIPELINE.md) | Asset routes, naming, import settings, budgets, Blender/AI workflow, validation |
 | [VISUAL_ROADMAP](VISUAL_ROADMAP.md) | Visual work attached to the M1 plan and to post-M1 |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015, ADR-0019 (ADR-0016 … ADR-0018: see PR "docs: multi-world audit…") |
+| [architecture/multi-world/](architecture/multi-world/) | Multi-world readiness audit, target architecture, compatibility matrix, roadmap |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016 accepted (amended); ADR-0017 accepted as direction only; ADR-0018 accepted (amended); ADR-0019 accepted conditionally for art direction |
 
 ## Phase-1 summary (final deliverable index)
 
@@ -27,6 +28,8 @@
 5. **Simulation strategy**: 1-day tick, tiers T0–T5, staggered buckets, LOD A/B/C — SIMULATION_DESIGN §2–§5.
 6. **Cross-platform**: CI matrix, fixed-point determinism, documented platform limits — TECHNOLOGY_DECISION §6, TECHNICAL_ARCHITECTURE §13.
 7. **MVP**: ROADMAP §4. 8. **Roadmap**: ROADMAP §2–§3. 9. **Risks**: ROADMAP §6. 10. **Complexity/team**: ROADMAP §8.
+
+Post-M1.B review (2026-12-12): [M1B_INTEGRATION_REVIEW](implementation/M1B_INTEGRATION_REVIEW.md) · [WORLD_IDENTITY_AND_SAVE_COMPATIBILITY](implementation/WORLD_IDENTITY_AND_SAVE_COMPATIBILITY.md) · [MULTI_WORLD_READINESS_SUMMARY](implementation/MULTI_WORLD_READINESS_SUMMARY.md) · [M1_C_IMPLEMENTATION_PLAN](implementation/M1_C_IMPLEMENTATION_PLAN.md)
 
 Status: M0/M0.1 merged; M1 (first playable world) in implementation — see `implementation/M1_IMPLEMENTATION_PLAN.md`.
 

@@ -103,7 +103,10 @@ public class DeterminismScanTests
     private static Compilation CompileProject(string project)
     {
         var references = new List<MetadataReference>();
-        if (project != "Imperium.Core") references.Add(MetadataReference.CreateFromFile(typeof(Imperium.Core.Numerics.Fixed).Assembly.Location));
+        foreach (string dependency in RoslynHarness.TransitiveProjectReferences(project))
+        {
+            references.Add(MetadataReference.CreateFromFile(System.Reflection.Assembly.Load(dependency).Location));
+        }
         return RoslynHarness.Compile(RoslynHarness.ParseProject(Path.Combine(RoslynHarness.SrcDir, project)), references, project);
     }
 

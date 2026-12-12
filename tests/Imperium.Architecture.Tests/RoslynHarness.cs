@@ -40,6 +40,25 @@ internal static class RoslynHarness
         return lists.ToArray();
     }
 
+    /// <summary>Projects (by name) that <paramref name="project"/> references directly or indirectly, read from the csproj files.</summary>
+    public static IReadOnlyList<string> TransitiveProjectReferences(string project)
+    {
+        var result = new SortedSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<string>();
+        pending.Push(project);
+        while (pending.Count > 0)
+        {
+            string current = pending.Pop();
+            string csproj = Path.Combine(SrcDir, current, current + ".csproj");
+            foreach (var reference in System.Xml.Linq.XDocument.Load(csproj).Descendants("ProjectReference"))
+            {
+                string name = Path.GetFileNameWithoutExtension(((string?)reference.Attribute("Include"))!.Replace('\\', '/'));
+                if (result.Add(name)) pending.Push(name);
+            }
+        }
+        return result.ToArray();
+    }
+
     private static string Metadata(string key) =>
         typeof(RoslynHarness).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == key).Value
         ?? throw new InvalidOperationException(key);

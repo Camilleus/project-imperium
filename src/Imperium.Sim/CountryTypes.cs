@@ -12,7 +12,6 @@ internal struct CountryRow
     public string Name;
     public int TaxBasisPoints;
     public Money TaxBase;
-    public Money Treasury;
 }
 
 /// <summary>Immutable copy of a country's state; never aliases simulation storage.</summary>

@@ -1,7 +1,7 @@
 {
   "Imperium.Architecture.Tests.ArchitectureBoundaryTests": 13,
   "Imperium.Architecture.Tests.BannedSymbolsTests": 235,
-  "Imperium.Architecture.Tests.BuildConfigurationTests": 49,
+  "Imperium.Architecture.Tests.BuildConfigurationTests": 48,
   "Imperium.Architecture.Tests.DeterminismScanTests": 35,
   "Imperium.Architecture.Tests.EndToEndBuildTests": 2,
   "Imperium.Architecture.Tests.LayeringTests": 20,

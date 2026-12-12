@@ -53,6 +53,7 @@ public partial class Diorama : Node3D
         _rig.Set(new Vector3(0, 3, 20), 170f, -22f);
 
         BuildHud();
+        PrintInventory();
 
         string? shot = Arg("shot");
         if (shot is not null)
@@ -63,6 +64,25 @@ public partial class Diorama : Node3D
         {
             _ = RunBench();
         }
+    }
+
+    private void PrintInventory()
+    {
+        var counts = new SortedDictionary<string, int>();
+        int emitters = 0;
+        foreach (Node child in GetChildren())
+        {
+            if (child is MultiMeshInstance3D mmi)
+            {
+                string key = mmi.Name.ToString().StartsWith("Houses", StringComparison.Ordinal) ? "Houses" : mmi.Name.ToString();
+                counts[key] = counts.GetValueOrDefault(key) + mmi.Multimesh.InstanceCount;
+            }
+            else if (child is GpuParticles3D)
+            {
+                emitters++;
+            }
+        }
+        GD.Print("INVENTORY " + string.Join(" ", counts) + $" emitters={emitters}");
     }
 
     private string? Arg(string key)

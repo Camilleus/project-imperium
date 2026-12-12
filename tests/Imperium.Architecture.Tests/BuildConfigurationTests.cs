@@ -184,6 +184,8 @@ public class BuildConfigurationTests
     [InlineData("run: dotnet run --project src/Imperium.DeterminismProbe -c Release --no-build -- --seeds 1,42 --ticks 72000 --out ProbeOutput/probe-long.txt")]
     [InlineData("run: python tools/ci/run_probe_matrix.py --baseline ProbeOutput/probe.txt")]
     [InlineData("--expect 3")]
+    [InlineData("sha512sum -c -")]
+    [InlineData("--headless --path client/Imperium.Client")]
     public void CiWorkflow_ContainsTheRequiredStep(string fragment)
     {
         Assert.Contains(CiLines(), l => l.Contains(fragment, StringComparison.Ordinal) && !l.StartsWith("#", StringComparison.Ordinal));
@@ -214,7 +216,7 @@ public class BuildConfigurationTests
             string reference = use[(use.IndexOf('@') + 1)..].Split(' ')[0];
             Assert.True(reference.Length == 40 && reference.All(Uri.IsHexDigit), $"action is not pinned to a commit SHA: {use}");
         }
-        Assert.Equal(2, lines.Count(l => l.StartsWith("timeout-minutes:", StringComparison.Ordinal)));
+        Assert.Equal(3, lines.Count(l => l.StartsWith("timeout-minutes:", StringComparison.Ordinal)));
         int minTests = int.Parse(lines.Single(l => l.StartsWith("MIN_TESTS:", StringComparison.Ordinal))["MIN_TESTS:".Length..].Trim());
         Assert.True(minTests >= 500, $"MIN_TESTS lowered to {minTests}");
     }

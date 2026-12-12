@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Imperium.Headless</RootNamespace>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="..\BannedSymbols.Simulation.txt" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <ProjectReference Include="..\Imperium.Host\Imperium.Host.csproj" />
+    <ProjectReference Include="..\Imperium.Api\Imperium.Api.csproj" />
+  </ItemGroup>
+</Project>

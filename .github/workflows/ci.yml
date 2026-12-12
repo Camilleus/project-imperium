@@ -59,6 +59,12 @@ jobs:
       - name: Determinism probe (200 simulated years, 2 seeds)
         shell: bash
         run: dotnet run --project src/Imperium.DeterminismProbe -c Release --no-build -- --seeds 1,42 --ticks 72000 --out ProbeOutput/probe-long.txt
+      - name: Headless host run (world init, scripted commands, 20 simulated years)
+        shell: bash
+        run: |
+          mkdir -p ProbeOutput
+          dotnet run --project src/Imperium.Headless -c Release --no-build -- run --seed 42 --ticks 7200 --set-tax 10:1:2500 --set-tax 400:1:500 --set-tax 20:2:100 --set-tax 30:1:9999 > ProbeOutput/headless.txt
+          tail -n 8 ProbeOutput/headless.txt
       - name: Probe under different JIT, GC and intrinsics settings
         shell: bash
         run: python tools/ci/run_probe_matrix.py --baseline ProbeOutput/probe.txt --workdir ProbeMatrix -- dotnet src/Imperium.DeterminismProbe/bin/Release/net10.0/Imperium.DeterminismProbe.dll
@@ -76,6 +82,34 @@ jobs:
             ProbeOutput
             ProbeMatrix
           if-no-files-found: warn
+
+  client-smoke:
+    name: client-smoke (godot 4.7.2, linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GODOT_ZIP: Godot_v4.7.2-stable_mono_linux_x86_64.zip
+      GODOT_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Download Godot and verify its checksum
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$GODOT_ZIP"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+      - name: Build the client (Godot.NET.Sdk restored from nuget.org)
+        run: dotnet build client/Imperium.Client
+      - name: Boot the host inside Godot, headless
+        run: |
+          "$RUNNER_TEMP"/godot/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64 --headless --path client/Imperium.Client --quit-after 600 | tee godot.out
+          grep -q "IMPERIUM_SMOKE OK tick=30" godot.out
+      - name: Godot-hosted state hash equals the headless host hash
+        run: |
+          expected=$(dotnet run --project src/Imperium.Headless -c Release -- run --seed 42 --ticks 30 --set-tax 0:1:2500 | tail -n 1)
+          grep -q "hash=${expected#hash=} " godot.out
 
   probe-compare:
     name: probe-compare (cross-platform)
@@ -95,3 +129,9 @@ jobs:
         run: python tools/ci/compare_probe_outputs.py probes/probe-ubuntu-latest/ProbeOutput/probe.txt probes/probe-windows-latest/ProbeOutput/probe.txt probes/probe-macos-latest/ProbeOutput/probe.txt --expect 3
       - name: Compare the 200-year probe output across operating systems
         run: python tools/ci/compare_probe_outputs.py probes/probe-ubuntu-latest/ProbeOutput/probe-long.txt probes/probe-windows-latest/ProbeOutput/probe-long.txt probes/probe-macos-latest/ProbeOutput/probe-long.txt --expect 3
+      - name: Compare the headless host run across operating systems
+        shell: bash
+        run: |
+          for os in windows macos; do
+            diff <(tr -d '\r' < probes/probe-ubuntu-latest/ProbeOutput/headless.txt) <(tr -d '\r' < probes/probe-$os-latest/ProbeOutput/headless.txt)
+          done

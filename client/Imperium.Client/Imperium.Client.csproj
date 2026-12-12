@@ -1,0 +1,11 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <PropertyGroup>
+    <RootNamespace>Imperium.Client</RootNamespace>
+    <AssemblyName>Imperium.Client</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Imperium.Host\Imperium.Host.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Api\Imperium.Api.csproj" />
+  </ItemGroup>
+</Project>

@@ -26,5 +26,9 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\Imperium.Core\Imperium.Core.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Api\Imperium.Api.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Sim\Imperium.Sim.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Host\Imperium.Host.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Headless\Imperium.Headless.csproj" />
   </ItemGroup>
 </Project>

@@ -6,6 +6,7 @@ using Imperium.Core.Hashing;
 using Imperium.Core.Numerics;
 using Imperium.Core.Random;
 using Imperium.Core.Time;
+using Imperium.Sim.Economy;
 using Imperium.Sim.World;
 
 namespace Imperium.Sim;
@@ -27,6 +28,7 @@ public sealed class Simulation
     private readonly WorldIdentity _identity;
     private readonly List<ControllerInfo> _controllers = new();
     private readonly List<GrantInfo> _grants = new();
+    private readonly Ledger _ledger = new();
     private long _tick;
 
     private Simulation(ulong seed, WorldInfo world, Ruleset ruleset)
@@ -75,9 +77,12 @@ public sealed class Simulation
                 Name = "Country " + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
                 TaxBasisPoints = ruleset.Rules.InitialTaxBasisPoints,
                 TaxBase = Money.FromUnits(1000 + rng.NextInt(1000)),
-                Treasury = Money.FromUnits(rng.NextInt(500)),
             };
-            sim._countries.Add(in row);
+            Id<Country> countryId = sim._countries.Add(in row);
+            var treasury = new AccountRef(AccountKind.Treasury, countryId.Value);
+            sim._ledger.Open(treasury);
+            Money endowment = Money.FromUnits(rng.NextInt(500));
+            if (endowment > Money.Zero) sim._ledger.Mint(treasury, endowment, MintCategory.InitialEndowment);
         }
 
         int nextAi = 0;
@@ -111,10 +116,13 @@ public sealed class Simulation
         foreach (Id<Country> id in _countries.AliveIds())
         {
             ref CountryRow row = ref _countries.Get(id);
-            builder.Add(new CountryInfo(id.Value, row.Name, row.TaxBasisPoints, row.Treasury));
+            builder.Add(new CountryInfo(id.Value, row.Name, row.TaxBasisPoints, _ledger.Balance(new AccountRef(AccountKind.Treasury, id.Value))));
         }
         return builder.MoveToImmutable();
     }
+
+    /// <summary>Recomputed from scratch on every read: total money, issuance, and every ledger conservation violation.</summary>
+    public EconomyAudit Audit => new(_ledger.TotalMoney(), _ledger.TotalMinted, _ledger.TotalBurned, _ledger.Verify());
 
     /// <summary>Registered controllers in ascending id order.</summary>
     public ImmutableArray<ControllerInfo> Controllers() => _controllers.ToImmutableArray();
@@ -156,6 +164,7 @@ public sealed class Simulation
     public SimReject[] RunTick(IReadOnlyList<SimInput> commands)
     {
         ArgumentNullException.ThrowIfNull(commands);
+        _ledger.BeginTick(_tick);
         var outcomes = new SimReject[commands.Count];
         for (int i = 0; i < commands.Count; i++)
         {
@@ -166,7 +175,8 @@ public sealed class Simulation
         foreach (Id<Country> id in _countries.AliveIds())
         {
             ref CountryRow row = ref _countries.Get(id);
-            row.Treasury += row.TaxBase.MulRatio(row.TaxBasisPoints, 10_000);
+            Money tax = row.TaxBase.MulRatio(row.TaxBasisPoints, 10_000);
+            if (tax > Money.Zero) _ledger.Mint(new AccountRef(AccountKind.Treasury, id.Value), tax, MintCategory.TaxPlaceholder);
         }
 
         _tick = checked(_tick + 1);
@@ -200,8 +210,8 @@ public sealed class Simulation
             hasher.Add(id.Value);
             hasher.Add(row.TaxBasisPoints);
             hasher.Add(row.TaxBase);
-            hasher.Add(row.Treasury);
         }
+        _ledger.AddTo(ref hasher);
         return hasher.Value;
     }
 

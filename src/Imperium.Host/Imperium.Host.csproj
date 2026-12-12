@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Imperium.Host</RootNamespace>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="..\BannedSymbols.Simulation.txt" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <ProjectReference Include="..\Imperium.Api\Imperium.Api.csproj" />
+    <ProjectReference Include="..\Imperium.Sim\Imperium.Sim.csproj" />
+    <ProjectReference Include="..\Imperium.Core\Imperium.Core.csproj" />
+  </ItemGroup>
+</Project>

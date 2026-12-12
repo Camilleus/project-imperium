@@ -48,7 +48,7 @@ Legend: S ≈ 1–2 agent-days, M ≈ 3–5, L ≈ 6–10 (single agent, include
 - Parallel: no. Blocks everything that changes Core semantics (`Table` restore, hash version).
 
 ### M1.A — Bootstrap: contracts, skeleton host, Godot shell (M) — **critical path**
-- **Progress 2026-12-12:** A1 (Sim/Api/Host/Headless, layering tests, contract v1) and the Godot spike are done — see `M1_A1_REPORT.md`. Remaining in M1.A: real client shell (menu, world scene, `HostBridge`), promote `client-smoke` to required.
+- **Progress 2026-12-12:** A1 (Sim/Api/Host/Headless, layering tests, contract v1) and the Godot spike are done — see `M1_A1_REPORT.md`. Client shell (menu, world scene, `HostBridge`) landed with M1.B (see `M1_B_REPORT.md`). Remaining: promote `client-smoke` to required.
 - Godot.NET.Sdk restores from nuget.org; the "fall back to a pinned local feed" risk below is retired.
 - Objective: a Godot app that starts, opens a world screen, and shows a date advancing from a real `Imperium.Sim` tick loop.
 - User-visible: menu → empty map placeholder + top bar with date, Play/Pause, speeds.
@@ -59,7 +59,7 @@ Legend: S ≈ 1–2 agent-days, M ≈ 3–5, L ≈ 6–10 (single agent, include
 - Risks: Godot.NET.Sdk restore on CI runners (spike only proved local nupkg) → try nuget.org first, fall back to pinned local-feed download in CI; net10 vs Godot's net8 default (spike OK).
 - Parallel: no (it creates the contracts others need). Within it, client shell and Sim skeleton can be split after the Api freeze.
 
-### M1.B — World model and deterministic initialization (M)
+### M1.B — World model and deterministic initialization (M) — **DONE 2026-12-12 (branch `feat/m1b-world-and-client`, contract v2; see `M1_B_REPORT.md`)**
 - Objective: seed → full world state with the target counts.
 - User-visible (headless): `Imperium.Headless new --seed 42 --dump` prints countries/provinces/settlements; map cell layout available in snapshot.
 - Work: tables (`Country`, `Province`, `Settlement`, `Company`, `Market`, goods defs), generator (cells→provinces→countries→settlements→resources→companies→initial stocks/money/population), `StateHasher` snapshot of world, invariants (ownership integrity, no dangling ids, money total recorded).

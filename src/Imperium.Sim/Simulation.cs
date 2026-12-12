@@ -6,6 +6,7 @@ using Imperium.Core.Hashing;
 using Imperium.Core.Numerics;
 using Imperium.Core.Random;
 using Imperium.Core.Time;
+using Imperium.Sim.World;
 
 namespace Imperium.Sim;
 
@@ -21,9 +22,16 @@ public sealed class Simulation
 
     private readonly Table<Country, CountryRow> _countries = new();
     private readonly ulong _seed;
+    private readonly WorldInfo _world;
+    private readonly ulong _worldHash;
     private long _tick;
 
-    private Simulation(ulong seed) => _seed = seed;
+    private Simulation(ulong seed, WorldInfo world)
+    {
+        _seed = seed;
+        _world = world;
+        _worldHash = HashWorld(world);
+    }
 
     public long Tick => _tick;
 
@@ -34,7 +42,7 @@ public sealed class Simulation
     public static Simulation Create(WorldParams parameters)
     {
         ArgumentNullException.ThrowIfNull(parameters);
-        if (parameters.CountryCount < 1) throw new ArgumentOutOfRangeException(nameof(parameters), "CountryCount must be at least 1");
+        if (parameters.CountryCount < 1 || parameters.CountryCount > WorldGenerator.MaxCountries) throw new ArgumentOutOfRangeException(nameof(parameters), $"CountryCount must be 1..{WorldGenerator.MaxCountries}");
         if (parameters.Players.IsDefault) throw new ArgumentException("Players must be set", nameof(parameters));
         if (parameters.Players.Length > parameters.CountryCount) throw new ArgumentException("More players than countries", nameof(parameters));
         var seen = new HashSet<int>();
@@ -43,7 +51,11 @@ public sealed class Simulation
             if (player <= 0 || !seen.Add(player)) throw new ArgumentException("Player ids must be positive and distinct", nameof(parameters));
         }
 
-        var sim = new Simulation(parameters.Seed);
+        WorldInfo world = WorldGenerator.Generate(parameters.Seed, parameters.CountryCount);
+        ImmutableArray<string> violations = WorldValidator.Validate(world, parameters.CountryCount);
+        if (!violations.IsEmpty) throw new InvalidOperationException("Generated world violates invariants: " + string.Join("; ", violations));
+
+        var sim = new Simulation(parameters.Seed, world);
         for (int i = 0; i < parameters.CountryCount; i++)
         {
             Rng rng = Rng.Derive(parameters.Seed, SystemIds.WorldGen, 0, (uint)i);
@@ -59,6 +71,9 @@ public sealed class Simulation
         }
         return sim;
     }
+
+    /// <summary>The generated world: map, goods, provinces and settlements. Immutable.</summary>
+    public WorldInfo World() => _world;
 
     public ImmutableArray<CountryInfo> Countries()
     {
@@ -116,6 +131,7 @@ public sealed class Simulation
         var hasher = new StateHasher();
         hasher.Add(_seed);
         hasher.Add(_tick);
+        hasher.Add(_worldHash);
         hasher.Add(_countries.Count);
         foreach (Id<Country> id in _countries.AliveIds())
         {
@@ -139,5 +155,49 @@ public sealed class Simulation
             default:
                 throw new InvalidOperationException("Unvalidated command reached Apply");
         }
+    }
+
+    private static ulong HashWorld(WorldInfo world)
+    {
+        var hasher = new StateHasher();
+        hasher.Add(world.Map.Width);
+        hasher.Add(world.Map.Height);
+        foreach (int province in world.Map.CellProvince) hasher.Add(province);
+        foreach (ProvinceInfo p in world.Provinces)
+        {
+            hasher.Add(p.Id);
+            hasher.Add(p.Owner);
+            AddText(ref hasher, p.Name);
+            AddText(ref hasher, p.Terrain);
+            hasher.Add(p.Coastal ? 1 : 0);
+            hasher.Add(p.HasRiver ? 1 : 0);
+            hasher.Add(p.CenterX);
+            hasher.Add(p.CenterY);
+            hasher.Add(p.Neighbours.Length);
+            foreach (int n in p.Neighbours) hasher.Add(n);
+            hasher.Add(p.Deposits.Length);
+            foreach (DepositInfo d in p.Deposits)
+            {
+                hasher.Add(d.GoodId);
+                hasher.Add(d.Richness);
+            }
+        }
+        foreach (SettlementInfo s in world.Settlements)
+        {
+            hasher.Add(s.Id);
+            hasher.Add(s.Province);
+            AddText(ref hasher, s.Name);
+            AddText(ref hasher, s.Kind);
+            hasher.Add(s.Population);
+            hasher.Add(s.X);
+            hasher.Add(s.Y);
+        }
+        return hasher.Value;
+    }
+
+    private static void AddText(ref StateHasher hasher, string text)
+    {
+        hasher.Add(text.Length);
+        foreach (char c in text) hasher.Add((int)c);
     }
 }

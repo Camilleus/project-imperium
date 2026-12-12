@@ -1,11 +1,14 @@
 {
   "Imperium.Architecture.Tests.ArchitectureBoundaryTests": 13,
   "Imperium.Architecture.Tests.BannedSymbolsTests": 235,
-  "Imperium.Architecture.Tests.BuildConfigurationTests": 47,
+  "Imperium.Architecture.Tests.BuildConfigurationTests": 48,
   "Imperium.Architecture.Tests.DeterminismScanTests": 35,
   "Imperium.Architecture.Tests.EndToEndBuildTests": 2,
   "Imperium.Architecture.Tests.LayeringTests": 20,
   "Imperium.Architecture.Tests.ProbeDesignTests": 3,
+  "Imperium.Client.Tests.MapGeometryTests": 5,
+  "Imperium.Client.Tests.SimClockTests": 8,
+  "Imperium.Client.Tests.ViewFormatTests": 10,
   "Imperium.Core.Tests.Entities.TableTests": 20,
   "Imperium.Core.Tests.Events.EventBusTests": 14,
   "Imperium.Core.Tests.Hashing.StateHasherTests": 14,
@@ -19,5 +22,7 @@
   "Imperium.Core.Tests.Time.GameDateTests": 31,
   "Imperium.Host.Tests.Headless.HeadlessRunnerTests": 11,
   "Imperium.Host.Tests.SimHostTests": 18,
-  "Imperium.Sim.Tests.SimulationTests": 24
+  "Imperium.Host.Tests.WorldSnapshotTests": 6,
+  "Imperium.Sim.Tests.SimulationTests": 24,
+  "Imperium.Sim.Tests.WorldGenerationTests": 444
 }

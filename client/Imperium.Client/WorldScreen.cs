@@ -1,0 +1,120 @@
+using System;
+using Godot;
+using Imperium.Api;
+using Imperium.Client.Logic;
+
+namespace Imperium.Client;
+
+public partial class WorldScreen : Control
+{
+    private readonly HostBridge _bridge;
+    private readonly MapCanvas _map = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+    private readonly InspectPanel _inspect = new();
+    private readonly Label _date = new();
+    private readonly Label _stats = new();
+    private readonly Button _pause = new() { Text = "Play", ToggleMode = false, CustomMinimumSize = new Vector2(70, 0) };
+    private readonly Button[] _speed = new Button[3];
+
+    public event Action? MenuRequested;
+
+    public WorldScreen(HostBridge bridge) => _bridge = bridge;
+
+    public MapCanvas Map => _map;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var root = new VBoxContainer();
+        root.AddThemeConstantOverride("separation", 0);
+        AddChild(root);
+        root.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        var bar = new PanelContainer();
+        bar.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Palette.PanelFill, ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 8, ContentMarginBottom = 8 });
+        root.AddChild(bar);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 10);
+        bar.AddChild(row);
+        _date.AddThemeFontSizeOverride("font_size", 18);
+        _date.AddThemeColorOverride("font_color", Palette.Gold);
+        _date.CustomMinimumSize = new Vector2(230, 0);
+        row.AddChild(_date);
+        _pause.Pressed += () => SetPaused(!_bridge.Clock.Paused);
+        row.AddChild(_pause);
+        for (int i = 0; i < 3; i++)
+        {
+            int speed = i + 1;
+            _speed[i] = new Button { Text = new[] { "1×", "2×", "5×" }[i], CustomMinimumSize = new Vector2(44, 0) };
+            _speed[i].Pressed += () => SetSpeed(speed);
+            row.AddChild(_speed[i]);
+        }
+        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        row.AddChild(_stats);
+        var menu = new Button { Text = "Menu" };
+        menu.Pressed += () => MenuRequested?.Invoke();
+        row.AddChild(menu);
+
+        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        body.AddThemeConstantOverride("separation", 0);
+        root.AddChild(body);
+        body.AddChild(_map);
+        body.AddChild(_inspect);
+
+        _map.ProvinceSelected += _inspect.ShowProvince;
+        _inspect.TaxRateRequested += (country, basisPoints) => _bridge.Submit(new SetTaxRate(_bridge.Player, country, basisPoints));
+        _bridge.SnapshotChanged += OnSnapshot;
+        _bridge.ResultReceived += _inspect.ShowResult;
+        OnSnapshot(_bridge.Snapshot);
+        UpdateButtons();
+    }
+
+    public override void _ExitTree()
+    {
+        _bridge.SnapshotChanged -= OnSnapshot;
+        _bridge.ResultReceived -= _inspect.ShowResult;
+    }
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
+        switch (key.Keycode)
+        {
+            case Key.Space: SetPaused(!_bridge.Clock.Paused); break;
+            case Key.Key1: SetSpeed(1); break;
+            case Key.Key2: SetSpeed(2); break;
+            case Key.Key3: SetSpeed(3); break;
+            default: return;
+        }
+        GetViewport().SetInputAsHandled();
+    }
+
+    private void SetPaused(bool paused)
+    {
+        if (paused) _bridge.Clock.Pause();
+        else _bridge.Clock.Resume();
+        UpdateButtons();
+    }
+
+    private void SetSpeed(int speed)
+    {
+        _bridge.Clock.SetSpeed(speed);
+        UpdateButtons();
+    }
+
+    private void UpdateButtons()
+    {
+        _pause.Text = _bridge.Clock.Paused ? "Play" : "Pause";
+        for (int i = 0; i < _speed.Length; i++) _speed[i].Disabled = !_bridge.Clock.Paused && _bridge.Clock.Speed == i + 1;
+    }
+
+    private void OnSnapshot(WorldSnapshot snapshot)
+    {
+        _date.Text = ViewFormat.Date(snapshot);
+        CountryView mine = snapshot.Countries[0];
+        long people = 0;
+        foreach (ProvinceView p in snapshot.Provinces) people += p.Population;
+        _stats.Text = $"{mine.Name}   Treasury {ViewFormat.Money(mine.TreasuryMilli)}   World population {ViewFormat.Population((int)people)}";
+        _map.ShowWorld(snapshot);
+        _inspect.ShowSnapshot(snapshot);
+    }
+}

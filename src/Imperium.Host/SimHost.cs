@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Imperium.Api;
 using Imperium.Sim;
+using Imperium.Sim.World;
 
 namespace Imperium.Host;
 
@@ -20,6 +21,7 @@ public sealed class SimHost : ISimHost
     private readonly List<Pending> _queue = new();
     private readonly List<CommandResult> _results = new();
     private readonly List<LoggedCommand> _log = new();
+    private readonly WorldStatics _statics;
     private long _nextRequestId = 1;
 
     public SimHost(NewWorldOptions options)
@@ -29,6 +31,7 @@ public sealed class SimHost : ISimHost
             ? ImmutableArray<int>.Empty
             : options.Players.Select(p => p.Value).ToImmutableArray();
         _sim = Simulation.Create(new WorldParams(options.Seed, options.CountryCount, players));
+        _statics = WorldStatics.From(_sim.World());
         Snapshot = BuildSnapshot();
     }
 
@@ -100,7 +103,21 @@ public sealed class SimHost : ISimHost
             .Select(c => new CountryView(new CountryId(c.Id), c.Name, c.Controller == 0 ? null : new PlayerId(c.Controller), c.Treasury.Milli, c.TaxBasisPoints))
             .ToImmutableArray();
         Imperium.Core.Time.GameDate date = _sim.Date;
-        return new WorldSnapshot(_sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), countries);
+        return new WorldSnapshot(_sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), countries, _statics.Map, _statics.Goods, _statics.Provinces, _statics.Settlements);
+    }
+
+    /// <summary>The generated world never changes in M1.B, so its views are translated once and shared by every snapshot.</summary>
+    private sealed record WorldStatics(MapView Map, ImmutableArray<GoodView> Goods, ImmutableArray<ProvinceView> Provinces, ImmutableArray<SettlementView> Settlements)
+    {
+        public static WorldStatics From(WorldInfo world) => new(
+            new MapView(world.Map.Width, world.Map.Height, world.Map.CellProvince),
+            world.Goods.Select(g => new GoodView(new GoodId(g.Id), g.Key, g.Name, g.IsRaw)).ToImmutableArray(),
+            world.Provinces.Select(p => new ProvinceView(
+                new ProvinceId(p.Id), p.Name, new CountryId(p.Owner), p.Terrain, p.Coastal, p.HasRiver, p.CenterX, p.CenterY, p.CellCount, p.Population,
+                p.Neighbours.Select(n => new ProvinceId(n)).ToImmutableArray(),
+                p.Settlements.Select(n => new SettlementId(n)).ToImmutableArray(),
+                p.Deposits.Select(d => new DepositView(new GoodId(d.GoodId), d.Richness)).ToImmutableArray())).ToImmutableArray(),
+            world.Settlements.Select(s => new SettlementView(new SettlementId(s.Id), s.Name, new ProvinceId(s.Province), s.Kind, s.Population, s.X, s.Y)).ToImmutableArray());
     }
 
     private readonly record struct Pending(long RequestId, Command Command, SimCommand Translated);

@@ -16,7 +16,7 @@
 | [TECHNICAL_ART_ARCHITECTURE](TECHNICAL_ART_ARCHITECTURE.md) | Presentation architecture, visual profiles, camera, materials, LOD, budgets |
 | [ASSET_PIPELINE](ASSET_PIPELINE.md) | Asset routes, naming, import settings, budgets, Blender/AI workflow, validation |
 | [VISUAL_ROADMAP](VISUAL_ROADMAP.md) | Visual work attached to the M1 plan and to post-M1 |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0016 |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015, ADR-0019 (ADR-0016 … ADR-0018: see PR "docs: multi-world audit…") |
 
 ## Phase-1 summary (final deliverable index)
 

@@ -10,7 +10,7 @@ Rule of thumb: **M1 is a 2D, province-level, parchment-style map and it is alrea
 |---|---|
 | M1.A (shell), M1.B (world + client shell) | done on `feat/m1b-world-and-client`: 2D `MapCanvas`, `Palette`, `InspectPanel`, top bar, speed controls |
 | M1.C–M1.H | not started |
-| Visual direction | this change: `ART_DIRECTION.md`, ADR-0016 |
+| Visual direction | this change: `ART_DIRECTION.md`, ADR-0019 |
 | 3D prototype | `client/prototypes/historical-diorama/` (standalone, not in `Imperium.sln`, not in CI) |
 | Real assets | none |
 
@@ -33,7 +33,7 @@ Ordered; each step ends in something the player (or the team) can look at. All d
 
 | # | Item | Output | Exit check |
 |---|---|---|---|
-| VIS-1 | **Decide the 3D tier** after playing M1: ADR-0016 status → Accepted/Amended; define minimum GPU spec; verify prototype on a low-end/integrated GPU and on Windows | measurement table | frame times on ≥ 3 hardware classes recorded in `TECHNICAL_ART_ARCHITECTURE.md` §12 |
+| VIS-1 | **Decide the 3D tier** after playing M1: ADR-0019 status → Accepted/Amended; define minimum GPU spec; verify prototype on a low-end/integrated GPU and on Windows | measurement table | frame times on ≥ 3 hardware classes recorded in `TECHNICAL_ART_ARCHITECTURE.md` §12 |
 | VIS-2 | Contract v3 additions: per-cell elevation band + terrain class, river/coast flags per cell (or polylines) | `Imperium.Api` additive change + generator output | architecture tests green; hash unchanged unless world changes |
 | VIS-3 | `WorldView` scene from the snapshot: terrain chunks + water + camera rig + level logic, **sim-driven** (province ownership colours/borders from the snapshot), no props yet | 3D view of the M1 world next to the 2D map | selection by cell works identically in both views |
 | VIS-4 | `VisualProfile` + `HistoricalVisualProfile.tres` promoted into the client; `Palette` becomes profile-backed | one data source for colours | UI and 3D agree on owner colours |
@@ -65,10 +65,10 @@ Do not start before the Historical vertical slice passes its quality gate. Then,
 
 | Conflict | Resolution |
 |---|---|
-| ADR-0011 says the map is a data-texture shader; M1 plan says `_Draw`, province-level, no shader | M1 follows the plan (it is the accepted, newer decision for M1 scale). The data-texture/3D path is the post-M1 tier. No change to ADR-0011; ADR-0016 records the layering. |
+| ADR-0011 says the map is a data-texture shader; M1 plan says `_Draw`, province-level, no shader | M1 follows the plan (it is the accepted, newer decision for M1 scale). The data-texture/3D path is the post-M1 tier. No change to ADR-0011; ADR-0019 records the layering. |
 | `Palette.cs` already labels itself "grand historical diorama" | Keep; it is the 2D theme and seed of the profile palette. Not a conflict, just a naming overlap — the 3D diorama is the later tier. |
 | Brief asks for a visual prototype; M1 forbids rendering work on the critical path | Prototype is isolated under `client/prototypes/`, outside the solution and CI; zero M1 files touched. |
-| Compatibility renderer remains a supported fallback (TECHNOLOGY_DECISION §6) | Holds for the 2D map. The 3D tier requires Vulkan; this is recorded as a product decision in ADR-0016, to be confirmed at VIS-1. |
+| Compatibility renderer remains a supported fallback (TECHNOLOGY_DECISION §6) | Holds for the 2D map. The 3D tier requires Vulkan; this is recorded as a product decision in ADR-0019, to be confirmed at VIS-1. |
 
 ## 8. Gates
 

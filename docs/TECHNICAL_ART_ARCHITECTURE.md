@@ -45,7 +45,7 @@ M1.B gives cell→province, terrain class, coast/river flags and settlement cell
 
 ## 3. Godot rendering architecture
 
-- **Renderer:** Forward+ (Vulkan) for the 3D tier; the prototype enables MSAA 2×, screen-space AA, SSAO, glow, ACES tonemap, fog with aerial perspective, far DoF, 4-split directional shadows. *Mobile* is the intended lower tier (disable SSAO/glow/DoF). *Compatibility* (OpenGL) lacks parts of this stack; it remains a supported renderer **only for the 2D map** (ADR-0011/TECHNOLOGY_DECISION §6) — the 3D tier requires Vulkan-capable hardware. This is a decision with a product consequence and is recorded in ADR-0016.
+- **Renderer:** Forward+ (Vulkan) for the 3D tier; the prototype enables MSAA 2×, screen-space AA, SSAO, glow, ACES tonemap, fog with aerial perspective, far DoF, 4-split directional shadows. *Mobile* is the intended lower tier (disable SSAO/glow/DoF). *Compatibility* (OpenGL) lacks parts of this stack; it remains a supported renderer **only for the 2D map** (ADR-0011/TECHNOLOGY_DECISION §6) — the 3D tier requires Vulkan-capable hardware. This is a decision with a product consequence and is recorded in ADR-0019.
 - **No compute shaders, no custom render passes, no GDExtension, no plugins** in the first 3D tier. Everything demonstrated uses stock `Environment`, `CameraAttributesPractical`, `DirectionalLight3D`, `MultiMesh`, `ShaderMaterial` (spatial), `GPUParticles3D`, visibility ranges.
 - **One renderer, one scene architecture** for all worlds. World differences are data + assets (§6).
 

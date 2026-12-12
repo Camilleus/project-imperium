@@ -1,6 +1,6 @@
-# ADR-0016: One renderer, data-driven world visual profiles, 3D diorama as a post-M1 presentation tier
+# ADR-0019: One renderer, data-driven world visual profiles, 3D diorama as a post-M1 presentation tier
 
-- Status: Proposed (needs owner acceptance; confirm at VIS-1 in `VISUAL_ROADMAP.md`)
+- Status: Accepted conditionally (2026-12-12), renumbered from 0016 to avoid a clash with the world-identity ADR
 - Date: 2026-12-12
 
 ## Context
@@ -29,3 +29,6 @@ The product will host several worlds on one simulation platform: World One (Hist
 - Hard-coding the fantasy look into shaders/materials of the Historical renderer: blocks reuse and violates "Historical remains the reference".
 - Replacing the M1 2D map with 3D now: violates M1 scope and critical path.
 - Chasing quality with more procedural code instead of authored assets: prototype evidence (Level C) shows the ceiling.
+
+## Status amendment (2026-12-12)
+Accepted by the product owner as direction, on these conditions: (C1) a visual profile is data for mood only and never substitutes authored world assets and presentation content; (C2) the VIS-1 performance validation is completed and the minimum spec is measured before any 3D work is scheduled; (C3) no 3D, shader, asset or profile code enters `client/Imperium.Client` before M1.H — the 2D province map remains the production fallback; (C4) renumbered 0016 → 0019. Content identity (ADR-0016) stays separate from visual identity: presentation data is never part of the manifest or the state hash.

@@ -11,12 +11,12 @@ public static class Smoke
 {
     public static int Run()
     {
-        var player = new PlayerId(1);
+        var player = new ControllerId(1);
         ISimHost host = new SimHost(new NewWorldOptions(42, 4, ImmutableArray.Create(player)));
         host.Submit(new SetTaxRate(player, new CountryId(1), 2500));
         host.Advance(30);
 
-        WorldSnapshot s = host.Snapshot;
+        WorldSnapshot s = host.SnapshotFor(player);
         var geometry = new MapGeometry(s.Map, p => s.Provinces[p - 1].Owner.Value);
         bool selectable = true;
         foreach (ProvinceView p in s.Provinces) selectable &= geometry.ProvinceAt(p.CenterX, p.CenterY) == p.Id.Value;

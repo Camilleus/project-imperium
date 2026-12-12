@@ -3,18 +3,18 @@ using System.Collections.Immutable;
 
 namespace Imperium.Api;
 
-/// <summary>Parameters of a new world. Player <c>i</c> (1-based, in order) controls country <c>i</c>; remaining countries are AI-controlled.</summary>
-public sealed record NewWorldOptions(ulong Seed, int CountryCount, ImmutableArray<PlayerId> Players);
+/// <summary>Parameters of a new world. Human controller <c>Players[i]</c> controls country <c>i+1</c>; every remaining country gets one AI controller with the next free id. A null <see cref="RulesetKey"/> selects the default ruleset; an unknown key is rejected.</summary>
+public sealed record NewWorldOptions(ulong Seed, int CountryCount, ImmutableArray<ControllerId> Players, string? RulesetKey = null);
 
 public interface ISimHost
 {
     long Tick { get; }
 
-    /// <summary>Immutable; replaced after every <see cref="Advance"/>.</summary>
-    WorldSnapshot Snapshot { get; }
+    /// <summary>The world as <paramref name="viewer"/> may see it. Immutable; never exposes other controllers' grants. Throws for an unregistered viewer.</summary>
+    WorldSnapshot SnapshotFor(ControllerId viewer);
 
-    /// <summary>Queues a command and returns its request id (strictly increasing). Applied in the Input phase of the next tick, in request order.</summary>
-    long Submit(Command command);
+    /// <summary>Queues a controller command and returns its request id (strictly increasing). Applied in the Input phase of the next tick, in request order.</summary>
+    long Submit(ControllerCommand command);
 
     /// <summary>Runs exactly <paramref name="ticks"/> ticks. No wall-clock time is involved.</summary>
     void Advance(int ticks);

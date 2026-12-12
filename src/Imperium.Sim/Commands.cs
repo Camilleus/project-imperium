@@ -1,14 +1,44 @@
+using System;
+
 namespace Imperium.Sim;
 
-public abstract record SimCommand(int Issuer);
+public enum ControllerKind
+{
+    Human = 1,
+    Ai = 2,
+}
+
+[Flags]
+public enum Permissions
+{
+    None = 0,
+    Sovereign = 1,
+}
+
+/// <summary>Anything the Input phase can apply.</summary>
+public abstract record SimInput;
+
+/// <summary>Issued by a registered controller; authorized against that controller's grants.</summary>
+public abstract record SimCommand(int Issuer) : SimInput;
 
 public sealed record SetTaxRateCommand(int Issuer, int CountryId, int BasisPoints) : SimCommand(Issuer);
+
+/// <summary>Issued only by the authoritative host; has no issuer and bypasses grants, never rule validation.</summary>
+public abstract record SimSystemCommand : SimInput;
+
+public sealed record RegisterControllerCommand(int Controller, ControllerKind Kind) : SimSystemCommand;
+
+public sealed record GrantControlCommand(int Controller, int CountryId, Permissions Permissions) : SimSystemCommand;
+
+public sealed record RevokeControlCommand(int Controller, int CountryId) : SimSystemCommand;
 
 public enum SimReject
 {
     None = 0,
     UnsupportedCommand = 1,
-    NotController = 2,
+    NotAuthorized = 2,
     UnknownTarget = 3,
     OutOfRange = 4,
+    UnknownController = 5,
+    Conflict = 6,
 }

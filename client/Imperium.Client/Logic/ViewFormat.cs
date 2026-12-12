@@ -23,7 +23,7 @@ public static class ViewFormat
     public static string Describe(Reject reason) => reason switch
     {
         Reject.None => "accepted",
-        Reject.NotController => "you do not control that country",
+        Reject.NotAuthorized => "you do not control that country",
         Reject.OutOfRange => "value out of the allowed range",
         Reject.UnknownTarget => "no such country",
         _ => "command not supported",

@@ -63,7 +63,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ProbeOutput
-          dotnet run --project src/Imperium.Headless -c Release --no-build -- run --seed 42 --ticks 7200 --set-tax 10:1:2500 --set-tax 400:1:500 --set-tax 20:2:100 --set-tax 30:1:9999 > ProbeOutput/headless.txt
+          dotnet run --project src/Imperium.Headless -c Release --no-build -- run --seed 42 --ticks 7200 --set-tax 10:1:2500 --set-tax 400:1:500 --set-tax 20:2:100 --set-tax 30:1:9999 --handover 50:2:1 --handover 60:3:2 --set-tax 70:2:700 --set-tax 80:3:300 > ProbeOutput/headless.txt
           tail -n 8 ProbeOutput/headless.txt
       - name: Probe under different JIT, GC and intrinsics settings
         shell: bash

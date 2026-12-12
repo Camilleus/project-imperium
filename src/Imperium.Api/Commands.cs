@@ -1,10 +1,36 @@
 namespace Imperium.Api;
 
-/// <summary>A request to change the world. Commands are the only way to mutate simulation state.</summary>
-public abstract record Command(PlayerId Issuer);
+/// <summary>Every request to change the world. Commands are the only way to mutate simulation state.</summary>
+public abstract record Command;
 
-/// <summary>Sets the country's tax rate in basis points of its tax base (0..<see cref="Limits.MaxTaxBasisPoints"/>).</summary>
-public sealed record SetTaxRate(PlayerId Issuer, CountryId Country, int BasisPoints) : Command(Issuer);
+/// <summary>A command issued by a registered controller (human or AI) through <see cref="ISimHost.Submit"/>. The issuer must hold a grant on the target.</summary>
+public abstract record ControllerCommand(ControllerId Issuer) : Command;
+
+/// <summary>Sets the country's tax rate in basis points of its tax base (0..<see cref="Limits.MaxTaxBasisPoints"/>). Needs <see cref="Permission.Sovereign"/>.</summary>
+public sealed record SetTaxRate(ControllerId Issuer, CountryId Country, int BasisPoints) : ControllerCommand(Issuer);
+
+/// <summary>A command only the authoritative host may apply. It is deliberately not accepted by <see cref="ISimHost.Submit"/>.</summary>
+public abstract record SystemCommand : Command;
+
+public sealed record RegisterController(ControllerId Controller, ControllerKind Kind) : SystemCommand;
+
+public sealed record GrantControl(ControllerId Controller, CountryId Country, Permission Permissions) : SystemCommand;
+
+public sealed record RevokeControl(ControllerId Controller, CountryId Country) : SystemCommand;
+
+public enum ControllerKind
+{
+    Human = 1,
+    Ai = 2,
+}
+
+/// <summary>What a grant allows on its target country. M1 defines one permission; the flag layout leaves room for narrower grants.</summary>
+[System.Flags]
+public enum Permission
+{
+    None = 0,
+    Sovereign = 1,
+}
 
 public static class Limits
 {
@@ -15,9 +41,11 @@ public enum Reject
 {
     None = 0,
     UnsupportedCommand = 1,
-    NotController = 2,
+    NotAuthorized = 2,
     UnknownTarget = 3,
     OutOfRange = 4,
+    UnknownController = 5,
+    Conflict = 6,
 }
 
 /// <summary>

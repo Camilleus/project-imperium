@@ -2,5 +2,8 @@ using System.Collections.Immutable;
 
 namespace Imperium.Sim;
 
-/// <summary>Controller player <c>Players[i]</c> controls country <c>i + 1</c>. Player ids must be positive and distinct.</summary>
-public sealed record WorldParams(ulong Seed, int CountryCount, ImmutableArray<int> Players);
+/// <summary>
+/// Human controller <c>Players[i]</c> controls country <c>i + 1</c>; every remaining country gets one AI controller with the next free id.
+/// Player ids must be positive and distinct. A null <see cref="Ruleset"/> means <see cref="Sim.Ruleset.HistoricalM1"/>.
+/// </summary>
+public sealed record WorldParams(ulong Seed, int CountryCount, ImmutableArray<int> Players, Ruleset? Ruleset = null);

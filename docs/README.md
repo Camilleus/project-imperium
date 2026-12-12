@@ -12,8 +12,12 @@
 | [ECONOMY_MODEL](ECONOMY_MODEL.md) | Ledger, production, markets, enterprises, trade, labor, consumption, public finance |
 | [POLITICAL_MODEL](POLITICAL_MODEL.md) | Groups, government, law, administration, dynasties, crises |
 | [ROADMAP](ROADMAP.md) | Milestones, MVP and acceptance criteria, risks, team |
+| [ART_DIRECTION](ART_DIRECTION.md) | Visual identity of both worlds, camera/scale philosophy, readability, anti-goals |
+| [TECHNICAL_ART_ARCHITECTURE](TECHNICAL_ART_ARCHITECTURE.md) | Presentation architecture, visual profiles, camera, materials, LOD, budgets |
+| [ASSET_PIPELINE](ASSET_PIPELINE.md) | Asset routes, naming, import settings, budgets, Blender/AI workflow, validation |
+| [VISUAL_ROADMAP](VISUAL_ROADMAP.md) | Visual work attached to the M1 plan and to post-M1 |
 | [architecture/multi-world/](architecture/multi-world/) | Multi-world readiness audit, target architecture, compatibility matrix, roadmap |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016, ADR-0018 accepted (amended), ADR-0017 accepted as direction only; ADR-0019 reserved for the art ADR on `art/visual-foundation` |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016 accepted (amended); ADR-0017 accepted as direction only; ADR-0018 accepted (amended); ADR-0019 accepted conditionally for art direction |
 
 ## Phase-1 summary (final deliverable index)
 

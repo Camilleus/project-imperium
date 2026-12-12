@@ -46,6 +46,8 @@ internal static class EconomySeeder
                     CountryId = country,
                     KindIndex = kind,
                     Population = populations[kind],
+                    Employed = 0,
+                    Jobs = 0,
                     Account = account,
                 });
             }
@@ -75,6 +77,7 @@ internal static class EconomySeeder
                     RecipeId = 0,
                     OutputGood = deposit.GoodId,
                     Capacity = rules.RawCapacityPerRichness.MulRatio(deposit.Richness, 1),
+                    Employed = 0,
                     Jobs = checked(deposit.Richness * rules.RawJobsPerRichness),
                     Account = account,
                 });
@@ -102,6 +105,7 @@ internal static class EconomySeeder
                     RecipeId = recipe.Id,
                     OutputGood = recipe.OutputGood,
                     Capacity = rules.RawCapacityPerRichness,
+                    Employed = 0,
                     Jobs = rules.RawJobsPerRichness,
                     Account = account,
                 });

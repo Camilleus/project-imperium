@@ -48,6 +48,8 @@ Legend: S ≈ 1–2 agent-days, M ≈ 3–5, L ≈ 6–10 (single agent, include
 - Parallel: no. Blocks everything that changes Core semantics (`Table` restore, hash version).
 
 ### M1.A — Bootstrap: contracts, skeleton host, Godot shell (M) — **critical path**
+- **Progress 2026-12-12:** A1 (Sim/Api/Host/Headless, layering tests, contract v1) and the Godot spike are done — see `M1_A1_REPORT.md`. Remaining in M1.A: real client shell (menu, world scene, `HostBridge`), promote `client-smoke` to required.
+- Godot.NET.Sdk restores from nuget.org; the "fall back to a pinned local feed" risk below is retired.
 - Objective: a Godot app that starts, opens a world screen, and shows a date advancing from a real `Imperium.Sim` tick loop.
 - User-visible: menu → empty map placeholder + top bar with date, Play/Pause, speeds.
 - Work: create `Imperium.Sim` (empty `SimState`, `Scheduler`, phase list, `CommandQueue`), `Imperium.Api` (contract freeze: commands, snapshot records, `ISimHost` — see workstreams §3), `Imperium.Host`, `client/Imperium.Client` (project.godot, main menu scene, world scene, `HostBridge` node), architecture tests for new layering, CI job `client-smoke` (ubuntu, pinned Godot 4.7.2 download with SHA-512, `--headless --quit-after` smoke script that boots host and advances 30 ticks), update `expected_tests.json`.

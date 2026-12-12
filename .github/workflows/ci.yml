@@ -83,6 +83,34 @@ jobs:
             ProbeMatrix
           if-no-files-found: warn
 
+  client-smoke:
+    name: client-smoke (godot 4.7.2, linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GODOT_ZIP: Godot_v4.7.2-stable_mono_linux_x86_64.zip
+      GODOT_SHA512: 1855960b27ee3ef5e66e5e228cced69d55637b24334a7411162687dcd077d8f9f645348cdb8eae984bec8135d49ed855a1e3a16476786b8bce60774fd8402d13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Download Godot and verify its checksum
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$GODOT_ZIP"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+      - name: Build the client (Godot.NET.Sdk restored from nuget.org)
+        run: dotnet build client/Imperium.Client
+      - name: Boot the host inside Godot, headless
+        run: |
+          "$RUNNER_TEMP"/godot/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64 --headless --path client/Imperium.Client --quit-after 600 | tee godot.out
+          grep -q "IMPERIUM_SMOKE OK tick=30" godot.out
+      - name: Godot-hosted state hash equals the headless host hash
+        run: |
+          expected=$(dotnet run --project src/Imperium.Headless -c Release -- run --seed 42 --ticks 30 --set-tax 0:1:2500 | tail -n 1)
+          grep -q "hash=${expected#hash=} " godot.out
+
   probe-compare:
     name: probe-compare (cross-platform)
     needs: build-test

@@ -12,7 +12,8 @@
 | [ECONOMY_MODEL](ECONOMY_MODEL.md) | Ledger, production, markets, enterprises, trade, labor, consumption, public finance |
 | [POLITICAL_MODEL](POLITICAL_MODEL.md) | Groups, government, law, administration, dynasties, crises |
 | [ROADMAP](ROADMAP.md) | Milestones, MVP and acceptance criteria, risks, team |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 |
+| [architecture/multi-world/](architecture/multi-world/) | Multi-world readiness audit, target architecture, compatibility matrix, roadmap |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016, ADR-0018 accepted (amended), ADR-0017 accepted as direction only; ADR-0019 reserved for the art ADR on `art/visual-foundation` |
 
 ## Phase-1 summary (final deliverable index)
 
@@ -23,6 +24,8 @@
 5. **Simulation strategy**: 1-day tick, tiers T0–T5, staggered buckets, LOD A/B/C — SIMULATION_DESIGN §2–§5.
 6. **Cross-platform**: CI matrix, fixed-point determinism, documented platform limits — TECHNOLOGY_DECISION §6, TECHNICAL_ARCHITECTURE §13.
 7. **MVP**: ROADMAP §4. 8. **Roadmap**: ROADMAP §2–§3. 9. **Risks**: ROADMAP §6. 10. **Complexity/team**: ROADMAP §8.
+
+Post-M1.B review (2026-12-12): [M1B_INTEGRATION_REVIEW](implementation/M1B_INTEGRATION_REVIEW.md) · [WORLD_IDENTITY_AND_SAVE_COMPATIBILITY](implementation/WORLD_IDENTITY_AND_SAVE_COMPATIBILITY.md) · [MULTI_WORLD_READINESS_SUMMARY](implementation/MULTI_WORLD_READINESS_SUMMARY.md) · [M1_C_IMPLEMENTATION_PLAN](implementation/M1_C_IMPLEMENTATION_PLAN.md)
 
 Status: M0/M0.1 merged; M1 (first playable world) in implementation — see `implementation/M1_IMPLEMENTATION_PLAN.md`.
 

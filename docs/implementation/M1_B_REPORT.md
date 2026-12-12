@@ -33,8 +33,8 @@ Date: 2026-12-12. Branch `feat/m1b-world-and-client`, stacked on `feat/m1a1-app-
 | Imperium.Sim.Tests | 24 → 468 |
 | Imperium.Host.Tests | 29 → 35 |
 | Imperium.Client.Tests (new) | 0 → 23 |
-| Imperium.Architecture.Tests | 355 → 357 |
-| **Total** | **686 → 1161**, 0 failed, 0 warnings |
+| Imperium.Architecture.Tests | 355 → 356 |
+| **Total** | **686 → 1160**, 0 failed, 0 warnings |
 
 - `tools/ci/expected_tests.json` regenerated (per-class counts only grew); `MIN_TESTS` raised 500 → 1100. No gate lowered, no architecture test weakened (one exact set extended by `World`).
 - World tests: determinism and seed reproducibility, different seeds differ, 7 country counts × 60 seeds plus a 1000-seed sweep all valid, id uniqueness, settlement spread, resource coverage, geography features, 13 negative validator tests, world unchanged by 400 ticks, snapshot internal consistency, command validation and log replay in the larger world.

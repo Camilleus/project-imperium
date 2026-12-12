@@ -1,4 +1,4 @@
-# NEXARA Intelligence Architecture
+# The Eons of Nations — Intelligence Architecture
 
 Status: Proposed architecture proposal. Date: 2026-12-12.
 
@@ -10,8 +10,10 @@ Companion documents:
 - [Economy model](../ECONOMY_MODEL.md)
 - [Political model](../POLITICAL_MODEL.md)
 - [Authoritative host ADR](../ARCHITECTURE_DECISIONS/0015-authoritative-host-and-command-log.md)
+- [Product identity](../product/PRODUCT_IDENTITY.md)
+- [Expansion catalogue](../product/EXPANSIONS.md)
 
-This proposal describes what must exist before, around and after the Eons of Nexara simulation. It does not alter the current M1 implementation.
+This proposal describes the AI architecture for The Eons of Nations and its future ruleset-driven settings. It does not alter the current M1 implementation. “Eons of Nexara” is retained only as a historical former title; Nexara is now the setting identity of The Rise of Nexara.
 
 ---
 

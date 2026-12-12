@@ -37,6 +37,8 @@ public readonly record struct MarketGoodSnapshot(
 
 public readonly record struct MarketSnapshot(int CountryId, ImmutableArray<MarketGoodSnapshot> Goods);
 
+public sealed record EconomyFlowSnapshot(ImmutableArray<Quantity> Produced, ImmutableArray<Quantity> Consumed, Money Wages);
+
 /// <summary>Read-only economic state assembled from the ruleset seed and ledger-owned balances.</summary>
 public sealed record EconomySnapshot(
     ImmutableArray<CohortSnapshot> Cohorts,
@@ -128,6 +130,73 @@ internal sealed class EconomyState
     internal void SetCompany(int index, CompanyRow row) => _companies[index] = row;
 
     internal MarketRow Market(int index) => _markets[index];
+
+    internal void RunProduction()
+    {
+        for (int i = 0; i < _cohorts.Count; i++)
+        {
+            CohortRow cohort = _cohorts[i];
+            cohort.Employed = 0;
+            cohort.Jobs = 0;
+            _cohorts[i] = cohort;
+        }
+
+        for (int companyIndex = 0; companyIndex < _companies.Count; companyIndex++)
+        {
+            CompanyRow company = _companies[companyIndex];
+            company.Employed = 0;
+            int affordable = (int)Math.Min(int.MaxValue, _ledger.Balance(company.Account).Milli / _rules.WagePerWorker.Milli);
+            int remaining = Math.Min(company.Jobs, affordable);
+            for (int cohortIndex = 0; cohortIndex < _cohorts.Count && remaining > 0; cohortIndex++)
+            {
+                CohortRow cohort = _cohorts[cohortIndex];
+                if (cohort.CountryId != company.CountryId || (company.SettlementId != 0 && cohort.SettlementId != company.SettlementId)) continue;
+                long free = cohort.Population - cohort.Employed;
+                int allocation = (int)Math.Min(remaining, Math.Min((long)int.MaxValue, free));
+                if (allocation <= 0) continue;
+                cohort.Employed = checked(cohort.Employed + allocation);
+                cohort.Jobs = checked(cohort.Jobs + allocation);
+                _cohorts[cohortIndex] = cohort;
+                company.Employed = checked(company.Employed + allocation);
+                remaining -= allocation;
+                _ledger.Transfer(company.Account, cohort.Account, _rules.WagePerWorker.MulRatio(allocation, 1), TransferCategory.Wage);
+            }
+
+            if (company.RecipeId == 0)
+            {
+                Quantity workerCapacity = new(checked((long)company.Employed * Quantity.Scale));
+                Quantity amount = company.Capacity < workerCapacity ? company.Capacity : workerCapacity;
+                if (amount > Quantity.Zero) _ledger.Produce(company.Account, company.OutputGood, amount);
+            }
+            else
+            {
+                RecipeDefinition recipe = _rules.Recipes[company.RecipeId - 1];
+                long batches = company.Capacity.Milli / recipe.OutputAmount.Milli;
+                batches = Math.Min(batches, checked((long)company.Employed * Quantity.Scale / recipe.LabourPerBatch.Milli));
+                foreach (RecipeInput input in recipe.Inputs) batches = Math.Min(batches, _ledger.Stock(company.Account, input.GoodId).Milli / input.Amount.Milli);
+                if (batches > 0)
+                {
+                    foreach (RecipeInput input in recipe.Inputs) _ledger.Consume(company.Account, input.GoodId, input.Amount.MulRatio(batches, 1), GoodsReason.InputUse);
+                    _ledger.Produce(company.Account, recipe.OutputGood, recipe.OutputAmount.MulRatio(batches, 1));
+                }
+            }
+            _companies[companyIndex] = company;
+        }
+    }
+
+    internal EconomyFlowSnapshot Flows()
+    {
+        var produced = new Quantity[_rules.Goods.Length];
+        var consumed = new Quantity[_rules.Goods.Length];
+        Money wages = Money.Zero;
+        foreach (LedgerEntry entry in _ledger.Entries)
+        {
+            if (entry.Kind == EntryKind.Produce) produced[entry.Good - 1] += entry.Quantity;
+            else if (entry.Kind == EntryKind.Consume) consumed[entry.Good - 1] += entry.Quantity;
+            else if (entry.Kind == EntryKind.Transfer && entry.Category == (int)TransferCategory.Wage) wages += entry.Money;
+        }
+        return new EconomyFlowSnapshot(ImmutableArray.CreateRange(produced), ImmutableArray.CreateRange(consumed), wages);
+    }
 
     internal EconomySnapshot Snapshot()
     {

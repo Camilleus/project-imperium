@@ -126,10 +126,10 @@ A closed small world to prove that economy and society evolve without constant p
 
 - Individual-agent simulation of the population.
 - Tactical real-time battles.
-- Multiplayer (determinism keeps the option open; no commitment).
+- Multiplayer in M1 (the architecture is multiplayer-ready: authoritative host, validated commands, player count as data — ADR-0015; networking itself is a later milestone).
 - Console ports.
 - Code-level mod scripting (until post-1.0 API stabilization).
-- Server/database back end (single-player desktop).
+- Dedicated server/database back end (M1 ships the in-process host only; ADR-0015).
 
 ## 11. Glossary
 

@@ -182,5 +182,5 @@ MVP budgets are far smaller and used as early regression thresholds: e.g., 50-ye
 |---|---|
 | Fixed 360-day year vs real calendar | 360-day year internally; display layer maps to calendars |
 | Variable tick length per era | Design for it (`dt`), do not implement before M6 |
-| Lock-step multiplayer | Not a goal; determinism keeps the door open |
+| Lock-step multiplayer | Not pursued (ADR-0015: authoritative host + command log; determinism used for replay, reconnect, desync detection) |
 | Real-time market order books | No; use bounded tâtonnement/flow clearing |

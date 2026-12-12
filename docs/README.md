@@ -12,7 +12,7 @@
 | [ECONOMY_MODEL](ECONOMY_MODEL.md) | Ledger, production, markets, enterprises, trade, labor, consumption, public finance |
 | [POLITICAL_MODEL](POLITICAL_MODEL.md) | Groups, government, law, administration, dynasties, crises |
 | [ROADMAP](ROADMAP.md) | Milestones, MVP and acceptance criteria, risks, team |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0013 |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 |
 
 ## Phase-1 summary (final deliverable index)
 
@@ -24,6 +24,6 @@
 6. **Cross-platform**: CI matrix, fixed-point determinism, documented platform limits — TECHNOLOGY_DECISION §6, TECHNICAL_ARCHITECTURE §13.
 7. **MVP**: ROADMAP §4. 8. **Roadmap**: ROADMAP §2–§3. 9. **Risks**: ROADMAP §6. 10. **Complexity/team**: ROADMAP §8.
 
-Status: design complete, implementation **not started**; awaiting approval of milestone M0.
+Status: M0/M0.1 merged; M1 (first playable world) in implementation — see `implementation/M1_IMPLEMENTATION_PLAN.md`.
 
 Documentation in this directory is licensed under [CC BY 4.0](LICENSE).

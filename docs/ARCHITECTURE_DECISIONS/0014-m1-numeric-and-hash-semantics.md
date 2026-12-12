@@ -1,5 +1,5 @@
 # ADR-0014: Freeze M0.1 numeric, hash and RNG semantics for M1
-- Status: Proposed (needs owner acceptance, see `implementation/M1_IMPLEMENTATION_PLAN.md` D3)
+- Status: Accepted (owner, 2026-12-12)
 - Date: 2026-12-11
 
 ## Context

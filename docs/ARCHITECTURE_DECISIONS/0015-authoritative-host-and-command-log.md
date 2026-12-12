@@ -1,5 +1,5 @@
 # ADR-0015: Authoritative host with validated command log; multiplayer-ready, lockstep not pursued
-- Status: Proposed (needs owner acceptance, D3). Supersedes the "multiplayer: no commitment / lock-step not a goal" notes in `GAME_DESIGN_DOCUMENT.md` and `SIMULATION_DESIGN.md`.
+- Status: Accepted (owner, 2026-12-12). Supersedes the "multiplayer: no commitment / lock-step not a goal" notes in `GAME_DESIGN_DOCUMENT.md` and `SIMULATION_DESIGN.md`.
 - Date: 2026-12-11
 
 ## Context

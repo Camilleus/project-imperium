@@ -1,6 +1,6 @@
 # M1 — First Playable World: implementation plan
 
-Status: Proposed. Basis: `M1_REPOSITORY_STATE.md`. Parallel execution: `M1_AGENT_WORKSTREAMS.md`.
+Status: Accepted by owner 2026-12-12 (D1–D4 resolved, §8); M1.0 done. Basis: `M1_REPOSITORY_STATE.md`. Parallel execution: `M1_AGENT_WORKSTREAMS.md`.
 **M1 is done when a person can launch the game, watch a small economy run, inspect it, save, quit, load and continue — not when documents are complete.**
 
 ## 1. Scope (reduced, coherent)
@@ -41,7 +41,7 @@ Reuse as-is: everything in `Imperium.Core`. Follow `TECHNICAL_ARCHITECTURE.md` w
 
 Legend: S ≈ 1–2 agent-days, M ≈ 3–5, L ≈ 6–10 (single agent, includes review/fix loop). Estimates are guesses.
 
-### M1.0 — Baseline and decisions (S) — *owner-gated*
+### M1.0 — Baseline and decisions (S) — **DONE 2026-12-12**
 - Objective: stable base; settle ADR-0014/0015.
 - Work: owner merges the M0.1 PR (supersedes PR #1) or authorises M1 branches from M0.1 head; accept/amend ADR-0014, ADR-0015.
 - Acceptance: `main` (or agreed base) green on all required checks; ADRs Accepted.
@@ -140,7 +140,11 @@ Critical path: 0 → A → B → C → D → G → H. Longest/riskiest segment: 
 5. Scope creep (UI polish, extra systems) — mitigate: §1 cut list is binding.
 6. Owner-gated items (M1.0) stalling work — mitigate: M1.A can start from the M0.1 head without ADRs; ADR-0014 only gates M1.G.
 
-## 8. Decisions needed from the owner
+## 8. Owner decisions (resolved 2026-12-12)
+
+- **D1** M0.1 merged to `main` via PR #2 (PR #1 closed as merged; it could not satisfy the new required `probe-compare` check on its own). **D2** accepted; ROADMAP carries a supersession banner and is re-baselined after M1.H. **D3** ADR-0014 and ADR-0015 Accepted. **D4** Linux-only playable artefact accepted; architecture and CI stay cross-platform.
+
+Original questions, kept for the record:
 
 - **D1** Merge M0.1 PR (and thereby close PR #1) before M1 starts, or branch M1 from the M0.1 head? *Recommended: open PR for M0.1 and merge when ready; M1 can proceed from M0.1 head meanwhile.*
 - **D2** Accept that "M1" in this plan = reduced vertical slice replacing ROADMAP M1–M4 for now (ROADMAP re-baseline after M1.H).

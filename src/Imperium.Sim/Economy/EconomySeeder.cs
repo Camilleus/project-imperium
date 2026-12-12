@@ -1,0 +1,154 @@
+using System;
+using Imperium.Core.Numerics;
+using Imperium.Core.Random;
+using Imperium.Sim.World;
+
+namespace Imperium.Sim.Economy;
+
+/// <summary>Builds the complete C2 economic initial state through explicit Ledger postings.</summary>
+internal static class EconomySeeder
+{
+    internal static EconomyState Seed(ulong seed, WorldInfo world, EconomicRules rules, Ledger ledger, int countryCount)
+    {
+        rules.Validate(world);
+        var initialStocks = new Quantity[rules.Goods.Length];
+        var state = new EconomyState(rules, ledger, initialStocks, Money.Zero);
+        SeedCohorts(world, rules, ledger, state);
+        SeedExtractors(seed, world, rules, ledger, state, initialStocks);
+        SeedProcessors(seed, world, rules, ledger, state, countryCount);
+        for (int country = 1; country <= countryCount; country++) state.AddMarket(new EconomyState.MarketRow(country, rules));
+        state.CompleteSeed(ledger.TotalMoney());
+        if (!ledger.Verify().IsEmpty) throw new InvalidOperationException("Economic seed violates ledger invariants");
+        return state;
+    }
+
+    private static void SeedCohorts(WorldInfo world, EconomicRules rules, Ledger ledger, EconomyState state)
+    {
+        int cohortId = 0;
+        foreach (SettlementInfo settlement in world.Settlements)
+        {
+            int country = world.Provinces[settlement.Province - 1].Owner;
+            var weights = new long[rules.CohortKinds.Length];
+            for (int i = 0; i < weights.Length; i++) weights[i] = rules.CohortKinds[i].PopulationWeightPermille;
+            var populations = new long[weights.Length];
+            Imperium.Core.Numerics.Apportion.Split(settlement.Population, weights, populations);
+            for (int kind = 0; kind < populations.Length; kind++)
+            {
+                cohortId = checked(cohortId + 1);
+                var account = new AccountRef(AccountKind.Cohort, cohortId);
+                ledger.Open(account);
+                Money cash = new(checked(populations[kind] * rules.CohortKinds[kind].InitialCashPerPerson.Milli));
+                if (cash > Money.Zero) ledger.Mint(account, cash, MintCategory.InitialEndowment);
+                state.AddCohort(new CohortRow
+                {
+                    Id = cohortId,
+                    SettlementId = settlement.Id,
+                    CountryId = country,
+                    KindIndex = kind,
+                    Population = populations[kind],
+                    Account = account,
+                });
+            }
+        }
+    }
+
+    private static void SeedExtractors(ulong seed, WorldInfo world, EconomicRules rules, Ledger ledger, EconomyState state, Quantity[] initialStocks)
+    {
+        int companyId = 0;
+        foreach (ProvinceInfo province in world.Provinces)
+        {
+            foreach (DepositInfo deposit in province.Deposits)
+            {
+                companyId = checked(companyId + 1);
+                int settlement = SettlementForProvince(world, province.Id);
+                var account = new AccountRef(AccountKind.Company, companyId);
+                ledger.Open(account);
+                MintCompanyCash(seed, companyId, rules, ledger, account);
+                Quantity stock = rules.RawInitialStockPerRichness.MulRatio(deposit.Richness, 1);
+                ledger.Produce(account, deposit.GoodId, stock);
+                initialStocks[deposit.GoodId - 1] += stock;
+                state.AddCompany(new CompanyRow
+                {
+                    Id = companyId,
+                    SettlementId = settlement,
+                    CountryId = province.Owner,
+                    RecipeId = 0,
+                    OutputGood = deposit.GoodId,
+                    Capacity = rules.RawCapacityPerRichness.MulRatio(deposit.Richness, 1),
+                    Jobs = checked(deposit.Richness * rules.RawJobsPerRichness),
+                    Account = account,
+                });
+            }
+        }
+    }
+
+    private static void SeedProcessors(ulong seed, WorldInfo world, EconomicRules rules, Ledger ledger, EconomyState state, int countryCount)
+    {
+        int companyId = state.CompanyRows.Count;
+        for (int country = 1; country <= countryCount; country++)
+        {
+            int settlement = FirstSettlement(world, country);
+            foreach (RecipeDefinition recipe in rules.Recipes)
+            {
+                companyId = checked(companyId + 1);
+                var account = new AccountRef(AccountKind.Company, companyId);
+                ledger.Open(account);
+                MintCompanyCash(seed, companyId, rules, ledger, account);
+                state.AddCompany(new CompanyRow
+                {
+                    Id = companyId,
+                    SettlementId = settlement,
+                    CountryId = country,
+                    RecipeId = recipe.Id,
+                    OutputGood = recipe.OutputGood,
+                    Capacity = rules.RawCapacityPerRichness,
+                    Jobs = rules.RawJobsPerRichness,
+                    Account = account,
+                });
+            }
+        }
+    }
+
+    private static void MintCompanyCash(ulong seed, int companyId, EconomicRules rules, Ledger ledger, AccountRef account)
+    {
+        Rng rng = Rng.Derive(seed, SystemIds.EconomySeed, 0, (uint)companyId);
+        Money cash = rules.CompanyInitialCash + Money.FromUnits(rng.NextInt(3));
+        if (cash > Money.Zero) ledger.Mint(account, cash, MintCategory.InitialEndowment);
+    }
+
+    private static int FirstSettlement(WorldInfo world, int country)
+    {
+        foreach (SettlementInfo settlement in world.Settlements)
+        {
+            if (world.Provinces[settlement.Province - 1].Owner == country) return settlement.Id;
+        }
+        return 0;
+    }
+
+    private static int SettlementForProvince(WorldInfo world, int provinceId)
+    {
+        ProvinceInfo province = world.Provinces[provinceId - 1];
+        if (!province.Settlements.IsEmpty) return province.Settlements[0];
+
+        int[] distance = new int[world.Provinces.Length + 1];
+        Array.Fill(distance, -1);
+        int[] queue = new int[world.Provinces.Length];
+        int head = 0;
+        int tail = 0;
+        queue[tail++] = provinceId;
+        distance[provinceId] = 0;
+        while (head < tail)
+        {
+            int current = queue[head++];
+            ProvinceInfo candidate = world.Provinces[current - 1];
+            if (candidate.Owner == province.Owner && !candidate.Settlements.IsEmpty) return candidate.Settlements[0];
+            foreach (int next in candidate.Neighbours)
+            {
+                if (distance[next] >= 0) continue;
+                distance[next] = distance[current] + 1;
+                queue[tail++] = next;
+            }
+        }
+        return 0;
+    }
+}

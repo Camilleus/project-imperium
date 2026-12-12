@@ -29,6 +29,7 @@ public sealed class Simulation
     private readonly List<ControllerInfo> _controllers = new();
     private readonly List<GrantInfo> _grants = new();
     private readonly Ledger _ledger = new();
+    private EconomyState? _economy;
     private long _tick;
 
     private Simulation(ulong seed, WorldInfo world, Ruleset ruleset)
@@ -48,12 +49,15 @@ public sealed class Simulation
 
     public Ruleset Ruleset => _ruleset;
 
+    public EconomySnapshot Economy => (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).Snapshot();
+
     public GameDate Date => StartDate.AddDays(_tick);
 
     public static Simulation Create(WorldParams parameters)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         Ruleset ruleset = parameters.Ruleset ?? Ruleset.HistoricalM1;
+        if (ruleset.Economy is null) ruleset = ruleset with { Economy = HistoricalRuleset.Economy };
         ruleset.Validate();
         if (parameters.CountryCount < 1 || parameters.CountryCount > WorldGenerator.MaxCountries) throw new ArgumentOutOfRangeException(nameof(parameters), $"CountryCount must be 1..{WorldGenerator.MaxCountries}");
         if (parameters.Players.IsDefault) throw new ArgumentException("Players must be set", nameof(parameters));
@@ -84,6 +88,8 @@ public sealed class Simulation
             Money endowment = Money.FromUnits(rng.NextInt(500));
             if (endowment > Money.Zero) sim._ledger.Mint(treasury, endowment, MintCategory.InitialEndowment);
         }
+
+        sim._economy = EconomySeeder.Seed(parameters.Seed, world, ruleset.Economy!, sim._ledger, parameters.CountryCount);
 
         int nextAi = 0;
         foreach (int player in parameters.Players) nextAi = Math.Max(nextAi, player);
@@ -212,6 +218,7 @@ public sealed class Simulation
             hasher.Add(row.TaxBase);
         }
         _ledger.AddTo(ref hasher);
+        (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).AddTo(ref hasher);
         return hasher.Value;
     }
 

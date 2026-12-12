@@ -185,6 +185,129 @@ internal sealed class EconomyState
         }
     }
 
+    /// <summary>
+    /// Clears each country's market in stable good/company/cohort order, then consumes purchased household needs.
+    /// Prices use bounded integer adjustments; no random stabilizer or floating-point state is involved.
+    /// </summary>
+    internal void RunMarketsAndConsumption()
+    {
+        for (int marketIndex = 0; marketIndex < _markets.Count; marketIndex++)
+        {
+            MarketRow market = _markets[marketIndex];
+            Array.Clear(market.Supply, 0, market.Supply.Length);
+            Array.Clear(market.Demand, 0, market.Demand.Length);
+            Array.Clear(market.Volume, 0, market.Volume.Length);
+
+            for (int good = 1; good <= _rules.Goods.Length; good++)
+            {
+                int index = good - 1;
+                Money price = market.Prices[index];
+                Quantity supply = Quantity.Zero;
+                for (int companyIndex = 0; companyIndex < _companies.Count; companyIndex++)
+                {
+                    CompanyRow company = _companies[companyIndex];
+                    if (company.CountryId != market.CountryId || company.OutputGood != good) continue;
+                    supply += _ledger.Stock(company.Account, good);
+                }
+
+                Quantity demand = Quantity.Zero;
+                for (int cohortIndex = 0; cohortIndex < _cohorts.Count; cohortIndex++)
+                {
+                    CohortRow cohort = _cohorts[cohortIndex];
+                    if (cohort.CountryId != market.CountryId) continue;
+                    demand += AffordableDemand(cohort, good, price);
+                }
+
+                market.Supply[index] = supply;
+                market.Demand[index] = demand;
+                Quantity remaining = supply;
+                for (int companyIndex = 0; companyIndex < _companies.Count && remaining > Quantity.Zero; companyIndex++)
+                {
+                    CompanyRow company = _companies[companyIndex];
+                    if (company.CountryId != market.CountryId || company.OutputGood != good) continue;
+                    Quantity sellerStock = _ledger.Stock(company.Account, good);
+                    while (sellerStock > Quantity.Zero && remaining > Quantity.Zero)
+                    {
+                        bool traded = false;
+                        for (int cohortIndex = 0; cohortIndex < _cohorts.Count; cohortIndex++)
+                        {
+                            CohortRow cohort = _cohorts[cohortIndex];
+                            if (cohort.CountryId != market.CountryId) continue;
+                            Quantity wanted = AffordableDemand(cohort, good, price);
+                            Quantity amount = Min(sellerStock, remaining, wanted);
+                            if (amount <= Quantity.Zero) continue;
+                            Money cost = PriceFor(price, amount);
+                            if (cost <= Money.Zero) continue;
+                            _ledger.Move(company.Account, cohort.Account, good, amount);
+                            _ledger.Transfer(cohort.Account, company.Account, cost, TransferCategory.Purchase);
+                            sellerStock -= amount;
+                            remaining -= amount;
+                            market.Volume[index] += amount;
+                            traded = true;
+                            if (sellerStock <= Quantity.Zero || remaining <= Quantity.Zero) break;
+                        }
+                        if (!traded) break;
+                    }
+                }
+
+                market.Prices[index] = NextPrice(price, _rules.Goods[index].BasePrice, supply, demand);
+            }
+            _markets[marketIndex] = market;
+        }
+
+        for (int cohortIndex = 0; cohortIndex < _cohorts.Count; cohortIndex++)
+        {
+            CohortRow cohort = _cohorts[cohortIndex];
+            CohortKindDefinition kind = _rules.CohortKinds[cohort.KindIndex];
+            foreach (int good in kind.NeedGoods)
+            {
+                Quantity need = _rules.ConsumptionPerPerson.MulRatio(cohort.Population, 1);
+                Quantity available = _ledger.Stock(cohort.Account, good);
+                Quantity consumed = available < need ? available : need;
+                if (consumed > Quantity.Zero) _ledger.Consume(cohort.Account, good, consumed, GoodsReason.Household);
+            }
+        }
+    }
+
+    private Quantity AffordableDemand(CohortRow cohort, int good, Money price)
+    {
+        CohortKindDefinition kind = _rules.CohortKinds[cohort.KindIndex];
+        bool needsGood = false;
+        foreach (int need in kind.NeedGoods)
+        {
+            if (need == good) { needsGood = true; break; }
+        }
+        if (!needsGood || price <= Money.Zero) return Quantity.Zero;
+        Quantity desired = _rules.ConsumptionPerPerson.MulRatio(cohort.Population, 1);
+        Money cash = _ledger.Balance(cohort.Account);
+        Quantity affordable = new Quantity(checked((long)((Int128)cash.Milli * Quantity.Scale / price.Milli)));
+        return desired < affordable ? desired : affordable;
+    }
+
+    private static Quantity Min(Quantity first, Quantity second, Quantity third)
+    {
+        Quantity result = first < second ? first : second;
+        return result < third ? result : third;
+    }
+
+    private static Money PriceFor(Money price, Quantity amount) => price.MulRatio(amount.Milli, Quantity.Scale);
+
+    private Money NextPrice(Money current, Money basePrice, Quantity supply, Quantity demand)
+    {
+        if (supply <= Quantity.Zero && demand <= Quantity.Zero) return current;
+        Quantity denominator = supply > demand ? supply : demand;
+        if (denominator <= Quantity.Zero) denominator = Quantity.FromUnits(1);
+        Quantity imbalance = demand - supply;
+        long adjustment = (long)((Int128)_rules.PriceStepPermille * imbalance.Milli / denominator.Milli);
+        adjustment = Math.Clamp(adjustment, -_rules.PriceChangeLimitPermille, _rules.PriceChangeLimitPermille);
+        Money next = current.MulRatio(1000 + adjustment, 1000);
+        Money floor = basePrice.MulRatio(_rules.PriceFloorPermille, 1000);
+        Money ceiling = basePrice.MulRatio(_rules.PriceCeilingPermille, 1000);
+        if (next < floor) return floor;
+        if (next > ceiling) return ceiling;
+        return next;
+    }
+
     internal EconomyFlowSnapshot Flows()
     {
         var produced = new Quantity[_rules.Goods.Length];

@@ -1,0 +1,19 @@
+{
+  "Imperium.Architecture.Tests.ArchitectureBoundaryTests": 13,
+  "Imperium.Architecture.Tests.BannedSymbolsTests": 235,
+  "Imperium.Architecture.Tests.BuildConfigurationTests": 38,
+  "Imperium.Architecture.Tests.DeterminismScanTests": 23,
+  "Imperium.Architecture.Tests.EndToEndBuildTests": 2,
+  "Imperium.Architecture.Tests.ProbeDesignTests": 3,
+  "Imperium.Core.Tests.Entities.TableTests": 20,
+  "Imperium.Core.Tests.Events.EventBusTests": 14,
+  "Imperium.Core.Tests.Hashing.StateHasherTests": 14,
+  "Imperium.Core.Tests.Numerics.ApportionTests": 17,
+  "Imperium.Core.Tests.Numerics.FixedTests": 49,
+  "Imperium.Core.Tests.Numerics.MoneyTests": 27,
+  "Imperium.Core.Tests.Numerics.QuantityTests": 26,
+  "Imperium.Core.Tests.Probe.DeterminismProbeTests": 20,
+  "Imperium.Core.Tests.Random.RngTests": 43,
+  "Imperium.Core.Tests.Time.FrequencyTests": 17,
+  "Imperium.Core.Tests.Time.GameDateTests": 31
+}

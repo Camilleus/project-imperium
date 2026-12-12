@@ -1,0 +1,9 @@
+T:System.IO.File;Simulation code does no I/O; persistence lives in its own assembly (ADR-0002)
+T:System.IO.Directory;Simulation code does no I/O; persistence lives in its own assembly (ADR-0002)
+T:System.IO.FileStream;Simulation code does no I/O; persistence lives in its own assembly (ADR-0002)
+T:System.IO.FileInfo;Simulation code does no I/O; persistence lives in its own assembly (ADR-0002)
+T:System.IO.DirectoryInfo;Simulation code does no I/O; persistence lives in its own assembly (ADR-0002)
+T:System.Console;Simulation code does not print; report through events
+T:System.Diagnostics.Process;Simulation code must not inspect or start processes
+T:System.Net.Http.HttpClient;Simulation code does no network I/O
+T:System.Net.Sockets.Socket;Simulation code does no network I/O

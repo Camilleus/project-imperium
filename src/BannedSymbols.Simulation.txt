@@ -1,0 +1,31 @@
+T:System.Diagnostics.Stopwatch;Wall-clock time is not allowed in simulation code; use the simulation calendar
+T:System.Threading.Thread;Threads belong to the scheduler (ADR-0013); simulation primitives are single-threaded
+T:System.Threading.ThreadPool;Threads belong to the scheduler (ADR-0013); simulation primitives are single-threaded
+T:System.Threading.Tasks.Parallel;Parallel loops need a deterministic merge (ADR-0013); use the scheduler
+T:System.Linq.ParallelEnumerable;Parallel LINQ has no deterministic merge (ADR-0013); use the scheduler
+T:System.Threading.Timer;Timers depend on wall-clock time
+T:System.Timers.Timer;Timers depend on wall-clock time
+T:System.Collections.Concurrent.ConcurrentBag`1;Enumeration order is not deterministic
+T:System.Collections.Concurrent.ConcurrentDictionary`2;Enumeration order is not deterministic
+T:System.HashCode;HashCode is randomly seeded per process; use StateHasher
+M:System.Object.GetHashCode();GetHashCode() is not a stable contract (reference and string hashes differ per run); do not use it for ordering or hashing, use StateHasher
+M:System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(System.Object);Reference hash codes differ between runs
+P:System.Environment.ProcessorCount;Results must not depend on the number of cores (ADR-0013)
+P:System.Environment.MachineName;Results must not depend on the host
+P:System.Environment.UserName;Results must not depend on the host
+P:System.Environment.UserDomainName;Results must not depend on the host
+P:System.Environment.OSVersion;Results must not depend on the operating system
+P:System.Environment.CurrentDirectory;Results must not depend on the host
+P:System.Environment.NewLine;Newline differs between operating systems; use an explicit "\n"
+M:System.Environment.GetEnvironmentVariable(System.String);Results must not depend on the host environment
+T:System.Runtime.InteropServices.RuntimeInformation;Results must not depend on the platform
+P:System.Globalization.CultureInfo.CurrentCulture;Use CultureInfo.InvariantCulture
+P:System.Globalization.CultureInfo.CurrentUICulture;Use CultureInfo.InvariantCulture
+M:System.Threading.Tasks.Task.Run(System.Action);Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run(System.Action,System.Threading.CancellationToken);Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run(System.Func{System.Threading.Tasks.Task});Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run(System.Func{System.Threading.Tasks.Task},System.Threading.CancellationToken);Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run``1(System.Func{``0});Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run``1(System.Func{``0},System.Threading.CancellationToken);Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run``1(System.Func{System.Threading.Tasks.Task{``0}});Tasks must be started by the scheduler with a deterministic merge (ADR-0013)
+M:System.Threading.Tasks.Task.Run``1(System.Func{System.Threading.Tasks.Task{``0}},System.Threading.CancellationToken);Tasks must be started by the scheduler with a deterministic merge (ADR-0013)

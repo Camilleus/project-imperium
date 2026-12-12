@@ -241,7 +241,7 @@ public class LayeringTests
         string[] entryPoints = simulation.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Where(m => !m.IsSpecialName)
             .Select(m => m.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(new[] { "Countries", "Create", "RunTick", "StateHash", "Validate" }, entryPoints);
+        Assert.Equal(new[] { "Countries", "Create", "RunTick", "StateHash", "Validate", "World" }, entryPoints);
         Assert.Empty(simulation.GetFields(BindingFlags.Public | BindingFlags.Instance));
         Assert.All(simulation.GetProperties(BindingFlags.Public | BindingFlags.Instance), p => Assert.Null(p.SetMethod));
         Assert.All(typeof(Imperium.Sim.Simulation).Assembly.GetTypes().Where(t => t.IsVisible && t.Name == "CountryRow"), _ => Assert.Fail("CountryRow must stay internal"));

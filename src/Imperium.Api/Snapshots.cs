@@ -13,4 +13,8 @@ public sealed record WorldSnapshot(
     int Day,
     ulong Seed,
     ulong StateHash,
-    ImmutableArray<CountryView> Countries);
+    ImmutableArray<CountryView> Countries,
+    MapView Map,
+    ImmutableArray<GoodView> Goods,
+    ImmutableArray<ProvinceView> Provinces,
+    ImmutableArray<SettlementView> Settlements);

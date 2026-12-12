@@ -78,6 +78,7 @@ public static class HeadlessRunner
 
         WorldSnapshot snapshot = host.Snapshot;
         output.WriteLine($"date={snapshot.Year}-{snapshot.Month:D2}-{snapshot.Day:D2} tick={snapshot.Tick}");
+        output.WriteLine($"provinces={snapshot.Provinces.Length} settlements={snapshot.Settlements.Length} goods={snapshot.Goods.Length} cells={snapshot.Map.Width}x{snapshot.Map.Height}");
         foreach (CountryView country in snapshot.Countries)
         {
             string controller = country.Controller is { } p ? "player" + p.Value.ToString(CultureInfo.InvariantCulture) : "ai";

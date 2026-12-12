@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="VisualProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://VisualProfile.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+ProfileId = "beyond_the_walls_probe"
+SunColor = Color(1, 0.72, 0.5, 1)
+SunEnergy = 1.2
+SunRotationDegrees = Vector3(-22, -35, 0)
+SkyTop = Color(0.28, 0.16, 0.5, 1)
+SkyHorizon = Color(0.95, 0.55, 0.45, 1)
+GroundHorizon = Color(0.4, 0.28, 0.4, 1)
+AmbientEnergy = 1.0
+FogColor = Color(0.62, 0.42, 0.62, 1)
+FogDensity = 0.0022
+FogAerialPerspective = 0.6
+Saturation = 1.18
+Contrast = 1.12
+GlowIntensity = 0.6
+Grass = Color(0.18, 0.5, 0.42, 1)
+GrassDry = Color(0.5, 0.46, 0.3, 1)
+Field1 = Color(0.78, 0.56, 0.5, 1)
+Field2 = Color(0.3, 0.55, 0.55, 1)
+Rock = Color(0.36, 0.3, 0.44, 1)
+Sand = Color(0.88, 0.62, 0.5, 1)
+Snow = Color(0.86, 0.9, 1, 1)
+WaterShallow = Color(0.2, 0.8, 0.8, 1)
+WaterDeep = Color(0.15, 0.1, 0.45, 1)
+WallColors = PackedColorArray(0.55, 0.42, 0.62, 1, 0.42, 0.5, 0.66, 1, 0.7, 0.5, 0.45, 1)
+RoofColors = PackedColorArray(0.2, 0.7, 0.62, 1, 0.9, 0.55, 0.2, 1, 0.55, 0.28, 0.7, 1)
+FoliageColors = PackedColorArray(0.16, 0.5, 0.46, 1, 0.5, 0.26, 0.5, 1, 0.26, 0.4, 0.62, 1)
+StoneColor = Color(0.6, 0.52, 0.7, 1)
+BorderColor = Color(0.2, 0.9, 0.8, 1)
+CloudShadowStrength = 0.3
+TerrainPaintiness = 0.7

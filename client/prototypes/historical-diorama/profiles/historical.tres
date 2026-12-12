@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="VisualProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://VisualProfile.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+ProfileId = "historical"
+FogDensity = 0.0009
+FogAerialPerspective = 0.35
+Saturation = 1.04
+Grass = Color(0.34, 0.50, 0.21, 1)
+GrassDry = Color(0.54, 0.55, 0.27, 1)
+Field1 = Color(0.72, 0.62, 0.31, 1)
+Field2 = Color(0.44, 0.58, 0.24, 1)
+StoneColor = Color(0.64, 0.60, 0.54, 1)
+WallColors = PackedColorArray(0.93, 0.87, 0.74, 1, 0.88, 0.80, 0.66, 1, 0.82, 0.74, 0.62, 1, 0.95, 0.92, 0.84, 1)
+RoofColors = PackedColorArray(0.58, 0.27, 0.20, 1, 0.50, 0.23, 0.17, 1, 0.64, 0.34, 0.22, 1, 0.42, 0.27, 0.22, 1)
+FoliageColors = PackedColorArray(0.26, 0.46, 0.18, 1, 0.34, 0.54, 0.20, 1, 0.20, 0.38, 0.20, 1, 0.52, 0.56, 0.20, 1)

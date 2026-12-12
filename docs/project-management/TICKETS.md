@@ -10,8 +10,8 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | BLOCKED | 0 |
 | CANCELLED | 0 |
 | DONE | 9 |
-| IN_PROGRESS | 1 |
-| IN_REVIEW | 5 |
+| IN_PROGRESS | 0 |
+| IN_REVIEW | 6 |
 | OPEN | 14 |
 | READY | 0 |
 
@@ -167,7 +167,7 @@ Make repository work traceable, agent-neutral and verifiable without altering si
 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
-| `TEON-0023-LW` | IN_PROGRESS | SPECIFIED | P1 | Create the canonical agent-neutral ticket system |
+| `TEON-0023-LW` | IN_REVIEW | SPECIFIED | P1 | Create the canonical agent-neutral ticket system |
 
 ### Post-M1 gated roadmap (`E-POST-M1`)
 

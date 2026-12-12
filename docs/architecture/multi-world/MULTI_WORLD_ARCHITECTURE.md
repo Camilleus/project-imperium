@@ -202,6 +202,9 @@ An architectural, not a code, concern: content for W4 must not reuse distinctive
 | **2 Beyond the Walls** | magical coal & runes as goods/techs/buildings with modifiers; reptilian/insectoid *species as population kinds* (needs, lifecycle parameters); cult institutions and laws; dome as terrain/feature; secret knowledge as visibility tags | Magic/rune module (if magic has dynamics beyond modifiers); *non-material beings inhabiting machines* (entity kind + controller kind "spirit"); vertical/air movement if flying ships need airspace; visibility rules | steam/rune architecture, machines, fauna, atmospheric profile |
 | **3 Return of the Wild** | cultures/languages/religions as identity dimensions; assimilation/revival parameters; many culture-keyed packs | culture-emergence/transformation module if transitions exceed parametrized drift | culture-keyed architecture sets |
 | **4 Mythological fantasy** | species, kingdoms, cosmology as definitions; original name generators | mythic-force/curse modules only if they have own dynamics | expressive illustrative pack |
+| **Planned expansion: Eons of Nexara — Blood of Aporia** (not scheduled, not a numbered world above) | character-driven political simulation in the style of Crusader Kings: plots, assassinations, rivalries, dynasties, succession, secrets, influence networks | a character/relationship module with its own state and systems; hidden-information visibility (ADR-0018 viewer scope) | to be defined |
+
+Constraint recorded for Blood of Aporia: a country (political identity), a controller (who issues commands) and an individual character are three distinct concepts; ADR-0018 keeps the first two apart, and no character framework is built before that expansion is scheduled.
 
 If a cell in the middle column is empty for W1 and non-empty elsewhere, that is the design working: **shared modules do not get world-specific branches; worlds add modules.**
 

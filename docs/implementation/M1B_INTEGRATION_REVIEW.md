@@ -42,7 +42,7 @@ Verified with `merge-base` / `log A..B`:
 | R4 | PR #5 targets the PR #4 branch. If #4 is **squash**-merged, #5 will show #4's commits again and conflict. Repo history uses merge commits (PR #1–#3). | Medium | Merge #4 with a merge commit, then retarget #5 to `main` (GitHub does it when the base branch is deleted). |
 | R5 | Local `main` is 26 commits behind `origin/main`; `feat/m0-foundation` = old `main`. Harmless but misleading. | Low | `git fetch && git merge --ff-only` by the owner when convenient. |
 | R6 | Both the art branch and the multi-world work edit `docs/README.md` → trivial textual conflict at merge. | Low | Resolve at merge. |
-| R7 | `M1_B_REPORT.md` says 1161 tests / 357 architecture tests; actual after `15348b7` is **1160 / 356** (below). | Trivial | Fix in the M1.B report when next touched. |
+| R7 | `M1_B_REPORT.md` says 1161 tests / 357 architecture tests; actual after `15348b7` is **1160 / 356** (below). | Trivial | Fixed in the M1.B report (re-verified on merged `main` 19682c2: 1160 passed, 0 failed, 0 warnings). |
 
 ## 2. M1.B verification (code, not report)
 

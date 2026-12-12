@@ -22,9 +22,9 @@ public partial class HostBridge : Node
 
     public SimClock Clock { get; } = new();
 
-    public PlayerId Player { get; } = new(1);
+    public ControllerId Player { get; } = new(1);
 
-    public WorldSnapshot Snapshot => _host?.Snapshot ?? throw new InvalidOperationException("No game is running");
+    public WorldSnapshot Snapshot => _host?.SnapshotFor(Player) ?? throw new InvalidOperationException("No game is running");
 
     public bool Running => _host is not null;
 
@@ -32,10 +32,10 @@ public partial class HostBridge : Node
     {
         _host = new SimHost(new NewWorldOptions(seed, countries, ImmutableArray.Create(Player)));
         Clock.Pause();
-        SnapshotChanged?.Invoke(_host.Snapshot);
+        SnapshotChanged?.Invoke(_host.SnapshotFor(Player));
     }
 
-    public long Submit(Command command)
+    public long Submit(ControllerCommand command)
     {
         if (_host is null) throw new InvalidOperationException("No game is running");
         long id = _host.Submit(command);
@@ -48,7 +48,7 @@ public partial class HostBridge : Node
         if (_host is null || ticks < 1) return;
         _host.Advance(ticks);
         Publish();
-        SnapshotChanged?.Invoke(_host.Snapshot);
+        SnapshotChanged?.Invoke(_host.SnapshotFor(Player));
     }
 
     public override void _Process(double delta)

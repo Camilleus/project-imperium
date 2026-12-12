@@ -22,7 +22,7 @@ public class HeadlessRunnerTests
         Assert.Contains("tick=10 submit request=1 set-tax country=1 bp=2500\n", output);
         Assert.Contains("tick=10 result request=1 accepted\n", output);
         Assert.Contains("date=1-03-01 tick=60\n", output);
-        Assert.Contains("country 1 Country 1 controller=player1 tax_bp=2500 ", output);
+        Assert.Contains("country 1 Country 1 controller=human tax_bp=2500 ", output);
         Assert.Contains("country 2 Country 2 controller=ai tax_bp=1000 ", output);
     }
 
@@ -30,7 +30,7 @@ public class HeadlessRunnerTests
     public void Run_ReportsRejectionReasons()
     {
         (_, string output, _) = Run("run", "--ticks", "5", "--set-tax", "0:2:100", "--set-tax", "1:1:9999");
-        Assert.Contains("rejected:NotController", output);
+        Assert.Contains("rejected:NotAuthorized", output);
         Assert.Contains("rejected:OutOfRange", output);
     }
 

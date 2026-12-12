@@ -9,7 +9,7 @@ namespace Imperium.Client.Tests;
 
 public class MapGeometryTests
 {
-    private static WorldSnapshot Demo(ulong seed = 42) => new SimHost(new NewWorldOptions(seed, 4, ImmutableArray.Create(new PlayerId(1)))).Snapshot;
+    private static WorldSnapshot Demo(ulong seed = 42) => new SimHost(new NewWorldOptions(seed, 4, ImmutableArray.Create(new ControllerId(1)))).Server.World;
 
     private static MapGeometry GeometryOf(WorldSnapshot s) => new(s.Map, p => s.Provinces[p - 1].Owner.Value);
 
@@ -95,9 +95,9 @@ public class ViewFormatTests
     [Fact]
     public void Date_UsesTheSnapshotCalendar()
     {
-        var host = new SimHost(new NewWorldOptions(1, 4, ImmutableArray.Create(new PlayerId(1))));
+        var host = new SimHost(new NewWorldOptions(1, 4, ImmutableArray.Create(new ControllerId(1))));
         host.Advance(31);
-        Assert.Equal("Year 1, month 2, day 2", ViewFormat.Date(host.Snapshot));
+        Assert.Equal("Year 1, month 2, day 2", ViewFormat.Date(host.Server.World));
     }
 
     [Fact]

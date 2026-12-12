@@ -8,7 +8,7 @@ using Imperium.Sim.World;
 
 namespace Imperium.Host;
 
-/// <summary>A command that was applied, with the tick whose Input phase applied it. Replaying the log on a fresh host reproduces the state hash.</summary>
+/// <summary>A command (controller or system) that was applied, with the tick whose Input phase applied it. Replaying the log on a fresh host, in order, reproduces the state hash.</summary>
 public readonly record struct LoggedCommand(long Tick, long RequestId, Command Command);
 
 /// <summary>
@@ -22,6 +22,7 @@ public sealed class SimHost : ISimHost
     private readonly List<CommandResult> _results = new();
     private readonly List<LoggedCommand> _log = new();
     private readonly WorldStatics _statics;
+    private readonly WorldIdentityView _identity;
     private long _nextRequestId = 1;
 
     public SimHost(NewWorldOptions options)
@@ -30,18 +31,30 @@ public sealed class SimHost : ISimHost
         ImmutableArray<int> players = options.Players.IsDefault
             ? ImmutableArray<int>.Empty
             : options.Players.Select(p => p.Value).ToImmutableArray();
-        _sim = Simulation.Create(new WorldParams(options.Seed, options.CountryCount, players));
+        Ruleset ruleset = options.RulesetKey is null || options.RulesetKey == Ruleset.HistoricalM1.Key
+            ? Ruleset.HistoricalM1
+            : throw new ArgumentException($"Unknown ruleset '{options.RulesetKey}'", nameof(options));
+        _sim = Simulation.Create(new WorldParams(options.Seed, options.CountryCount, players, ruleset));
+        WorldIdentity id = _sim.Identity;
+        _identity = new WorldIdentityView(id.WorldKey, id.ScenarioKey, id.RulesetKey, id.RulesetVersion, id.ManifestHash);
         _statics = WorldStatics.From(_sim.World());
-        Snapshot = BuildSnapshot();
+        Server = BuildServer();
     }
 
     public long Tick => _sim.Tick;
 
-    public WorldSnapshot Snapshot { get; private set; }
+    /// <summary>Authoritative full view. Replaced after every <see cref="Advance"/>. Host-side only: it is not exposed through <see cref="ISimHost"/>.</summary>
+    public ServerSnapshot Server { get; private set; }
 
     public IReadOnlyList<LoggedCommand> CommandLog => _log;
 
-    public long Submit(Command command)
+    public WorldSnapshot SnapshotFor(ControllerId viewer)
+    {
+        if (!_sim.Controllers().Any(c => c.Id == viewer.Value)) throw new ArgumentException("Viewer is not a registered controller", nameof(viewer));
+        return BuildWorld(viewer);
+    }
+
+    public long Submit(ControllerCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
         long requestId = _nextRequestId++;
@@ -55,6 +68,32 @@ public sealed class SimHost : ISimHost
         _queue.Add(new Pending(requestId, command, translated!));
         return requestId;
     }
+
+    /// <summary>
+    /// Queues a system command (controller registration and control grants). Only the host calls this; <see cref="ISimHost"/> offers no way to.
+    /// It is validated when applied, so a registration and a grant may share a tick.
+    /// </summary>
+    public long SubmitSystem(SystemCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        long requestId = _nextRequestId++;
+        SimInput? translated = TranslateSystem(command);
+        if (translated is null)
+        {
+            _results.Add(new CommandResult(requestId, Reject.UnsupportedCommand, _sim.Tick));
+            return requestId;
+        }
+        _queue.Add(new Pending(requestId, command, translated));
+        return requestId;
+    }
+
+    /// <summary>Queues a logged command again, as a replay does. The caller advances the host to <c>entry.Tick</c> first.</summary>
+    public long Replay(LoggedCommand entry) => entry.Command switch
+    {
+        ControllerCommand c => Submit(c),
+        SystemCommand s => SubmitSystem(s),
+        _ => throw new ArgumentException("Unknown command kind", nameof(entry)),
+    };
 
     public void Advance(int ticks)
     {
@@ -72,7 +111,7 @@ public sealed class SimHost : ISimHost
                 if (reason == Reject.None) _log.Add(new LoggedCommand(tick, batch[c].RequestId, batch[c].Command));
             }
         }
-        Snapshot = BuildSnapshot();
+        Server = BuildServer();
     }
 
     public IReadOnlyList<CommandResult> DrainResults()
@@ -82,28 +121,63 @@ public sealed class SimHost : ISimHost
         return drained;
     }
 
-    private static SimCommand? Translate(Command command) => command switch
+    private static SimCommand? Translate(ControllerCommand command) => command switch
     {
         SetTaxRate set => new SetTaxRateCommand(set.Issuer.Value, set.Country.Value, set.BasisPoints),
+        _ => null,
+    };
+
+    private static SimInput? TranslateSystem(SystemCommand command) => command switch
+    {
+        RegisterController reg => new RegisterControllerCommand(reg.Controller.Value, (Imperium.Sim.ControllerKind)(int)reg.Kind),
+        GrantControl grant => new GrantControlCommand(grant.Controller.Value, grant.Country.Value, (Permissions)(int)grant.Permissions),
+        RevokeControl revoke => new RevokeControlCommand(revoke.Controller.Value, revoke.Country.Value),
         _ => null,
     };
 
     private static Reject Map(SimReject reject) => reject switch
     {
         SimReject.None => Reject.None,
-        SimReject.NotController => Reject.NotController,
+        SimReject.NotAuthorized => Reject.NotAuthorized,
+        SimReject.UnknownController => Reject.UnknownController,
+        SimReject.Conflict => Reject.Conflict,
         SimReject.UnknownTarget => Reject.UnknownTarget,
         SimReject.OutOfRange => Reject.OutOfRange,
         _ => Reject.UnsupportedCommand,
     };
 
-    private WorldSnapshot BuildSnapshot()
+    private ServerSnapshot BuildServer() => new(
+        BuildWorld(null),
+        _sim.Controllers().Select(c => new ControllerView(new ControllerId(c.Id), (Imperium.Api.ControllerKind)(int)c.Kind)).ToImmutableArray(),
+        _sim.Grants().Select(g => new GrantView(new ControllerId(g.Controller), new CountryId(g.CountryId), (Permission)(int)g.Permissions)).ToImmutableArray());
+
+    private WorldSnapshot BuildWorld(ControllerId? viewer)
     {
+        ImmutableArray<ControllerInfo> controllers = _sim.Controllers();
+        ImmutableArray<GrantInfo> grants = _sim.Grants();
         ImmutableArray<CountryView> countries = _sim.Countries()
-            .Select(c => new CountryView(new CountryId(c.Id), c.Name, c.Controller == 0 ? null : new PlayerId(c.Controller), c.Treasury.Milli, c.TaxBasisPoints))
+            .Select(c => new CountryView(new CountryId(c.Id), c.Name, Relation(c.Id, viewer, controllers, grants), c.Treasury.Milli, c.TaxBasisPoints))
             .ToImmutableArray();
         Imperium.Core.Time.GameDate date = _sim.Date;
-        return new WorldSnapshot(_sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), countries, _statics.Map, _statics.Goods, _statics.Provinces, _statics.Settlements);
+        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), _identity, countries, _statics.Map, _statics.Goods, _statics.Provinces, _statics.Settlements);
+    }
+
+    private static ControlRelation Relation(int country, ControllerId? viewer, ImmutableArray<ControllerInfo> controllers, ImmutableArray<GrantInfo> grants)
+    {
+        bool human = false;
+        bool ai = false;
+        foreach (GrantInfo g in grants)
+        {
+            if (g.CountryId != country || (g.Permissions & Permissions.Sovereign) == 0) continue;
+            if (viewer is { } v && g.Controller == v.Value) return ControlRelation.Self;
+            foreach (ControllerInfo c in controllers)
+            {
+                if (c.Id != g.Controller) continue;
+                if (c.Kind == Imperium.Sim.ControllerKind.Human) human = true;
+                else ai = true;
+            }
+        }
+        return human ? ControlRelation.Human : ai ? ControlRelation.Ai : ControlRelation.Uncontrolled;
     }
 
     /// <summary>The generated world never changes in M1.B, so its views are translated once and shared by every snapshot.</summary>
@@ -120,5 +194,5 @@ public sealed class SimHost : ISimHost
             world.Settlements.Select(s => new SettlementView(new SettlementId(s.Id), s.Name, new ProvinceId(s.Province), s.Kind, s.Population, s.X, s.Y)).ToImmutableArray());
     }
 
-    private readonly record struct Pending(long RequestId, Command Command, SimCommand Translated);
+    private readonly record struct Pending(long RequestId, Command Command, SimInput Translated);
 }

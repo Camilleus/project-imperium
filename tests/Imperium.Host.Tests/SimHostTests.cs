@@ -9,7 +9,7 @@ namespace Imperium.Host.Tests;
 
 public class SimHostTests
 {
-    private static readonly PlayerId P1 = new(1);
+    private static readonly ControllerId P1 = new(1);
 
     private static SimHost NewHost(ulong seed = 42, int countries = 4) =>
         new(new NewWorldOptions(seed, countries, ImmutableArray.Create(P1)));
@@ -18,12 +18,12 @@ public class SimHostTests
     public void NewWorld_HasInitialSnapshotWithStableIds()
     {
         SimHost host = NewHost();
-        WorldSnapshot s = host.Snapshot;
+        WorldSnapshot s = host.Server.World;
         Assert.Equal(0, s.Tick);
         Assert.Equal((1, 1, 1), (s.Year, s.Month, s.Day));
         Assert.Equal(new[] { 1, 2, 3, 4 }, s.Countries.Select(c => c.Id.Value));
-        Assert.Equal(P1, s.Countries[0].Controller);
-        Assert.All(s.Countries.Skip(1), c => Assert.Null(c.Controller));
+        Assert.Equal(ControlRelation.Human, s.Countries[0].Control);
+        Assert.All(s.Countries.Skip(1), c => Assert.Equal(ControlRelation.Ai, c.Control));
     }
 
     [Fact]
@@ -32,16 +32,16 @@ public class SimHostTests
         SimHost host = NewHost();
         long request = host.Submit(new SetTaxRate(P1, new CountryId(1), 2500));
 
-        Assert.Equal(1000, host.Snapshot.Countries[0].TaxBasisPoints);
+        Assert.Equal(1000, host.Server.World.Countries[0].TaxBasisPoints);
         Assert.Empty(host.DrainResults());
 
         host.Advance(1);
 
-        Assert.Equal(2500, host.Snapshot.Countries[0].TaxBasisPoints);
+        Assert.Equal(2500, host.Server.World.Countries[0].TaxBasisPoints);
         CommandResult result = Assert.Single(host.DrainResults());
         Assert.Equal(new CommandResult(request, Reject.None, 0), result);
         Assert.True(result.Accepted);
-        Assert.Equal(1, host.Snapshot.Tick);
+        Assert.Equal(1, host.Server.World.Tick);
     }
 
     [Fact]
@@ -52,22 +52,22 @@ public class SimHostTests
         raised.Submit(new SetTaxRate(P1, new CountryId(1), 3000));
         baseline.Advance(30);
         raised.Advance(30);
-        Assert.True(raised.Snapshot.Countries[0].TreasuryMilli > baseline.Snapshot.Countries[0].TreasuryMilli);
-        Assert.Equal(baseline.Snapshot.Countries[1], raised.Snapshot.Countries[1]);
+        Assert.True(raised.Server.World.Countries[0].TreasuryMilli > baseline.Server.World.Countries[0].TreasuryMilli);
+        Assert.Equal(baseline.Server.World.Countries[1], raised.Server.World.Countries[1]);
     }
 
     [Theory]
     [InlineData(1, 1, 5000, Reject.OutOfRange)]
     [InlineData(1, 1, -1, Reject.OutOfRange)]
-    [InlineData(1, 2, 100, Reject.NotController)]
-    [InlineData(2, 1, 100, Reject.NotController)]
-    [InlineData(0, 1, 100, Reject.NotController)]
+    [InlineData(1, 2, 100, Reject.NotAuthorized)]
+    [InlineData(2, 1, 100, Reject.NotAuthorized)]
+    [InlineData(0, 1, 100, Reject.UnknownController)]
     [InlineData(1, 99, 100, Reject.UnknownTarget)]
     public void InvalidCommand_IsRejectedAtSubmitWithReason_AndNeverChangesState(int issuer, int country, int bp, Reject expected)
     {
         SimHost host = NewHost();
         SimHost control = NewHost();
-        long request = host.Submit(new SetTaxRate(new PlayerId(issuer), new CountryId(country), bp));
+        long request = host.Submit(new SetTaxRate(new ControllerId(issuer), new CountryId(country), bp));
 
         CommandResult result = Assert.Single(host.DrainResults());
         Assert.Equal(new CommandResult(request, expected, 0), result);
@@ -77,7 +77,7 @@ public class SimHostTests
         control.Advance(5);
         Assert.Empty(host.DrainResults());
         Assert.Empty(host.CommandLog);
-        Assert.Equal(control.Snapshot, host.Snapshot, SnapshotComparer.Instance);
+        Assert.Equal(control.Server.World, host.Server.World, SnapshotComparer.Instance);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class SimHostTests
         host.Submit(new SetTaxRate(P1, new CountryId(1), 300));
         host.Submit(new SetTaxRate(P1, new CountryId(1), 200));
         host.Advance(1);
-        Assert.Equal(200, host.Snapshot.Countries[0].TaxBasisPoints);
+        Assert.Equal(200, host.Server.World.Countries[0].TaxBasisPoints);
         Assert.Equal(new long[] { 1, 2, 3 }, host.CommandLog.Select(l => l.RequestId).ToArray());
     }
 
@@ -130,16 +130,16 @@ public class SimHostTests
     public void Snapshot_IsImmutable_AndReplacedNotMutated()
     {
         SimHost host = NewHost();
-        WorldSnapshot before = host.Snapshot;
+        WorldSnapshot before = host.Server.World;
         long treasury = before.Countries[0].TreasuryMilli;
         host.Submit(new SetTaxRate(P1, new CountryId(1), 4000));
         host.Advance(10);
 
-        Assert.NotSame(before, host.Snapshot);
+        Assert.NotSame(before, host.Server.World);
         Assert.Equal(0, before.Tick);
         Assert.Equal(treasury, before.Countries[0].TreasuryMilli);
         Assert.Equal(1000, before.Countries[0].TaxBasisPoints);
-        Assert.Same(host.Snapshot, host.Snapshot);
+        Assert.Same(host.Server.World, host.Server.World);
     }
 
     [Fact]
@@ -149,9 +149,9 @@ public class SimHostTests
         SimHost b = Scripted(7, 3000);
         SimHost c = Scripted(7, 3001);
         SimHost d = Scripted(8, 3000);
-        Assert.Equal(a.Snapshot.StateHash, b.Snapshot.StateHash);
-        Assert.NotEqual(a.Snapshot.StateHash, c.Snapshot.StateHash);
-        Assert.NotEqual(a.Snapshot.StateHash, d.Snapshot.StateHash);
+        Assert.Equal(a.Server.World.StateHash, b.Server.World.StateHash);
+        Assert.NotEqual(a.Server.World.StateHash, c.Server.World.StateHash);
+        Assert.NotEqual(a.Server.World.StateHash, d.Server.World.StateHash);
     }
 
     [Fact]
@@ -169,13 +169,13 @@ public class SimHostTests
         foreach (LoggedCommand entry in original.CommandLog)
         {
             if (replay.Tick < entry.Tick) replay.Advance((int)(entry.Tick - replay.Tick));
-            replay.Submit(entry.Command);
+            replay.Replay(entry);
         }
         replay.Advance((int)(original.Tick - replay.Tick));
 
         Assert.Equal(2, original.CommandLog.Count);
-        Assert.Equal(original.Snapshot.StateHash, replay.Snapshot.StateHash);
-        Assert.Equal(original.Snapshot, replay.Snapshot, SnapshotComparer.Instance);
+        Assert.Equal(original.Server.World.StateHash, replay.Server.World.StateHash);
+        Assert.Equal(original.Server.World, replay.Server.World, SnapshotComparer.Instance);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public class SimHostTests
         SimHost stepped = NewHost();
         once.Advance(100);
         for (int i = 0; i < 100; i++) stepped.Advance(1);
-        Assert.Equal(once.Snapshot.StateHash, stepped.Snapshot.StateHash);
+        Assert.Equal(once.Server.World.StateHash, stepped.Server.World.StateHash);
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public class SimHostTests
         return host;
     }
 
-    private sealed record Mystery(PlayerId Issuer) : Command(Issuer);
+    private sealed record Mystery(ControllerId Issuer) : ControllerCommand(Issuer);
 
     private sealed class SnapshotComparer : IEqualityComparer<WorldSnapshot>
     {

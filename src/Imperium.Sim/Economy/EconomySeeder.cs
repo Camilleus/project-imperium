@@ -17,7 +17,7 @@ internal static class EconomySeeder
         SeedExtractors(seed, world, rules, ledger, state, initialStocks);
         SeedProcessors(seed, world, rules, ledger, state, countryCount);
         for (int country = 1; country <= countryCount; country++) state.AddMarket(new EconomyState.MarketRow(country, rules));
-        state.CompleteSeed(ledger.TotalMoney());
+        state.CompleteSeed(ledger.TotalMoney(), initialStocks);
         if (!ledger.Verify().IsEmpty) throw new InvalidOperationException("Economic seed violates ledger invariants");
         return state;
     }

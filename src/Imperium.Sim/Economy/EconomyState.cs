@@ -88,7 +88,7 @@ internal sealed class EconomyState
     private readonly List<CohortRow> _cohorts = new();
     private readonly List<CompanyRow> _companies = new();
     private readonly List<MarketRow> _markets = new();
-    private readonly Quantity[] _initialStocks;
+    private Quantity[] _initialStocks;
     private Money _initialMoney;
 
     internal EconomyState(EconomicRules rules, Ledger ledger, Quantity[] initialStocks, Money initialMoney)
@@ -113,7 +113,11 @@ internal sealed class EconomyState
 
     internal void AddMarket(MarketRow row) => _markets.Add(row);
 
-    internal void CompleteSeed(Money initialMoney) => _initialMoney = initialMoney;
+    internal void CompleteSeed(Money initialMoney, Quantity[] initialStocks)
+    {
+        _initialMoney = initialMoney;
+        _initialStocks = (Quantity[])initialStocks.Clone();
+    }
 
     internal CohortRow Cohort(int index) => _cohorts[index];
 

@@ -1,0 +1,1910 @@
+{
+  "schemaVersion": 1,
+  "recordedOn": "2026-12-12",
+  "idPolicy": {
+    "prefix": "TEON",
+    "pattern": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$",
+    "categories": {
+      "W": "Product or simulation implementation",
+      "LW": "Developer workflow, repository tooling or ticket system",
+      "R": "Research or evidence gathering",
+      "LR": "Technical planning or documentation",
+      "H": "Hardening, reliability or acceptance validation",
+      "M": "Maintenance or technical debt",
+      "S": "Integration, release or migration",
+      "D": "Product identity, rules/content design or narrative direction",
+      "T": "Test infrastructure or test-only work",
+      "A": "Architecture boundary or contract",
+      "F": "Visual, audio or authored asset work",
+      "P": "Build, platform or deployment"
+    },
+    "allocation": "Sequential, steward-assigned; next-id is advisory and IDs are never reused."
+  },
+  "epics": [
+    {
+      "id": "E-M0",
+      "title": "M0 foundation",
+      "objective": "Establish the deterministic .NET foundation, CI and verification gates.",
+      "sources": [
+        "docs/ROADMAP.md",
+        "docs/implementation/M0.1_COMPLETION_REPORT.md"
+      ]
+    },
+    {
+      "id": "E-M1",
+      "title": "M1 first playable world",
+      "objective": "Deliver a small deterministic world that can run, be inspected, saved, loaded and continued.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "E-OPS",
+      "title": "Project operations",
+      "objective": "Make repository work traceable, agent-neutral and verifiable without altering simulation behavior.",
+      "sources": [
+        "docs/project-management/TICKET_GOVERNANCE.md"
+      ]
+    },
+    {
+      "id": "E-POST-M1",
+      "title": "Post-M1 gated roadmap",
+      "objective": "Track only explicitly deferred work and start it when its documented trigger is approved.",
+      "sources": [
+        "docs/ROADMAP.md",
+        "docs/ARCHITECTURE_DECISIONS/0008-data-driven-content-and-modding.md",
+        "docs/ARCHITECTURE_DECISIONS/0015-authoritative-host-and-command-log.md"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "M0.0",
+      "epicId": "E-M0",
+      "title": "Repository and CI foundation",
+      "objective": "Create the initial licensed repository, solution and cross-platform CI.",
+      "sources": [
+        "docs/ROADMAP.md"
+      ]
+    },
+    {
+      "id": "M0.1",
+      "epicId": "E-M0",
+      "title": "Core verification and determinism",
+      "objective": "Verify Core primitives and establish deterministic cross-platform regression gates.",
+      "sources": [
+        "docs/implementation/M0.1_COMPLETION_REPORT.md"
+      ]
+    },
+    {
+      "id": "M1.0",
+      "epicId": "E-M1",
+      "title": "M1 baseline and decisions",
+      "objective": "Reconcile the playable-world plan with accepted numeric and authoritative-host decisions.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.A",
+      "epicId": "E-M1",
+      "title": "Application skeleton",
+      "objective": "Provide the Sim/Api/Host/Headless boundaries and a bootable Godot shell.",
+      "sources": [
+        "docs/implementation/M1_A1_REPORT.md"
+      ]
+    },
+    {
+      "id": "M1.B",
+      "epicId": "E-M1",
+      "title": "World model and client shell",
+      "objective": "Generate a deterministic world and expose it through immutable snapshots and the initial client.",
+      "sources": [
+        "docs/implementation/M1_B_REPORT.md"
+      ]
+    },
+    {
+      "id": "M1.ARCH",
+      "epicId": "E-M1",
+      "title": "Multi-world and compatibility architecture",
+      "objective": "Record ruleset, identity, controller and compatibility seams without implementing speculative expansion systems.",
+      "sources": [
+        "docs/architecture/multi-world/MULTI_WORLD_ARCHITECTURE.md",
+        "docs/implementation/WORLD_IDENTITY_AND_SAVE_COMPATIBILITY.md"
+      ]
+    },
+    {
+      "id": "M1.VIS",
+      "epicId": "E-M1",
+      "title": "Visual direction",
+      "objective": "Document the visual direction and isolated post-M1 presentation prototype.",
+      "sources": [
+        "docs/ART_DIRECTION.md",
+        "docs/ARCHITECTURE_DECISIONS/0019-world-visual-profiles-and-presentation-tiers.md"
+      ]
+    },
+    {
+      "id": "M1.C0",
+      "epicId": "E-M1",
+      "title": "Controller identity and world identity",
+      "objective": "Make command authority, viewer snapshots and ruleset identity explicit and replayable.",
+      "sources": [
+        "docs/implementation/C0_REPORT.md"
+      ]
+    },
+    {
+      "id": "M1.C1",
+      "epicId": "E-M1",
+      "title": "Economic ledger",
+      "objective": "Route money and goods changes through auditable ledger operations and invariants.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md",
+        "docs/ARCHITECTURE_DECISIONS/0007-common-economic-ledger.md"
+      ]
+    },
+    {
+      "id": "M1.C2",
+      "epicId": "E-M1",
+      "title": "Economic ruleset and deterministic seeding",
+      "objective": "Define historical economy data and seed its initial state deterministically.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.C3",
+      "epicId": "E-M1",
+      "title": "Production and work",
+      "objective": "Implement ledger-backed production, labor assignment and wage transfers.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.C4",
+      "epicId": "E-M1",
+      "title": "Markets and prices",
+      "objective": "Clear deterministic markets, consume needs and update bounded prices.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.C5",
+      "epicId": "E-M1",
+      "title": "Demography and dividends",
+      "objective": "Apply the planned monthly population response and company-owner dividends.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.C6",
+      "epicId": "E-M1",
+      "title": "Economy sweeps and hardening",
+      "objective": "Run the multi-seed economy acceptance suite, shock tests and tuning report.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.C7",
+      "epicId": "E-M1",
+      "title": "Economy snapshots and host wiring",
+      "objective": "Publish tested economic views and add cross-platform economy validation.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.D",
+      "epicId": "E-M1",
+      "title": "Public finance and command path",
+      "objective": "Replace placeholder taxation with ledger-backed finance and retain validated host command semantics.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.E",
+      "epicId": "E-M1",
+      "title": "Map and economy inspection UI",
+      "objective": "Complete player-facing inspection and economy views using API snapshots only.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.F",
+      "epicId": "E-M1",
+      "title": "Time controls and observability",
+      "objective": "Expose simulation trends and events while keeping presentation outside Sim authority.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.G",
+      "epicId": "E-M1",
+      "title": "Save and load",
+      "objective": "Persist authoritative state and command history with validated compatibility and deterministic continuation.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/ARCHITECTURE_DECISIONS/0009-save-format-and-versioning.md"
+      ]
+    },
+    {
+      "id": "M1.H",
+      "epicId": "E-M1",
+      "title": "End-to-end playable acceptance",
+      "objective": "Verify the M1 player loop and re-baseline the roadmap from recorded evidence.",
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "M1.PRODUCT",
+      "epicId": "E-M1",
+      "title": "Product identity and expansion canon",
+      "objective": "Establish the official title and expansion catalogue without changing technical identity.",
+      "sources": [
+        "docs/product/PRODUCT_IDENTITY.md",
+        "docs/product/EXPANSIONS.md"
+      ]
+    },
+    {
+      "id": "OPS.TICKETS",
+      "epicId": "E-OPS",
+      "title": "Ticket registry and workflows",
+      "objective": "Provide a canonical, validated work registry and agent-neutral operating rules.",
+      "sources": [
+        "docs/project-management/TICKET_GOVERNANCE.md"
+      ]
+    },
+    {
+      "id": "M1.INTEGRATION",
+      "epicId": "E-M1",
+      "title": "Sequential PR integration",
+      "objective": "Integrate the open M1.C stack and independent AI/product PRs without weakening deterministic or architecture gates.",
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "POST-M1.CONTENT",
+      "epicId": "E-POST-M1",
+      "title": "Data-driven content pipeline",
+      "objective": "Implement the deferred JSON/schema pipeline only after the accepted M1 exit and re-baseline.",
+      "sources": [
+        "docs/ARCHITECTURE_DECISIONS/0008-data-driven-content-and-modding.md",
+        "docs/architecture/multi-world/MULTI_WORLD_ROADMAP.md"
+      ]
+    },
+    {
+      "id": "POST-M1.NET",
+      "epicId": "E-POST-M1",
+      "title": "Authoritative-host networking",
+      "objective": "Add transport and multi-client delivery around ISimHost when a multiplayer milestone is approved.",
+      "sources": [
+        "docs/ARCHITECTURE_DECISIONS/0015-authoritative-host-and-command-log.md"
+      ]
+    },
+    {
+      "id": "POST-M1.EXPANSIONS",
+      "epicId": "E-POST-M1",
+      "title": "Expansion-specific design",
+      "objective": "Design and implement only an owner-approved named expansion, based on its concrete mechanics and compatibility needs.",
+      "sources": [
+        "docs/product/EXPANSIONS.md",
+        "docs/architecture/multi-world/MULTI_WORLD_ROADMAP.md"
+      ]
+    },
+    {
+      "id": "POST-M1.VIS",
+      "epicId": "E-POST-M1",
+      "title": "Conditional 3D presentation validation",
+      "objective": "Measure the conditional visual-performance gate before scheduling production 3D work.",
+      "sources": [
+        "docs/ARCHITECTURE_DECISIONS/0019-world-visual-profiles-and-presentation-tiers.md"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TEON-0001-S",
+      "title": "Create repository, licensing and CI foundation",
+      "featureId": "M0.0",
+      "category": "S",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Establish the initial repository structure, notices, .NET solution and three-OS CI.",
+      "scope": [
+        "Preserve third-party notices and licensing split.",
+        "Provide the initial solution and CI workflow."
+      ],
+      "outOfScope": [
+        "M0.1 determinism gates, added by the successor work."
+      ],
+      "acceptanceCriteria": [
+        "PR #1 is merged to main.",
+        "The initial CI workflow is tracked in the repository."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/ROADMAP.md"
+      ],
+      "links": [
+        {
+          "label": "PR #1",
+          "url": "https://github.com/Camilleus/project-imperium/pull/1",
+          "sha": "8b8e39a987e8d71d52cebac1d4033b650a5b2bf7"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #1; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:8b8e39a987e8d71d52cebac1d4033b650a5b2bf7"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "Initial licensed repository and CI were integrated.",
+      "mergedCommit": "8b8e39a987e8d71d52cebac1d4033b650a5b2bf7"
+    },
+    {
+      "id": "TEON-0002-T",
+      "title": "Verify Core and add determinism CI gates",
+      "featureId": "M0.1",
+      "category": "T",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Establish tested numeric primitives, independent verification and cross-platform determinism regression checks.",
+      "scope": [
+        "Add Core verification tests and determinism probe.",
+        "Add test-count and architecture gates."
+      ],
+      "outOfScope": [
+        "Production simulation systems."
+      ],
+      "acceptanceCriteria": [
+        "M0.1 PR #2 is merged.",
+        "The merged CI includes Linux, Windows and macOS checks and the probe comparison."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0001-S",
+          "relation": "requires",
+          "reason": "M0.1 extends the initial solution and CI foundation."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M0.1_COMPLETION_REPORT.md",
+        "docs/implementation/M0.1_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [
+        {
+          "label": "PR #2",
+          "url": "https://github.com/Camilleus/project-imperium/pull/2",
+          "sha": "7a1a43787af5367a8e3ecfc8c58f4dfbbde1d4d7"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #2; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:7a1a43787af5367a8e3ecfc8c58f4dfbbde1d4d7"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "The deterministic Core verification and CI gates are on main.",
+      "mergedCommit": "7a1a43787af5367a8e3ecfc8c58f4dfbbde1d4d7"
+    },
+    {
+      "id": "TEON-0003-LR",
+      "title": "Accept M1 baseline and architecture decisions",
+      "featureId": "M1.0",
+      "category": "LR",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Define the reduced first-playable scope and reconcile numeric, host and roadmap decisions before implementation.",
+      "scope": [
+        "Record accepted M1 implementation plan.",
+        "Reconcile ADR-0014/0015 and supersede the old M1–M4 numbering until re-baseline."
+      ],
+      "outOfScope": [
+        "Implementing simulation or client features."
+      ],
+      "acceptanceCriteria": [
+        "PR #3 is merged.",
+        "The tracked M1 plan records its acceptance scope and decisions."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0002-T",
+          "relation": "requires",
+          "reason": "The accepted M1 baseline builds on the verified M0.1 foundation."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/ROADMAP.md"
+      ],
+      "links": [
+        {
+          "label": "PR #3",
+          "url": "https://github.com/Camilleus/project-imperium/pull/3",
+          "sha": "5890ff297b6a2804a12fdc41ce55c6a3b1573557"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #3; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:5890ff297b6a2804a12fdc41ce55c6a3b1573557"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "The first-playable M1 baseline and governing decisions are tracked.",
+      "mergedCommit": "5890ff297b6a2804a12fdc41ce55c6a3b1573557"
+    },
+    {
+      "id": "TEON-0004-W",
+      "title": "Build the M1 application skeleton",
+      "featureId": "M1.A",
+      "category": "W",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Create the engine-independent Sim, Api, Host and Headless path with architecture tests and a bootable Godot shell.",
+      "scope": [
+        "Implement the validated host command path and immutable snapshots.",
+        "Keep Godot outside src/ and Imperium.sln."
+      ],
+      "outOfScope": [
+        "Operational economy, AI policy and persistence."
+      ],
+      "acceptanceCriteria": [
+        "PR #4 is merged.",
+        "Layering and host command/replay checks are present."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0003-LR",
+          "relation": "requires",
+          "reason": "The skeleton implements the accepted M1 contracts."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_A1_REPORT.md"
+      ],
+      "links": [
+        {
+          "label": "PR #4",
+          "url": "https://github.com/Camilleus/project-imperium/pull/4",
+          "sha": "2354fc29170d0d0f478284c4bed7754b466bd144"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #4; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:2354fc29170d0d0f478284c4bed7754b466bd144"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "The M1 simulation/host boundary and initial client smoke path are integrated.",
+      "mergedCommit": "2354fc29170d0d0f478284c4bed7754b466bd144"
+    },
+    {
+      "id": "TEON-0005-W",
+      "title": "Generate the deterministic M1 world and client shell",
+      "featureId": "M1.B",
+      "category": "W",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Generate and validate the first playable world and expose its immutable views in the initial Godot client.",
+      "scope": [
+        "Implement deterministic world generation and world invariants.",
+        "Add the map, selection, inspection panel and time controls."
+      ],
+      "outOfScope": [
+        "Economic production, save/load, production 3D renderer."
+      ],
+      "acceptanceCriteria": [
+        "PR #5 is merged.",
+        "The accepted M1.B report and CI checks cover deterministic generation and client smoke."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0004-W",
+          "relation": "requires",
+          "reason": "World and client code depend on the M1.A host/API contracts."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_B_REPORT.md",
+        "docs/implementation/M1B_INTEGRATION_REVIEW.md"
+      ],
+      "links": [
+        {
+          "label": "PR #5",
+          "url": "https://github.com/Camilleus/project-imperium/pull/5",
+          "sha": "19682c27b133e5a7ef4ec7d7bf499183277d5c69"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #5; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:19682c27b133e5a7ef4ec7d7bf499183277d5c69"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "The deterministic 24-province world, snapshot and client shell are integrated.",
+      "mergedCommit": "19682c27b133e5a7ef4ec7d7bf499183277d5c69"
+    },
+    {
+      "id": "TEON-0006-A",
+      "title": "Record multi-world and compatibility boundaries",
+      "featureId": "M1.ARCH",
+      "category": "A",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Audit M1.B boundaries and document world identity, rulesets and controller/viewer concepts without building expansion frameworks.",
+      "scope": [
+        "Record architecture audit, amended ADRs and M1.C implementation plan.",
+        "Keep future work trigger-based."
+      ],
+      "outOfScope": [
+        "Implementing networking, multiple rulesets or expansion mechanics."
+      ],
+      "acceptanceCriteria": [
+        "PR #6 is merged.",
+        "ADR-0016 through ADR-0018 and the M1.C plan are tracked."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0005-W",
+          "relation": "requires",
+          "reason": "The review audits the integrated M1.B contracts."
+        }
+      ],
+      "sources": [
+        "docs/architecture/multi-world/MULTI_WORLD_ARCHITECTURE_AUDIT.md",
+        "docs/architecture/multi-world/MULTI_WORLD_ROADMAP.md",
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [
+        {
+          "label": "PR #6",
+          "url": "https://github.com/Camilleus/project-imperium/pull/6",
+          "sha": "19fcc04cbdc357b245265c8b38f84c2a9e4e7263"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #6; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:19fcc04cbdc357b245265c8b38f84c2a9e4e7263"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "Architecture direction and deferred triggers are documented; this does not mean deferred systems exist.",
+      "mergedCommit": "19fcc04cbdc357b245265c8b38f84c2a9e4e7263"
+    },
+    {
+      "id": "TEON-0007-W",
+      "title": "Add controller identity and world identity to M1",
+      "featureId": "M1.C0",
+      "category": "W",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Make controller grants, viewer snapshots and world/ruleset identity explicit in command authorization and state hashing.",
+      "scope": [
+        "Implement the C0 contract and replay/authorization tests.",
+        "Preserve the host-only mutation path."
+      ],
+      "outOfScope": [
+        "A general AI framework or network sessions."
+      ],
+      "acceptanceCriteria": [
+        "PR #7 is merged.",
+        "AI/controller authorization, snapshot visibility and identity hashing are covered by the C0 report/tests."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0005-W",
+          "relation": "requires",
+          "reason": "C0 is an additive change to the M1.B host/API contract."
+        }
+      ],
+      "sources": [
+        "docs/implementation/C0_REPORT.md",
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [
+        {
+          "label": "PR #7",
+          "url": "https://github.com/Camilleus/project-imperium/pull/7",
+          "sha": "6388156dea587ef8ce74679d07113830c23265d4"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #7; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:6388156dea587ef8ce74679d07113830c23265d4"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "C0 is integrated on main and is a prerequisite for the AI controller work.",
+      "mergedCommit": "6388156dea587ef8ce74679d07113830c23265d4"
+    },
+    {
+      "id": "TEON-0008-W",
+      "title": "Implement the auditable M1 economic ledger",
+      "featureId": "M1.C1",
+      "category": "W",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Route money and goods changes through explicit ledger entries with deterministic balances and invariants.",
+      "scope": [
+        "Implement the C1 ledger operations and verification.",
+        "Record tax placeholder minting explicitly until M1.D replaces it."
+      ],
+      "outOfScope": [
+        "Production, market clearing, credit or money creation outside ledger operations."
+      ],
+      "acceptanceCriteria": [
+        "PR #8 is merged after C0.",
+        "C1 ledger operations and invariant checks are present on main."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0007-W",
+          "relation": "requires",
+          "reason": "C1 changes state hashing and economics on the C0 contract."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md",
+        "docs/ARCHITECTURE_DECISIONS/0007-common-economic-ledger.md"
+      ],
+      "links": [
+        {
+          "label": "PR #8",
+          "url": "https://github.com/Camilleus/project-imperium/pull/8",
+          "sha": "d27feb06e0c89b731948807eddbc0995ab44055f"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #8; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:d27feb06e0c89b731948807eddbc0995ab44055f"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "Ledger operations and C1 tests are integrated; M1.D must replace the recorded placeholder tax mint.",
+      "mergedCommit": "d27feb06e0c89b731948807eddbc0995ab44055f"
+    },
+    {
+      "id": "TEON-0009-F",
+      "title": "Document visual direction and conditional presentation tier",
+      "featureId": "M1.VIS",
+      "category": "F",
+      "status": "DONE",
+      "readiness": "SPECIFIED",
+      "priority": "P3",
+      "objective": "Record the game's visual direction and isolate an exploratory post-M1 diorama prototype.",
+      "scope": [
+        "Merge art direction, technical art guidance and isolated prototype.",
+        "Keep production client and simulation scope unchanged."
+      ],
+      "outOfScope": [
+        "Production 3D rendering, performance certification or expansion-specific authored assets."
+      ],
+      "acceptanceCriteria": [
+        "PR #9 is merged.",
+        "ADR-0019 retains its conditional performance and timing gates."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0005-W",
+          "relation": "requires",
+          "reason": "The art direction references the integrated M1.B presentation baseline."
+        }
+      ],
+      "sources": [
+        "docs/ART_DIRECTION.md",
+        "docs/TECHNICAL_ART_ARCHITECTURE.md",
+        "docs/ARCHITECTURE_DECISIONS/0019-world-visual-profiles-and-presentation-tiers.md"
+      ],
+      "links": [
+        {
+          "label": "PR #9",
+          "url": "https://github.com/Camilleus/project-imperium/pull/9",
+          "sha": "cced26eeac49928afdbf429a9d6df09cbd6ce4df"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "DONE",
+          "at": null,
+          "actor": "migration",
+          "reason": "Imported from merged PR #9; original ticket dates and owner are unknown.",
+          "evidence": [
+            "merge:cced26eeac49928afdbf429a9d6df09cbd6ce4df"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "completionSummary": "Visual direction is integrated; the conditional 3D validation gate remains open.",
+      "mergedCommit": "cced26eeac49928afdbf429a9d6df09cbd6ce4df"
+    },
+    {
+      "id": "TEON-0010-W",
+      "title": "Add economic ruleset and deterministic economy seeding",
+      "featureId": "M1.C2",
+      "category": "W",
+      "status": "IN_REVIEW",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Define ruleset-owned economy goods, cohorts, recipes and parameters, then seed state deterministically.",
+      "scope": [
+        "Implement C2 rules and deterministic seeding.",
+        "Hash rules and seeded state; add configuration and reproducibility tests."
+      ],
+      "outOfScope": [
+        "Production/labor (C3), market clearing (C4), sweeps (C6) and snapshots (C7)."
+      ],
+      "acceptanceCriteria": [
+        "PR #10 is reviewed and merged after C1.",
+        "CI and expected-test manifest pass on the final head.",
+        "Deterministic seeding and invalid configuration are covered."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0008-W",
+          "relation": "requires",
+          "reason": "C2 builds on the integrated C1 ledger."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [
+        {
+          "label": "PR #10 current head",
+          "url": "https://github.com/Camilleus/project-imperium/pull/10",
+          "sha": "13bcda151e0814d4a9f24dfce39f7c91e2f9e4d0"
+        },
+        {
+          "label": "Combined integration CI run 49001150930",
+          "url": "https://github.com/Camilleus/project-imperium/actions/runs/49001150930"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "IN_REVIEW",
+          "at": null,
+          "actor": "migration",
+          "reason": "PR #10 is open; its current head checks are green. The combined CI evidence is for a candidate tree, not main.",
+          "evidence": [
+            "head:13bcda151e0814d4a9f24dfce39f7c91e2f9e4d0",
+            "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0011-W",
+      "title": "Implement deterministic production and work",
+      "featureId": "M1.C3",
+      "category": "W",
+      "status": "IN_REVIEW",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Implement ledger-backed production, deterministic labor assignment and bounded wage transfers.",
+      "scope": [
+        "Process recipes and inputs in stable order.",
+        "Expose per-tick production, consumption and wage flows for audit."
+      ],
+      "outOfScope": [
+        "Market clearing and price updates (C4)."
+      ],
+      "acceptanceCriteria": [
+        "PR #11 is reviewed and merged after #10.",
+        "Negative-balance, ledger and multi-seed production tests pass on the final head."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0010-W",
+          "relation": "requires",
+          "reason": "C3 consumes the ruleset and seeded economy created in C2."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [
+        {
+          "label": "PR #11 current head",
+          "url": "https://github.com/Camilleus/project-imperium/pull/11",
+          "sha": "ad4572278a39c1107548eca6c9787701459ca493"
+        },
+        {
+          "label": "Combined integration CI run 49001150930",
+          "url": "https://github.com/Camilleus/project-imperium/actions/runs/49001150930"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "IN_REVIEW",
+          "at": null,
+          "actor": "migration",
+          "reason": "PR #11 is open and stacked on #10; current head checks are green.",
+          "evidence": [
+            "head:ad4572278a39c1107548eca6c9787701459ca493",
+            "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0012-W",
+      "title": "Implement deterministic markets and prices",
+      "featureId": "M1.C4",
+      "category": "W",
+      "status": "IN_REVIEW",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Clear goods markets deterministically, execute household consumption and update bounded prices.",
+      "scope": [
+        "Use stable seller and buyer order and ledger-backed transactions.",
+        "Keep price changes integer-only and bounded."
+      ],
+      "outOfScope": [
+        "Inter-market transport and trade, explicitly stretch in the accepted plan."
+      ],
+      "acceptanceCriteria": [
+        "PR #12 is reviewed and merged after #11.",
+        "Market ledger and price invariants pass on the final head."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0011-W",
+          "relation": "requires",
+          "reason": "C4 consumes the production and labor outputs from C3."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [
+        {
+          "label": "PR #12 current head",
+          "url": "https://github.com/Camilleus/project-imperium/pull/12",
+          "sha": "f912072013d8385aa9e7b9d27e87f13e2324b706"
+        },
+        {
+          "label": "Combined integration CI run 49001150930",
+          "url": "https://github.com/Camilleus/project-imperium/actions/runs/49001150930"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "IN_REVIEW",
+          "at": null,
+          "actor": "migration",
+          "reason": "PR #12 is open and stacked on #11; current head checks are green.",
+          "evidence": [
+            "head:f912072013d8385aa9e7b9d27e87f13e2324b706",
+            "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0013-W",
+      "title": "Add the first deterministic TaxPolicyAI controller",
+      "featureId": "M1.D",
+      "category": "W",
+      "status": "IN_REVIEW",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Generate bounded tax-policy decisions outside simulation execution and submit them through the validated host command path.",
+      "scope": [
+        "Observe authorized snapshots and produce ControllerCommand decisions.",
+        "Verify authorization, decision logging and replay without invoking AI again."
+      ],
+      "outOfScope": [
+        "Strategic planner, economy-domain AI, personality/memory, LLMs, networking and C5–C7."
+      ],
+      "acceptanceCriteria": [
+        "PR #13 is reviewed and merged.",
+        "Replay uses the accepted command log and does not rerun AI policy code.",
+        "Current head CI passes on all supported platforms."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0007-W",
+          "relation": "requires",
+          "reason": "AI uses the integrated controller identity, grants and viewer-scoped snapshots."
+        }
+      ],
+      "sources": [
+        "docs/implementation/C0_REPORT.md",
+        "docs/ARCHITECTURE_DECISIONS/0015-authoritative-host-and-command-log.md",
+        "docs/implementation/NEXARA_INTELLIGENCE_ARCHITECTURE.md (PR #13 proposal)"
+      ],
+      "links": [
+        {
+          "label": "PR #13 current head",
+          "url": "https://github.com/Camilleus/project-imperium/pull/13",
+          "sha": "2274eeb24aa7921ff4137b10644054601ea07d51"
+        },
+        {
+          "label": "Combined integration CI run 49001150930",
+          "url": "https://github.com/Camilleus/project-imperium/actions/runs/49001150930"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "IN_REVIEW",
+          "at": null,
+          "actor": "migration",
+          "reason": "PR #13 is open on main; current head checks are green. Its scope explicitly excludes broader AI systems.",
+          "evidence": [
+            "head:2274eeb24aa7921ff4137b10644054601ea07d51",
+            "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0014-D",
+      "title": "Establish The Eons of Nations product canon",
+      "featureId": "M1.PRODUCT",
+      "category": "D",
+      "status": "IN_REVIEW",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Set The Eons of Nations as the base-game title and retain Project Imperium as the technical codename.",
+      "scope": [
+        "Reconcile product/expansion documentation and ADR-0020.",
+        "Keep product naming separate from technical identifiers."
+      ],
+      "outOfScope": [
+        "Changing namespaces, assemblies, schemas, save compatibility or simulation behavior."
+      ],
+      "acceptanceCriteria": [
+        "PR #14 is reviewed and merged.",
+        "Changed files remain documentation-only.",
+        "Product-name references in the AI proposal are consistent; required checks are current after any base update."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/product/PRODUCT_IDENTITY.md",
+        "docs/product/EXPANSIONS.md"
+      ],
+      "links": [
+        {
+          "label": "PR #14 current head",
+          "url": "https://github.com/Camilleus/project-imperium/pull/14",
+          "sha": "78be16dd62d1420de3aab62843d3561d4442ab80"
+        },
+        {
+          "label": "Combined integration CI run 49001150930",
+          "url": "https://github.com/Camilleus/project-imperium/actions/runs/49001150930"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "IN_REVIEW",
+          "at": null,
+          "actor": "migration",
+          "reason": "PR #14 is open on main; current head checks are green. It has no simulation dependency.",
+          "evidence": [
+            "head:78be16dd62d1420de3aab62843d3561d4442ab80",
+            "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0015-W",
+      "title": "Add monthly demography and dividends",
+      "featureId": "M1.C5",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Implement the accepted M1.C5 demographic response and owner dividend flow.",
+      "scope": [
+        "Apply monthly birth/death rates from food satisfaction.",
+        "Transfer company cash above reserve to cohort or treasury owners through the ledger."
+      ],
+      "outOfScope": [
+        "Age cohorts, migration, culture or religion."
+      ],
+      "acceptanceCriteria": [
+        "Population remains within the documented 0.3×–5× bound in the accepted seed sweep.",
+        "Dividend transfers preserve money conservation and non-negative balances.",
+        "Results are deterministic and tested."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0012-W",
+          "relation": "requires",
+          "reason": "Demography and dividends operate on completed market/consumption results."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicit M1.C5 item in the accepted plan; not evidenced as implemented on main.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0016-H",
+      "title": "Run economy sweeps and acceptance hardening",
+      "featureId": "M1.C6",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Measure economy stability across the accepted multi-seed, multi-year scenarios and report any tuning needed.",
+      "scope": [
+        "Run conservation, market, price, employment and population invariants.",
+        "Run the shock scenario and record measured outcomes in M1_C_REPORT.md."
+      ],
+      "outOfScope": [
+        "Changing acceptance thresholds without an approved plan revision.",
+        "Using the synthetic DeterminismProbe as a substitute for economy validation."
+      ],
+      "acceptanceCriteria": [
+        "At least 100 seeds × 20 simulated years are checked.",
+        "E1–E14 and the documented non-collapse threshold are reported.",
+        "Cross-platform economy hashes and JIT/GC tests run on the exact candidate."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0012-W",
+          "relation": "requires",
+          "reason": "The sweep exercises the C4 economy."
+        },
+        {
+          "taskId": "TEON-0015-W",
+          "relation": "requires",
+          "reason": "C6 acceptance includes the C5 demographic outcomes."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicit M1.C6 acceptance task; no completed M1.C sweep report is tracked on main.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0017-W",
+      "title": "Publish economy snapshots and host wiring",
+      "featureId": "M1.C7",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Expose consistent economic snapshots through the API and host and add an economy-specific determinism check.",
+      "scope": [
+        "Publish market, company, cohort and economy summary views.",
+        "Verify snapshot sums against simulation tables and compare economy hashes cross-platform."
+      ],
+      "outOfScope": [
+        "Godot presentation widgets, handled by M1.E."
+      ],
+      "acceptanceCriteria": [
+        "Snapshot totals match authoritative state.",
+        "The economy probe/hash comparison passes on Linux, Windows and macOS.",
+        "The test manifest is updated without lowering any existing gate."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0016-H",
+          "relation": "requires",
+          "reason": "The accepted C7 task follows the economy sweep and validation."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicit M1.C7 item in the accepted plan; not evidenced as implemented on main.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0018-W",
+      "title": "Replace placeholder tax accrual with public finance",
+      "featureId": "M1.D",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Implement monthly tax collection, budgets and public wages using ledger transfers and validated commands.",
+      "scope": [
+        "Replace Mint(TaxPlaceholder) with household/company-to-treasury transfers.",
+        "Publish budget lines and test tax effects and command authorization."
+      ],
+      "outOfScope": [
+        "Borrowing, inflation, tariffs, advanced politics and diplomacy."
+      ],
+      "acceptanceCriteria": [
+        "Money conservation includes the treasury.",
+        "Invalid commands leave state unchanged and return explicit rejection reasons.",
+        "Tax changes affect first-period revenue and household cash in the expected direction."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0008-W",
+          "relation": "requires",
+          "reason": "Finance must use the integrated ledger and replace its placeholder mint."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicit M1.D scope; the current ledger still records TaxPlaceholder minting.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0019-W",
+      "title": "Complete the economy and inspection client views",
+      "featureId": "M1.E",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Complete the M1 inspection loop by presenting authoritative economy snapshots in the client.",
+      "scope": [
+        "Add the planned economy goods/budget view and price/population overlays.",
+        "Ensure displayed values map to snapshot fields and client references only Api/Host."
+      ],
+      "outOfScope": [
+        "Simulation state mutation in the client.",
+        "3D rendering, visual-profile framework or expansion assets."
+      ],
+      "acceptanceCriteria": [
+        "Every displayed key number traces to a snapshot field.",
+        "Client smoke loads the relevant snapshot and preserves the existing layering rules.",
+        "Manual checklist covers map selection and economy inspection."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0017-W",
+          "relation": "requires",
+          "reason": "The economy UI consumes the C7 API snapshot."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/implementation/M1_B_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "M1.B supplies the initial map/client shell; planned economy inspection is not complete.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0020-W",
+      "title": "Add economic history and event observability",
+      "featureId": "M1.F",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Expose bounded economic history and simulation events to the player without making presentation authoritative.",
+      "scope": [
+        "Add documented history buffers and event snapshot feed.",
+        "Present price/budget trends and required time controls in the client."
+      ],
+      "outOfScope": [
+        "Unbounded event storage or AI mutation of state."
+      ],
+      "acceptanceCriteria": [
+        "Five-year accelerated run shows the planned trends.",
+        "History is either correctly rebuilt/saved per M1.G decision.",
+        "Client remains responsive and reads immutable snapshots."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0017-W",
+          "relation": "requires",
+          "reason": "Observability consumes the economy snapshot and flows."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicit M1.F work; basic play/pause/speed controls already exist in the M1.B shell.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0021-W",
+      "title": "Implement versioned save/load and deterministic continuation",
+      "featureId": "M1.G",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P0",
+      "objective": "Persist authoritative world state and command history with clear compatibility failures and bit-identical continuation.",
+      "scope": [
+        "Implement sectioned container, version checks, restore/rebuild and invariant validation.",
+        "Add round-trip, corruption, wrong-version and fixture migration tests."
+      ],
+      "outOfScope": [
+        "Cloud saves, partial compatibility, multiplayer join/migration or format changes unrelated to M1."
+      ],
+      "acceptanceCriteria": [
+        "Save at random ticks, reload and continue two years with uninterrupted hash equality.",
+        "Corrupt, truncated and incompatible saves fail explicitly.",
+        "Hash coverage includes every authoritative state field and a fixture is retained."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0017-W",
+          "relation": "requires",
+          "reason": "The accepted M1.G work persists the completed authoritative economy state."
+        },
+        {
+          "taskId": "TEON-0018-W",
+          "relation": "requires",
+          "reason": "The save must include the final M1 finance and command state."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/ARCHITECTURE_DECISIONS/0009-save-format-and-versioning.md",
+        "docs/implementation/RNG_VERSIONING.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Save/load is a critical-path M1.G requirement and is not implemented on main.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0022-H",
+      "title": "Verify the end-to-end M1 playable acceptance",
+      "featureId": "M1.H",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P0",
+      "objective": "Prove the integrated player loop from new game through economy command, save/load and deterministic continuation.",
+      "scope": [
+        "Run scripted headless and Godot smoke acceptance.",
+        "Record manual playthrough, known issues and roadmap re-baseline."
+      ],
+      "outOfScope": [
+        "Post-M1 feature implementation before its re-baseline is approved."
+      ],
+      "acceptanceCriteria": [
+        "M1 new/run/inspect/command/save/load/continue loop passes.",
+        "Required CI and client smoke gates pass on their declared platforms.",
+        "Acceptance report states failed, skipped and unavailable checks explicitly; roadmap is re-baselined."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0018-W",
+          "relation": "requires",
+          "reason": "M1.D command/finance behavior is part of the player loop."
+        },
+        {
+          "taskId": "TEON-0019-W",
+          "relation": "requires",
+          "reason": "The client inspection loop is part of M1 acceptance."
+        },
+        {
+          "taskId": "TEON-0020-W",
+          "relation": "requires",
+          "reason": "Player-visible time trends and observability are part of M1 acceptance."
+        },
+        {
+          "taskId": "TEON-0021-W",
+          "relation": "requires",
+          "reason": "Save/load/continue is an explicit M1 acceptance behavior."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicit M1.H gate; dependent features are not yet integrated.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0023-LW",
+      "title": "Create the canonical agent-neutral ticket system",
+      "featureId": "OPS.TICKETS",
+      "category": "LW",
+      "status": "IN_REVIEW",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Add a machine-readable project inventory, schema, lifecycle/ID rules and dependency-aware validation with a generated dashboard.",
+      "scope": [
+        "Create canonical registry, schema, CLI, validation tests, usage/governance docs and migration report.",
+        "Add an additive CI validation gate without changing application code or test-count requirements."
+      ],
+      "outOfScope": [
+        "External database/service, dependency installation, GitHub issue recreation, modifying PRs #10–#14 or simulation code."
+      ],
+      "acceptanceCriteria": [
+        "Registry validation catches bad IDs, references, dependency cycles and invalid lifecycle evidence.",
+        "CLI supports validate/list/next-id/render and controlled transitions.",
+        "Generated dashboard is reproducible and CI checks it.",
+        "All tests pass; PR targets main and remains unmerged."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md",
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md",
+        "docs/ARCHITECTURE_DECISIONS/0015-authoritative-host-and-command-log.md"
+      ],
+      "links": [
+        {
+          "label": "PR under review",
+          "url": "https://github.com/Camilleus/project-imperium/pull/15",
+          "sha": "0061d04f15527c1803aa3d36fa9ae0f81a020b74"
+        }
+      ],
+      "execution": {
+        "actor": "Copilot",
+        "mode": "agent",
+        "branch": "feat/teon-ticket-management-system",
+        "worktree": "/home/camilleus/projekty/project-imperium-teon"
+      },
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-12",
+          "actor": "migration",
+          "reason": "Ticket system implementation was requested; the isolated branch is established.",
+          "evidence": []
+        },
+        {
+          "from": "OPEN",
+          "to": "READY",
+          "at": "2026-12-12",
+          "actor": "Copilot",
+          "reason": "Scope, acceptance criteria and independent worktree are established.",
+          "evidence": [
+            "branch:feat/teon-ticket-management-system"
+          ]
+        },
+        {
+          "from": "READY",
+          "to": "IN_PROGRESS",
+          "at": "2026-12-12",
+          "actor": "Copilot",
+          "reason": "Implementing the requested ticket-management system in its isolated worktree.",
+          "evidence": [
+            "branch:feat/teon-ticket-management-system"
+          ]
+        },
+        {
+          "from": "IN_PROGRESS",
+          "to": "IN_REVIEW",
+          "at": "2026-12-12",
+          "actor": "Copilot",
+          "reason": "PR #15 opened for review; 0061d04 is the submitted implementation head.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-12",
+      "updatedOn": "2026-12-12",
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0024-S",
+      "title": "Integrate PRs #10–#14 and verify the resulting baseline",
+      "featureId": "M1.INTEGRATION",
+      "category": "S",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Complete the approved integration sequence for the economic stack and independent AI/product PRs, then verify the exact main commit.",
+      "scope": [
+        "Merge #10 → #11 → #12 with required retarget/rebase steps.",
+        "Check semantic references between #13 and #14, then refresh required checks if either base moves.",
+        "Re-run required checks and confirm tools/ci/expected_tests.json matches the final merged tree."
+      ],
+      "outOfScope": [
+        "Merging PRs without owner approval.",
+        "Treating combined candidate CI as proof that PRs are already integrated."
+      ],
+      "acceptanceCriteria": [
+        "Each PR merge uses its verified current head and required base.",
+        "Final main has no unresolved stacked-branch dependency.",
+        "Required checks, determinism probes, client smoke and test manifest pass on the exact resulting SHA.",
+        "Security scan result is collected on the exact resulting SHA or explicitly recorded as unavailable/not run."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0010-W",
+          "relation": "related",
+          "reason": "PR #10 is a work item in the stack."
+        },
+        {
+          "taskId": "TEON-0011-W",
+          "relation": "related",
+          "reason": "PR #11 is stacked on #10."
+        },
+        {
+          "taskId": "TEON-0012-W",
+          "relation": "related",
+          "reason": "PR #12 is stacked on #11."
+        },
+        {
+          "taskId": "TEON-0013-W",
+          "relation": "related",
+          "reason": "PR #13 is independent of the C2–C4 branch chain but needs document reconciliation."
+        },
+        {
+          "taskId": "TEON-0014-D",
+          "relation": "related",
+          "reason": "PR #14 is independent; current changed paths do not overlap #13, but product terminology should be cross-checked."
+        }
+      ],
+      "sources": [
+        "docs/implementation/M1_C_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [
+        {
+          "label": "Combined integration CI candidate 6efb187",
+          "url": "https://github.com/Camilleus/project-imperium/actions/runs/49001150930",
+          "sha": "6efb187efd56a27f509e97517a79e85df43b4bda"
+        }
+      ],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "PRs #10–#14 remain open; the verified combined candidate is not main.",
+          "evidence": [
+            "main:cced26eeac49928afdbf429a9d6df09cbd6ce4df",
+            "candidate:6efb187efd56a27f509e97517a79e85df43b4bda"
+          ]
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0025-A",
+      "title": "Implement the deferred JSON content pipeline",
+      "featureId": "POST-M1.CONTENT",
+      "category": "A",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Introduce schema-validated JSON content and pack resolution only when the approved post-M1 content milestone starts.",
+      "scope": [
+        "At trigger, define schemas/loaders and validate stable keys and references.",
+        "Preserve deterministic ruleset identity and current C#-table behavior during migration."
+      ],
+      "outOfScope": [
+        "Community mod scripting or generic plugin discovery before post-1.0 API stabilization."
+      ],
+      "acceptanceCriteria": [
+        "A named post-M1 milestone authorizes work.",
+        "Migration preserves the current base ruleset and has schema, determinism and compatibility tests."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0022-H",
+          "relation": "requires",
+          "reason": "The accepted multi-world roadmap defers the content pipeline until after M1.H."
+        }
+      ],
+      "sources": [
+        "docs/ARCHITECTURE_DECISIONS/0008-data-driven-content-and-modding.md",
+        "docs/architecture/multi-world/MULTI_WORLD_ROADMAP.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Explicitly deferred; no immediate implementation authorization.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "trigger": "M1.H is complete and an approved post-M1 content milestone exists."
+    },
+    {
+      "id": "TEON-0026-P",
+      "title": "Add multiplayer transport around the authoritative host",
+      "featureId": "POST-M1.NET",
+      "category": "P",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Deliver network transport and client snapshot/delta distribution around ISimHost when multiplayer work is formally scheduled.",
+      "scope": [
+        "Keep Imperium.Sim free of I/O and network code.",
+        "Authenticate sessions at the host and map them to authorized controllers."
+      ],
+      "outOfScope": [
+        "Lockstep simulation or direct client mutation of Sim state."
+      ],
+      "acceptanceCriteria": [
+        "A multiplayer milestone and protocol scope are approved.",
+        "Commands still use host validation and tick-boundary application.",
+        "Replay, authorization, reconnect and cross-platform determinism tests pass."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/ARCHITECTURE_DECISIONS/0015-authoritative-host-and-command-log.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "ADR-0015 marks transport as separate future work; no current milestone is approved.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "trigger": "Owner approves a multiplayer milestone and its transport/security requirements."
+    },
+    {
+      "id": "TEON-0027-D",
+      "title": "Design an approved expansion against concrete requirements",
+      "featureId": "POST-M1.EXPANSIONS",
+      "category": "D",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Create expansion-specific content and compatibility decisions only after an expansion has a named, approved scope.",
+      "scope": [
+        "Start with the approved expansion's content, topology, identity and save-compatibility needs.",
+        "Record required tests and IP provenance before implementation."
+      ],
+      "outOfScope": [
+        "Implementing unapproved species, magic, eras, mechanics or a generalized plugin framework."
+      ],
+      "acceptanceCriteria": [
+        "Owner approves a named expansion and its concrete requirements.",
+        "Architecture review identifies only required mechanisms and compatibility changes."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/product/EXPANSIONS.md",
+        "docs/architecture/multi-world/MULTI_WORLD_ROADMAP.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Expansion work is trigger-based and not currently authorized.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "trigger": "A named expansion receives owner approval and a written gameplay/content scope."
+    },
+    {
+      "id": "TEON-0028-H",
+      "title": "Measure visual performance before production 3D work",
+      "featureId": "POST-M1.VIS",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Satisfy ADR-0019's conditional performance gate before any production 3D renderer or assets are scheduled.",
+      "scope": [
+        "Measure frame time and GPU/VRAM on the specified low-end Vulkan target.",
+        "Check the Compatibility renderer and preserve the 2D tier as fallback."
+      ],
+      "outOfScope": [
+        "Treating prototype screenshots as performance evidence or adding production 3D code before the gate."
+      ],
+      "acceptanceCriteria": [
+        "A concrete 3D production proposal triggers the measurement.",
+        "The minimum specification is measured and documented before scheduling production work."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/ARCHITECTURE_DECISIONS/0019-world-visual-profiles-and-presentation-tiers.md",
+        "docs/TECHNICAL_ART_ARCHITECTURE.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "Conditional ADR acceptance; no production 3D work is authorized now.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12",
+      "trigger": "A proposal to schedule production 3D work is approved for measurement."
+    },
+    {
+      "id": "TEON-0029-M",
+      "title": "Reconcile top-level project status after integration",
+      "featureId": "M1.0",
+      "category": "M",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Update entry-point project status to reflect the integrated M1 baseline and official product identity without overstating M1 completion.",
+      "scope": [
+        "Reconcile README milestone/status statements with the accepted M1 plan and merged PRs.",
+        "Preserve the distinction between The Eons of Nations and the Project Imperium technical codename."
+      ],
+      "outOfScope": [
+        "Changing simulation identifiers or treating open PRs as integrated.",
+        "Rewriting the superseded roadmap milestones before the M1.H re-baseline."
+      ],
+      "acceptanceCriteria": [
+        "No entry-point document claims M0 is still in progress or M1 is merely planned when that is no longer true.",
+        "M1 is clearly shown as in progress until its accepted M1.H gate passes.",
+        "The official title/codename matches the merged product-canon decision."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0024-S",
+          "relation": "requires",
+          "reason": "The final status text should be based on the integrated PR state and official identity."
+        }
+      ],
+      "sources": [
+        "README.md",
+        "docs/ROADMAP.md",
+        "docs/implementation/M1_IMPLEMENTATION_PLAN.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": null,
+          "actor": "migration",
+          "reason": "The current root README still reports M0 in progress and M1 planned; refresh after the open product/integration work is resolved.",
+          "evidence": []
+        }
+      ],
+      "createdOn": null,
+      "updatedOn": null,
+      "recordedOn": "2026-12-12"
+    }
+  ]
+}

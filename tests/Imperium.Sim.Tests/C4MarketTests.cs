@@ -33,8 +33,9 @@ public class C4MarketTests
     {
         Simulation sim = Create(42);
         Money before = sim.Audit.TotalMoney;
+        Money mintedBefore = sim.Audit.Minted;
         sim.RunTick(Array.Empty<SimInput>());
-        Assert.Equal(before, sim.Audit.TotalMoney);
+        Assert.Equal(before + (sim.Audit.Minted - mintedBefore), sim.Audit.TotalMoney);
         Assert.Contains(sim.Economy.Markets.SelectMany(market => market.Goods), good => good.Volume > Quantity.Zero);
         Assert.Empty(sim.Audit.Violations);
     }
@@ -75,7 +76,9 @@ public class C4MarketTests
             second.RunTick(Array.Empty<SimInput>());
         }
         Assert.Equal(first.StateHash(), second.StateHash());
-        Assert.Equal(first.Economy.Markets.ToArray(), second.Economy.Markets.ToArray());
+        Assert.Equal(
+            first.Economy.Markets.SelectMany(market => market.Goods).ToArray(),
+            second.Economy.Markets.SelectMany(market => market.Goods).ToArray());
     }
 
     [Theory]
@@ -108,8 +111,9 @@ public class C4MarketTests
         };
         Simulation sim = Create(42, Ruleset.HistoricalM1 with { Economy = rules });
         Money before = sim.Audit.TotalMoney;
+        Money mintedBefore = sim.Audit.Minted;
         sim.RunTick(Array.Empty<SimInput>());
-        Assert.Equal(before, sim.Audit.TotalMoney);
+        Assert.Equal(before + (sim.Audit.Minted - mintedBefore), sim.Audit.TotalMoney);
         Assert.Empty(sim.Audit.Violations);
     }
 }

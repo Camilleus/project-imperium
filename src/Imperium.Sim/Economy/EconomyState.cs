@@ -115,11 +115,15 @@ internal sealed class EconomyState
 
     internal void CompleteSeed(Money initialMoney) => _initialMoney = initialMoney;
 
-    internal ref CohortRow Cohort(int index) => ref _cohorts[index];
+    internal CohortRow Cohort(int index) => _cohorts[index];
 
-    internal ref CompanyRow Company(int index) => ref _companies[index];
+    internal void SetCohort(int index, CohortRow row) => _cohorts[index] = row;
 
-    internal ref MarketRow Market(int index) => ref _markets[index];
+    internal CompanyRow Company(int index) => _companies[index];
+
+    internal void SetCompany(int index, CompanyRow row) => _companies[index] = row;
+
+    internal MarketRow Market(int index) => _markets[index];
 
     internal EconomySnapshot Snapshot()
     {

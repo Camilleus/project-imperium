@@ -25,7 +25,7 @@
   "Imperium.Host.Tests.EconomyViewTests": 5,
   "Imperium.Host.Tests.Headless.HeadlessRunnerTests": 11,
   "Imperium.Host.Tests.HostIdentityTests": 2,
-  "Imperium.Host.Tests.SaveGameTests": 10,
+  "Imperium.Host.Tests.SaveGameTests": 12,
   "Imperium.Host.Tests.SimHostTests": 18,
   "Imperium.Host.Tests.WorldSnapshotTests": 6,
   "Imperium.Sim.Tests.C2EconomyTests": 8,

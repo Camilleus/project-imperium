@@ -166,10 +166,40 @@ public sealed class SimHost : ISimHost
             .Select(c => new CountryView(new CountryId(c.Id), c.Name, Relation(c.Id, viewer, controllers, grants), c.Treasury.Milli, c.TaxBasisPoints, c.PublicSpendingPermille))
             .ToImmutableArray();
         Imperium.Core.Time.GameDate date = _sim.Date;
-        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), _identity, countries, _statics.Map, _statics.Goods, _statics.Provinces, _statics.Settlements)
+        (ImmutableArray<ProvinceView> provinces, ImmutableArray<SettlementView> settlements) = LivePopulation();
+        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), _identity, countries, _statics.Map, _statics.Goods, provinces, settlements)
         {
             Economy = BuildEconomy(countries, viewer),
         };
+    }
+
+    /// <summary>Settlement populations come from the cohorts; a province keeps its rural remainder and follows its settlements.</summary>
+    private long _liveTick = -1;
+    private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) _live;
+
+    private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) LivePopulation()
+    {
+        if (_liveTick != _sim.Tick)
+        {
+            _live = ComputeLivePopulation();
+            _liveTick = _sim.Tick;
+        }
+        return _live;
+    }
+
+    private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) ComputeLivePopulation()
+    {
+        var bySettlement = new Dictionary<int, long>();
+        foreach (Imperium.Sim.Economy.CohortSnapshot c in _sim.Economy.Cohorts) bySettlement[c.SettlementId] = bySettlement.GetValueOrDefault(c.SettlementId) + c.Population;
+        ImmutableArray<SettlementView> settlements = _statics.Settlements
+            .Select(s => s with { Population = (int)bySettlement.GetValueOrDefault(s.Id.Value, s.Population) }).ToImmutableArray();
+        ImmutableArray<ProvinceView> provinces = _statics.Provinces.Select(p =>
+        {
+            int delta = 0;
+            foreach (SettlementId id in p.Settlements) delta += settlements[id.Value - 1].Population - _statics.Settlements[id.Value - 1].Population;
+            return p with { Population = p.Population + delta };
+        }).ToImmutableArray();
+        return (provinces, settlements);
     }
 
     private EconomyView BuildEconomy(ImmutableArray<CountryView> countries, ControllerId? viewer)

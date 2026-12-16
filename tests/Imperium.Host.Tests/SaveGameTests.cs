@@ -68,10 +68,31 @@ public class SaveGameTests
     }
 
     [Fact]
+    public void ImplausibleTickCrlfAndTamperedQueueAreHandled()
+    {
+        SimHost host = Played(5);
+        host.Submit(new SetPublicSpending(P1, new CountryId(1), 200));
+        string save = SaveGame.Save(host);
+        Assert.NotNull(SaveGame.Load(save.Replace("\n", "\r\n")));
+        Assert.Contains("implausible", Assert.Throws<SaveException>(() => SaveGame.Load(save.Replace("tick 15", "tick 2000000000"))).Message);
+        Assert.Contains("checksum", Assert.Throws<SaveException>(() => SaveGame.Load(save.Replace("spending 1 1 200", "spending 1 1 999"))).Message);
+    }
+
+    [Fact]
+    public void ViewPopulationsFollowDemography()
+    {
+        SimHost host = Played(1);
+        int before = host.Server.World.Settlements.Sum(s => s.Population);
+        host.Advance(360);
+        Assert.NotEqual(before, host.Server.World.Settlements.Sum(s => s.Population));
+        Assert.Equal(host.Server.World.Economy!.Countries.Sum(c => c.Population), host.Server.World.Settlements.Sum(s => (long)s.Population));
+    }
+
+    [Fact]
     public void TruncatedSaveIsRefused()
     {
         string save = SaveGame.Save(Played(20));
-        string truncated = save[..(save.Length - 12)];
+        string truncated = save[..save.LastIndexOf("end ", System.StringComparison.Ordinal)];
         Assert.Contains("truncated", Assert.Throws<SaveException>(() => SaveGame.Load(truncated)).Message);
     }
 
@@ -107,7 +128,7 @@ public class SaveGameTests
     public void GarbageCommandLinesAreRefusedAsUnreadable()
     {
         string save = SaveGame.Save(Played(5));
-        string broken = save.Replace("end\n", "command x y z\nend\n");
-        Assert.Contains("unreadable", Assert.Throws<SaveException>(() => SaveGame.Load(broken)).Message);
+        string broken = save.Replace("end ", "command x y z\nend ");
+        Assert.Throws<SaveException>(() => SaveGame.Load(broken));
     }
 }

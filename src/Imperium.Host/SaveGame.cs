@@ -25,6 +25,7 @@ public static class SaveGame
 {
     public const int FormatVersion = 1;
     private const string Magic = "IMPERIUM-SAVE";
+    private const long MaxTick = 360L * 200;
 
     public static string Save(SimHost host)
     {
@@ -39,19 +40,21 @@ public static class SaveGame
         sb.Append("players ").Append(host.Options.Players.IsDefaultOrEmpty ? "-" : string.Join(",", host.Options.Players.Select(p => p.Value.ToString(CultureInfo.InvariantCulture)))).Append('\n');
         sb.Append("tick ").Append(host.Tick.ToString(CultureInfo.InvariantCulture)).Append('\n');
         sb.Append("hash ").Append(world.StateHash.ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
-        foreach (LoggedCommand entry in host.CommandLog.Concat(host.PendingCommands)) sb.Append(Line(entry)).Append('\n');
-        sb.Append("end\n");
+        var commandText = new StringBuilder();
+        foreach (LoggedCommand entry in host.CommandLog.Concat(host.PendingCommands)) commandText.Append(Line(entry)).Append('\n');
+        sb.Append(commandText);
+        sb.Append("end ").Append(Checksum(commandText.ToString()).ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
         return sb.ToString();
     }
 
     public static SimHost Load(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        string[] lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        string[] lines = text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n', StringSplitOptions.RemoveEmptyEntries);
         if (lines.Length < 8 || !lines[0].StartsWith(Magic + " ", StringComparison.Ordinal)) throw new SaveException("This is not an Imperium save file.");
         if (!int.TryParse(lines[0][(Magic.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out int version) || version != FormatVersion)
             throw new SaveException($"Unsupported save format version '{lines[0][(Magic.Length + 1)..]}'; this build reads version {FormatVersion}.");
-        if (lines[^1] != "end") throw new SaveException("The save is truncated.");
+        if (!lines[^1].StartsWith("end ", StringComparison.Ordinal)) throw new SaveException("The save is truncated.");
 
         try
         {
@@ -64,6 +67,11 @@ public static class SaveGame
                 : playerText.Split(',').Select(p => new ControllerId(int.Parse(p, NumberStyles.None, CultureInfo.InvariantCulture))).ToImmutableArray();
             long tick = long.Parse(Fields(lines[5], "tick", 1)[0], NumberStyles.None, CultureInfo.InvariantCulture);
             ulong hash = ulong.Parse(Fields(lines[6], "hash", 1)[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            if (tick > MaxTick) throw new SaveException("The save claims an implausible game age.");
+            var recorded = new StringBuilder();
+            for (int i = 7; i < lines.Length - 1; i++) recorded.Append(lines[i]).Append('\n');
+            if (Checksum(recorded.ToString()) != ulong.Parse(Fields(lines[^1], "end", 1)[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture))
+                throw new SaveException("The save is corrupted: the command list does not match its checksum.");
 
             var host = new SimHost(new NewWorldOptions(seed, countries, players, world[2]));
             WorldIdentityView identity = host.Server.World.Identity;
@@ -89,6 +97,14 @@ public static class SaveGame
         {
             throw new SaveException("The save is unreadable: " + e.Message);
         }
+    }
+
+    private static ulong Checksum(string text)
+    {
+        var hasher = new Imperium.Core.Hashing.StateHasher();
+        hasher.Add(text.Length);
+        foreach (char c in text) hasher.Add((int)c);
+        return hasher.Value;
     }
 
     private static string[] Fields(string line, string key, int count)

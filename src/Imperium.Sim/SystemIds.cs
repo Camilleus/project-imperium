@@ -5,4 +5,5 @@ public static class SystemIds
 {
     public const uint WorldGen = 1;
     public const uint WorldGenGeography = 2;
+    public const uint EconomySeed = 3;
 }

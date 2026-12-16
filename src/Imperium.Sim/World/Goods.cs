@@ -11,6 +11,12 @@ public static class Goods
     public const int Stone = 4;
     public const int Ore = 5;
     public const int Wool = 6;
+    public const int Bread = 7;
+    public const int Cloth = 8;
+    public const int Iron = 9;
+    public const int Tools = 10;
+    public const int Furniture = 11;
+    public const int Wine = 12;
 
     public static readonly ImmutableArray<GoodInfo> All = ImmutableArray.Create(
         new GoodInfo(1, "good.grain", "Grain", true),

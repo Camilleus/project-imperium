@@ -10,6 +10,8 @@ public partial class WorldScreen : Control
     private readonly HostBridge _bridge;
     private readonly MapCanvas _map = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly InspectPanel _inspect = new();
+    private readonly EconomyPanel _economy = new();
+    private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(360, 0) };
     private readonly Label _date = new();
     private readonly Label _stats = new();
     private readonly Button _pause = new() { Text = "Play", ToggleMode = false, CustomMinimumSize = new Vector2(70, 0) };
@@ -58,12 +60,17 @@ public partial class WorldScreen : Control
         body.AddThemeConstantOverride("separation", 0);
         root.AddChild(body);
         body.AddChild(_map);
-        body.AddChild(_inspect);
+        _inspect.Name = "Province";
+        _economy.Name = "Economy";
+        _tabs.AddChild(_economy);
+        _tabs.AddChild(_inspect);
+        body.AddChild(_tabs);
 
         _map.ProvinceSelected += _inspect.ShowProvince;
-        _inspect.TaxRateRequested += (country, basisPoints) => _bridge.Submit(new SetTaxRate(_bridge.Player, country, basisPoints));
+        _economy.TaxRateRequested += (country, basisPoints) => _bridge.Submit(new SetTaxRate(_bridge.Player, country, basisPoints));
+        _economy.PublicSpendingRequested += (country, permille) => _bridge.Submit(new SetPublicSpending(_bridge.Player, country, permille));
         _bridge.SnapshotChanged += OnSnapshot;
-        _bridge.ResultReceived += _inspect.ShowResult;
+        _bridge.ResultReceived += _economy.ShowResult;
         OnSnapshot(_bridge.Snapshot);
         UpdateButtons();
     }
@@ -71,7 +78,7 @@ public partial class WorldScreen : Control
     public override void _ExitTree()
     {
         _bridge.SnapshotChanged -= OnSnapshot;
-        _bridge.ResultReceived -= _inspect.ShowResult;
+        _bridge.ResultReceived -= _economy.ShowResult;
     }
 
     public override void _UnhandledKeyInput(InputEvent @event)
@@ -110,11 +117,13 @@ public partial class WorldScreen : Control
     private void OnSnapshot(WorldSnapshot snapshot)
     {
         _date.Text = ViewFormat.Date(snapshot);
-        CountryView mine = snapshot.Countries[0];
-        long people = 0;
-        foreach (ProvinceView p in snapshot.Provinces) people += p.Population;
-        _stats.Text = $"{mine.Name}   Treasury {ViewFormat.Money(mine.TreasuryMilli)}   World population {ViewFormat.Population((int)people)}";
+        CountryView mine = snapshot.Countries[_bridge.PlayerCountry.Value - 1];
+        CountryEconomyView? economy = snapshot.Economy is { Countries.Length: > 0 } e ? e.Countries[0] : null;
+        _stats.Text = economy is null
+            ? mine.Name
+            : $"{mine.Name}   Treasury {ViewFormat.Money(mine.TreasuryMilli)}   Population {ViewFormat.Population((int)economy.Population)}   Employed {EconomyFormat.EmploymentRate(economy)}   Needs met {EconomyFormat.Permille(economy.NeedSatisfactionPermille)}";
         _map.ShowWorld(snapshot);
         _inspect.ShowSnapshot(snapshot);
+        _economy.ShowSnapshot(snapshot);
     }
 }

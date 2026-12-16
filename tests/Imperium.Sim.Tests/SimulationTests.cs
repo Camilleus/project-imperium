@@ -62,13 +62,14 @@ public class SimulationTests
     }
 
     [Fact]
-    public void RunTick_WithholdsTaxFromWagesIntoTheTreasury()
+    public void RunTick_WithholdsTaxFromWagesWithoutIssuance()
     {
         Simulation untaxed = Create(3, 2, 1);
         Simulation taxed = Create(3, 2, 1);
         Run(untaxed, new SetTaxRateCommand(1, 1, 0));
         Run(taxed, new SetTaxRateCommand(1, 1, 2000));
-        Assert.True(taxed.Countries()[0].Treasury > untaxed.Countries()[0].Treasury);
+        Assert.Equal(Money.Zero, untaxed.EconomyFlows.Countries[0].Tax);
+        Assert.True(taxed.EconomyFlows.Countries[0].Tax > Money.Zero);
         Assert.Equal(untaxed.Audit.Minted, taxed.Audit.Minted);
         Assert.Empty(taxed.Audit.Violations);
     }

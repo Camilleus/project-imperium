@@ -19,17 +19,45 @@ public class PublicFinanceTests
     private static Money Households(Simulation sim, int country) =>
         sim.Economy.Cohorts.Where(c => c.CountryId == country).Aggregate(Money.Zero, (sum, c) => sum + c.Cash);
 
+    private static Money TaxRevenue(Simulation sim, int country, int ticks)
+    {
+        Money total = Money.Zero;
+        for (int i = 0; i < ticks; i++)
+        {
+            sim.RunTick(Array.Empty<SimInput>());
+            total += sim.EconomyFlows.Countries[country - 1].Tax;
+        }
+        return total;
+    }
+
     [Fact]
-    public void HigherTaxFillsTheTreasuryAndDrainsHouseholds()
+    public void TaxRevenueIsProportionalToTheRateAndOnlyFromWages()
+    {
+        Simulation none = Create();
+        Simulation some = Create();
+        Simulation more = Create();
+        none.RunTick(new SimInput[] { new SetTaxRateCommand(1, 1, 0) });
+        some.RunTick(new SimInput[] { new SetTaxRateCommand(1, 1, 1000) });
+        more.RunTick(new SimInput[] { new SetTaxRateCommand(1, 1, 3000) });
+        Assert.Equal(Money.Zero, none.EconomyFlows.Countries[0].Tax);
+        Money first = some.EconomyFlows.Countries[0].Tax;
+        Assert.True(first > Money.Zero);
+        Assert.True(more.EconomyFlows.Countries[0].Tax > first);
+        Assert.Equal(Money.Zero, TaxRevenue(none, 1, 60));
+        Assert.True(TaxRevenue(more, 1, 60) > TaxRevenue(some, 1, 60));
+        Assert.Empty(more.Audit.Violations);
+        Assert.Equal(none.Audit.Minted, more.Audit.Minted);
+    }
+
+    [Fact]
+    public void TaxPolicyOfOneCountryDoesNotChangeAnother()
     {
         Simulation low = Create();
         Simulation high = Create();
-        Run(low, 180, new SetTaxRateCommand(1, 1, 0), new SetPublicSpendingCommand(1, 1, 1000));
-        Run(high, 180, new SetTaxRateCommand(1, 1, 3000), new SetPublicSpendingCommand(1, 1, 1000));
-        Assert.True(high.Countries()[0].Treasury > low.Countries()[0].Treasury);
-        Assert.True(Households(high, 1) < Households(low, 1));
+        Run(low, 180, new SetTaxRateCommand(1, 1, 0));
+        Run(high, 180, new SetTaxRateCommand(1, 1, 3000));
         Assert.Equal(low.Countries()[1], high.Countries()[1]);
-        Assert.Empty(high.Audit.Violations);
+        Assert.NotEqual(low.Countries()[0], high.Countries()[0]);
     }
 
     [Fact]

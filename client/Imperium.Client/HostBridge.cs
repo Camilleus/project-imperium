@@ -24,13 +24,28 @@ public partial class HostBridge : Node
 
     public ControllerId Player { get; } = new(1);
 
+    public CountryId PlayerCountry { get; private set; } = new(1);
+
     public WorldSnapshot Snapshot => _host?.SnapshotFor(Player) ?? throw new InvalidOperationException("No game is running");
 
     public bool Running => _host is not null;
 
-    public void StartNewGame(ulong seed, int countries = 4)
+    public void StartNewGame(ulong seed, int countries = 4, int playerCountry = 1)
     {
-        _host = new SimHost(new NewWorldOptions(seed, countries, ImmutableArray.Create(Player)));
+        var host = new SimHost(new NewWorldOptions(seed, countries, ImmutableArray.Create(Player)));
+        PlayerCountry = new CountryId(playerCountry);
+        if (playerCountry != 1)
+        {
+            host.SubmitSystem(new RevokeControl(Player, new CountryId(1)));
+            foreach (GrantView grant in host.Server.Grants)
+            {
+                if (grant.Country == PlayerCountry) host.SubmitSystem(new RevokeControl(grant.Controller, PlayerCountry));
+            }
+            host.SubmitSystem(new GrantControl(Player, PlayerCountry, Permission.Sovereign));
+            host.Advance(1);
+            host.DrainResults();
+        }
+        _host = host;
         Clock.Pause();
         SnapshotChanged?.Invoke(_host.SnapshotFor(Player));
     }

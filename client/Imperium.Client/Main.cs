@@ -45,13 +45,13 @@ public partial class Main : Node
     {
         Swap(null);
         var menu = new MainMenu();
-        menu.NewGameRequested += seed => StartGame(seed);
+        menu.NewGameRequested += (seed, country) => StartGame(seed, country);
         Swap(menu);
     }
 
-    private WorldScreen StartGame(ulong seed)
+    private WorldScreen StartGame(ulong seed, int country = 1)
     {
-        _bridge.StartNewGame(seed);
+        _bridge.StartNewGame(seed, 4, country);
         var world = new WorldScreen(_bridge);
         world.MenuRequested += ShowMenu;
         Swap(world);
@@ -70,6 +70,7 @@ public partial class Main : Node
         ulong seed = ulong.Parse(Arg(args, "--seed=") ?? "42", CultureInfo.InvariantCulture);
         int select = int.Parse(Arg(args, "--select=") ?? "0", CultureInfo.InvariantCulture);
         int days = int.Parse(Arg(args, "--days=") ?? "0", CultureInfo.InvariantCulture);
+        int country = int.Parse(Arg(args, "--country=") ?? "1", CultureInfo.InvariantCulture);
         if (Array.IndexOf(args, "--menu") >= 0)
         {
             ShowMenu();
@@ -79,7 +80,7 @@ public partial class Main : Node
             GetTree().Quit(menuError == Error.Ok ? 0 : 1);
             return;
         }
-        WorldScreen world = StartGame(seed);
+        WorldScreen world = StartGame(seed, country);
         if (days > 0) _bridge.Step(days);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

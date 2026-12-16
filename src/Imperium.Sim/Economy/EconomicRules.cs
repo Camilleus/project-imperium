@@ -28,7 +28,7 @@ public sealed record RecipeDefinition(
 /// <summary>How firms hire and how much of a population can work. Hiring follows unsold stock: a firm with little stock hires, one with a glut fires.</summary>
 public sealed record LabourRules(int WorkforcePermille, int LowCoverDays, int HighCoverDays, int JobStepPermille, int SalesSmoothingDays, int WageSharePermille = 700)
 {
-    public static LabourRules Default { get; } = new(600, 5, 20, 100, 8, 700);
+    public static LabourRules Default { get; } = new(600, 5, 20, 30, 16, 700);
 
     internal void Validate()
     {

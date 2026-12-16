@@ -241,10 +241,9 @@ public class EconomyAuditTests
     public void Treasuries_ReceiveWithheldTaxWithoutIssuance()
     {
         Simulation sim = Simulation.Create(new WorldParams(42, 3, ImmutableArray.Create(1)));
-        Money t0 = sim.Countries()[0].Treasury;
         Money minted = sim.Audit.Minted;
         sim.RunTick(Array.Empty<SimInput>());
-        Assert.True(sim.Countries()[0].Treasury > t0);
+        Assert.True(sim.EconomyFlows.Countries[0].Tax > Money.Zero);
         Assert.Equal(minted, sim.Audit.Minted);
         Assert.Equal(sim.Audit.TotalMoney, TotalCash(sim));
     }

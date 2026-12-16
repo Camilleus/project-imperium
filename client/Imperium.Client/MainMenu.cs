@@ -9,7 +9,9 @@ public partial class MainMenu : Control
     private LineEdit _seed = null!;
     private Label _error = null!;
 
-    public event Action<ulong>? NewGameRequested;
+    private OptionButton _country = null!;
+
+    public event Action<ulong, int>? NewGameRequested;
 
     public override void _Ready()
     {
@@ -33,7 +35,11 @@ public partial class MainMenu : Control
         _seed = new LineEdit { Text = "42", PlaceholderText = "any whole number", CustomMinimumSize = new Vector2(0, 36) };
         _seed.TextSubmitted += _ => StartGame();
         box.AddChild(_seed);
-        box.AddChild(Styled(new Label { Text = "You rule Country 1. Three AI countries share the map." }, 12, new Color(Palette.Parchment, 0.7f)));
+        box.AddChild(Styled(new Label { Text = "Country to rule" }, 14, Palette.Parchment));
+        _country = new OptionButton { CustomMinimumSize = new Vector2(0, 36) };
+        for (int i = 1; i <= 4; i++) _country.AddItem("Country " + i);
+        box.AddChild(_country);
+        box.AddChild(Styled(new Label { Text = "The other three countries are governed by AI." }, 12, new Color(Palette.Parchment, 0.7f)));
         _error = Styled(new Label(), 13, new Color(0.9f, 0.45f, 0.4f));
         box.AddChild(_error);
 
@@ -53,7 +59,7 @@ public partial class MainMenu : Control
             _error.Text = "The seed must be a whole number, 0 or more.";
             return;
         }
-        NewGameRequested?.Invoke(seed);
+        NewGameRequested?.Invoke(seed, _country.Selected + 1);
     }
 
     private static Label Styled(Label label, int size, Color color)

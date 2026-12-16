@@ -16,6 +16,7 @@ internal static class EconomySeeder
         SeedCohorts(world, rules, ledger, state);
         SeedExtractors(seed, world, rules, ledger, state, initialStocks);
         SeedProcessors(seed, world, rules, ledger, state, countryCount);
+        SeedOwnership(rules, state);
         for (int country = 1; country <= countryCount; country++) state.AddMarket(new EconomyState.MarketRow(country, rules));
         state.CompleteSeed(ledger.TotalMoney(), initialStocks);
         if (!ledger.Verify().IsEmpty) throw new InvalidOperationException("Economic seed violates ledger invariants");
@@ -49,8 +50,25 @@ internal static class EconomySeeder
                     Employed = 0,
                     Jobs = 0,
                     Account = account,
+                    NeedSatisfaction = 1000,
                 });
             }
+        }
+    }
+
+    private static void SeedOwnership(EconomicRules rules, EconomyState state)
+    {
+        if (rules.Ownership.Initial != InitialOwnership.CohortOfKind) return;
+        foreach (CompanyRow company in state.CompanyRows)
+        {
+            int owner = -1;
+            foreach (CohortRow cohort in state.CohortRows)
+            {
+                if (cohort.CountryId != company.CountryId || cohort.KindIndex != rules.Ownership.OwnerCohortKind) continue;
+                if (cohort.SettlementId == company.SettlementId) { owner = cohort.Id; break; }
+                if (owner < 0) owner = cohort.Id;
+            }
+            if (owner >= 0) state.AddStake(new StakeRow { CompanyId = company.Id, Owner = new AccountRef(AccountKind.Cohort, owner), SharePermille = 1000 });
         }
     }
 
@@ -80,6 +98,7 @@ internal static class EconomySeeder
                     Employed = 0,
                     Jobs = checked(deposit.Richness * rules.RawJobsPerRichness),
                     Account = account,
+                    TargetJobs = checked(deposit.Richness * rules.RawJobsPerRichness),
                 });
             }
         }
@@ -91,6 +110,12 @@ internal static class EconomySeeder
         for (int country = 1; country <= countryCount; country++)
         {
             int settlement = FirstSettlement(world, country);
+            long countryPopulation = 0;
+            foreach (CohortRow cohort in state.CohortRows)
+            {
+                if (cohort.CountryId == country) countryPopulation += cohort.Population;
+            }
+            int processorJobs = (int)Math.Max(rules.RawJobsPerRichness, countryPopulation * rules.ProcessorJobsPermille / 1000);
             foreach (RecipeDefinition recipe in rules.Recipes)
             {
                 companyId = checked(companyId + 1);
@@ -104,10 +129,11 @@ internal static class EconomySeeder
                     CountryId = country,
                     RecipeId = recipe.Id,
                     OutputGood = recipe.OutputGood,
-                    Capacity = rules.RawCapacityPerRichness,
+                    Capacity = Quantity.FromUnits(processorJobs),
                     Employed = 0,
-                    Jobs = rules.RawJobsPerRichness,
+                    Jobs = processorJobs,
                     Account = account,
+                    TargetJobs = processorJobs,
                 });
                 foreach (RecipeInput input in recipe.Inputs)
                 {

@@ -6,8 +6,11 @@ public abstract record Command;
 /// <summary>A command issued by a registered controller (human or AI) through <see cref="ISimHost.Submit"/>. The issuer must hold a grant on the target.</summary>
 public abstract record ControllerCommand(ControllerId Issuer) : Command;
 
-/// <summary>Sets the country's tax rate in basis points of its tax base (0..<see cref="Limits.MaxTaxBasisPoints"/>). Needs <see cref="Permission.Sovereign"/>.</summary>
+/// <summary>Sets the country's tax rate in basis points of every wage paid (0..<see cref="Limits.MaxTaxBasisPoints"/>). Needs <see cref="Permission.Sovereign"/>.</summary>
 public sealed record SetTaxRate(ControllerId Issuer, CountryId Country, int BasisPoints) : ControllerCommand(Issuer);
+
+/// <summary>Sets the share of the treasury paid out to households every month, in permille (0..<see cref="Limits.MaxPublicSpendingPermille"/>). Needs <see cref="Permission.Sovereign"/>.</summary>
+public sealed record SetPublicSpending(ControllerId Issuer, CountryId Country, int Permille) : ControllerCommand(Issuer);
 
 /// <summary>A command only the authoritative host may apply. It is deliberately not accepted by <see cref="ISimHost.Submit"/>.</summary>
 public abstract record SystemCommand : Command;
@@ -35,6 +38,8 @@ public enum Permission
 public static class Limits
 {
     public const int MaxTaxBasisPoints = 4000;
+
+    public const int MaxPublicSpendingPermille = 1000;
 }
 
 public enum Reject

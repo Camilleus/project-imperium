@@ -12,7 +12,7 @@ public enum ControlRelation
 }
 
 /// <summary>Immutable view of one country. Money is raw milli-units (1000 = one unit).</summary>
-public sealed record CountryView(CountryId Id, string Name, ControlRelation Control, long TreasuryMilli, int TaxBasisPoints);
+public sealed record CountryView(CountryId Id, string Name, ControlRelation Control, long TreasuryMilli, int TaxBasisPoints, int PublicSpendingPermille = 0);
 
 /// <summary>Which world, scenario, ruleset and simulation-affecting content a state belongs to. Presentation data is never part of it.</summary>
 public sealed record WorldIdentityView(string WorldKey, string ScenarioKey, string RulesetKey, int RulesetVersion, ulong ManifestHash);
@@ -32,7 +32,11 @@ public sealed record WorldSnapshot(
     MapView Map,
     ImmutableArray<GoodView> Goods,
     ImmutableArray<ProvinceView> Provinces,
-    ImmutableArray<SettlementView> Settlements);
+    ImmutableArray<SettlementView> Settlements)
+{
+    /// <summary>Null when the snapshot carries no economic detail.</summary>
+    public EconomyView? Economy { get; init; }
+}
 
 public sealed record ControllerView(ControllerId Id, ControllerKind Kind);
 

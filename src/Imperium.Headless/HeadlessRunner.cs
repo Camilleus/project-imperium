@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Linq;
 using System.IO;
 using Imperium.Api;
 using Imperium.Host;
@@ -9,12 +10,14 @@ using Imperium.Host;
 namespace Imperium.Headless;
 
 /// <summary>
-/// <c>run --seed N --ticks N [--countries N] [--set-tax tick:country:basisPoints]... [--handover tick:country:controller]...</c>
+/// <c>run --seed N --ticks N [--countries N] [--set-tax tick:country:basisPoints]... [--set-spending tick:country:permille]... [--handover tick:country:controller]...</c>
 /// Creates a world, submits scripted commands as controller 1 at the given ticks, hands countries over through host system commands, advances, and prints a deterministic report.
 /// </summary>
 public static class HeadlessRunner
 {
     private sealed record ScriptedTax(long Tick, int Country, int BasisPoints);
+
+    private sealed record ScriptedSpending(long Tick, int Country, int Permille);
 
     private sealed record ScriptedHandover(long Tick, int Country, int Controller);
 
@@ -22,7 +25,7 @@ public static class HeadlessRunner
     {
         if (args.Length == 0 || args[0] != "run")
         {
-            error.WriteLine("usage: run --seed N --ticks N [--countries N] [--set-tax tick:country:basisPoints]... [--handover tick:country:controller]...");
+            error.WriteLine("usage: run --seed N --ticks N [--countries N] [--set-tax tick:country:basisPoints]... [--set-spending tick:country:permille]... [--handover tick:country:controller]...");
             return 2;
         }
 
@@ -30,6 +33,7 @@ public static class HeadlessRunner
         long ticks = 360;
         int countries = 4;
         var script = new List<ScriptedTax>();
+        var spendingScript = new List<ScriptedSpending>();
         var handovers = new List<ScriptedHandover>();
         try
         {
@@ -46,6 +50,11 @@ public static class HeadlessRunner
                         string[] parts = value.Split(':');
                         if (parts.Length != 3) throw new FormatException("--set-tax expects tick:country:basisPoints");
                         script.Add(new ScriptedTax(long.Parse(parts[0], CultureInfo.InvariantCulture), int.Parse(parts[1], CultureInfo.InvariantCulture), int.Parse(parts[2], CultureInfo.InvariantCulture)));
+                        break;
+                    case "--set-spending":
+                        string[] sp = value.Split(':');
+                        if (sp.Length != 3) throw new FormatException("--set-spending expects tick:country:permille");
+                        spendingScript.Add(new ScriptedSpending(long.Parse(sp[0], CultureInfo.InvariantCulture), int.Parse(sp[1], CultureInfo.InvariantCulture), int.Parse(sp[2], CultureInfo.InvariantCulture)));
                         break;
                     case "--handover":
                         string[] h = value.Split(':');
@@ -69,6 +78,8 @@ public static class HeadlessRunner
 
         script.Sort((a, b) => a.Tick.CompareTo(b.Tick));
         handovers.Sort((a, b) => a.Tick.CompareTo(b.Tick));
+        spendingScript.Sort((a, b) => a.Tick.CompareTo(b.Tick));
+        int nextSpending = 0;
         int next = 0;
         int nextHandover = 0;
         while (host.Tick < ticks)
@@ -90,6 +101,12 @@ public static class HeadlessRunner
                 long request = host.Submit(new SetTaxRate(player, new CountryId(step.Country), step.BasisPoints));
                 output.WriteLine($"tick={host.Tick} submit request={request} set-tax country={step.Country} bp={step.BasisPoints}");
             }
+            while (nextSpending < spendingScript.Count && spendingScript[nextSpending].Tick <= host.Tick)
+            {
+                ScriptedSpending step = spendingScript[nextSpending++];
+                long request = host.Submit(new SetPublicSpending(player, new CountryId(step.Country), step.Permille));
+                output.WriteLine($"tick={host.Tick} submit request={request} set-spending country={step.Country} permille={step.Permille}");
+            }
             host.Advance(1);
             foreach (CommandResult result in host.DrainResults())
             {
@@ -104,6 +121,14 @@ public static class HeadlessRunner
         {
             string controller = country.Control switch { ControlRelation.Human => "human", ControlRelation.Ai => "ai", _ => "none" };
             output.WriteLine($"country {country.Id.Value} {country.Name} controller={controller} tax_bp={country.TaxBasisPoints} treasury_milli={country.TreasuryMilli}");
+        }
+        if (snapshot.Economy is { } economy)
+        {
+            foreach (CountryEconomyView view in economy.Countries)
+            {
+                output.WriteLine($"economy {view.Country.Value} pop={view.Population} workforce={view.Workforce} employed={view.Employed} satisfaction_permille={view.NeedSatisfactionPermille} household_milli={view.HouseholdCashMilli} company_milli={view.CompanyCashMilli} treasury_milli={view.TreasuryMilli}");
+                output.WriteLine($"prices {view.Country.Value} " + string.Join(" ", view.Goods.Select(g => $"{g.Good.Value}={g.PriceMilli}")));
+            }
         }
         output.WriteLine($"hash={snapshot.StateHash:x16}");
         return 0;

@@ -27,6 +27,7 @@
   "Imperium.Host.Tests.WorldSnapshotTests": 6,
   "Imperium.Sim.Tests.ControllerTests": 18,
   "Imperium.Sim.Tests.C2EconomyTests": 8,
+  "Imperium.Sim.Tests.C3ProductionTests": 6,
   "Imperium.Sim.Tests.EconomyAuditTests": 4,
   "Imperium.Sim.Tests.IdentityTests": 17,
   "Imperium.Sim.Tests.LedgerTests": 13,

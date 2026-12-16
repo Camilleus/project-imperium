@@ -33,6 +33,7 @@ public sealed record EconomicRules(
     ImmutableArray<CohortKindDefinition> CohortKinds,
     ImmutableArray<RecipeDefinition> Recipes,
     Money CompanyInitialCash,
+    Money WagePerWorker,
     Quantity RawInitialStockPerRichness,
     Quantity RawCapacityPerRichness,
     int RawJobsPerRichness,
@@ -95,7 +96,7 @@ public sealed record EconomicRules(
             if (recipe.DepositGood != 0 && !world.Goods[recipe.DepositGood - 1].IsRaw) throw new ArgumentException("Recipe deposit must be a raw good", nameof(Recipes));
         }
 
-        if (CompanyInitialCash < Money.Zero || RawInitialStockPerRichness <= Quantity.Zero || RawCapacityPerRichness <= Quantity.Zero || RawJobsPerRichness < 1)
+        if (CompanyInitialCash < Money.Zero || WagePerWorker <= Money.Zero || RawInitialStockPerRichness <= Quantity.Zero || RawCapacityPerRichness <= Quantity.Zero || RawJobsPerRichness < 1)
             throw new ArgumentException("Economy seeding parameters are invalid", nameof(CompanyInitialCash));
         if (PriceStepPermille <= 0 || PriceChangeLimitPermille <= 0 || PriceFloorPermille <= 0 || PriceCeilingPermille < PriceFloorPermille)
             throw new ArgumentException("Economy price parameters are invalid", nameof(PriceStepPermille));
@@ -138,6 +139,7 @@ public sealed record EconomicRules(
             hasher.Add(recipe.DepositGood);
         }
         hasher.Add(CompanyInitialCash);
+        hasher.Add(WagePerWorker);
         hasher.Add(RawInitialStockPerRichness);
         hasher.Add(RawCapacityPerRichness);
         hasher.Add(RawJobsPerRichness);
@@ -194,6 +196,6 @@ public static class HistoricalRuleset
             new RecipeDefinition(4, "recipe.tools", ImmutableArray.Create(new RecipeInput(Goods.Iron, Quantity.FromUnits(1)), new RecipeInput(Goods.Wood, Quantity.FromUnits(1))), Goods.Tools, Quantity.FromUnits(1), Quantity.FromUnits(1), 0),
             new RecipeDefinition(5, "recipe.furniture", ImmutableArray.Create(new RecipeInput(Goods.Wood, Quantity.FromUnits(1)), new RecipeInput(Goods.Cloth, Quantity.FromUnits(1))), Goods.Furniture, Quantity.FromUnits(1), Quantity.FromUnits(1), 0),
             new RecipeDefinition(6, "recipe.wine", ImmutableArray.Create(new RecipeInput(Goods.Grain, Quantity.FromUnits(1))), Goods.Wine, Quantity.FromUnits(1), Quantity.FromUnits(1), 0));
-        return new EconomicRules(goods, cohorts, recipes, Money.FromUnits(100), Quantity.FromUnits(20), Quantity.FromUnits(30), 2, 50, 100, 250, 4000);
+        return new EconomicRules(goods, cohorts, recipes, Money.FromUnits(100), Money.FromUnits(1), Quantity.FromUnits(20), Quantity.FromUnits(30), 2, 50, 100, 250, 4000);
     }
 }

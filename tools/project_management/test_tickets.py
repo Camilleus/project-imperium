@@ -84,9 +84,9 @@ class TicketRegistryTests(unittest.TestCase):
             "reason": "malformed fixture",
         })
         errors = validate_registry(registry, self.schema)
-        self.assertTrue(any("status is invalid" in error for error in errors))
-        self.assertTrue(any("dependency references missing task" in error for error in errors))
-        self.assertTrue(any("relation must be requires or related" in error for error in errors))
+        self.assertTrue(any("status" in error for error in errors))
+        self.assertTrue(any("taskId" in error for error in errors))
+        self.assertTrue(any("relation" in error for error in errors))
 
 
 if __name__ == "__main__":

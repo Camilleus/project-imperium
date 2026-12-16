@@ -145,7 +145,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Test ticket registry rules
-        run: python -m unittest tools.project_management.test_tickets
+        run: python -m unittest discover -s tools/project_management -t . -p "test_*.py"
       - name: Validate registry
         run: python tools/project_management/tickets.py validate
       - name: Verify generated dashboard

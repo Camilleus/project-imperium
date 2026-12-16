@@ -12,7 +12,7 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | DONE | 9 |
 | IN_PROGRESS | 1 |
 | IN_REVIEW | 6 |
-| OPEN | 14 |
+| OPEN | 17 |
 | READY | 0 |
 
 ## Work inventory
@@ -103,12 +103,14 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0015-W` | OPEN | SPECIFIED | P1 | Add monthly demography and dividends |
+| `TEON-0031-D` | OPEN | NEEDS_DEFINITION | P1 | Decide the initial company ownership model |
 
 #### Economy sweeps and hardening (`M1.C6`)
 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0016-H` | OPEN | SPECIFIED | P1 | Run economy sweeps and acceptance hardening |
+| `TEON-0032-H` | OPEN | SPECIFIED | P1 | Reach the planned employment and needs targets and reduce price-band saturation |
 
 #### Economy snapshots and host wiring (`M1.C7`)
 
@@ -122,6 +124,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 |---|---|---|---|---|
 | `TEON-0013-W` | IN_REVIEW | SPECIFIED | P1 | Add the first deterministic TaxPolicyAI controller |
 | `TEON-0018-W` | OPEN | SPECIFIED | P1 | Replace placeholder tax accrual with public finance |
+| `TEON-0033-W` | OPEN | SPECIFIED | P2 | Add an economic policy AI on the economy view |
 
 #### Map and economy inspection UI (`M1.E`)
 

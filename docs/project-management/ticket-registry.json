@@ -939,7 +939,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Audit note, no evidence changed: the recorded PR reference is stale. PR #10 was merged to main (see git history of 371cfe2) and the C2 content is part of main. The ticket still needs independent acceptance by an actor other than its author; the implementing author must not self-accept."
+        }
+      ]
     },
     {
       "id": "TEON-0011-W",
@@ -1221,7 +1228,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Implementation evidence on PR #18 (https://github.com/Camilleus/project-imperium/pull/18), head 4522b814045ea473c23b8d9f876f84d860fcc93a: monthly demography with carried remainders, ownership stakes, dividends by share, owner-funded wage shortfalls. Not claimed through the workflow because the requires chain TEON-0010/0011/0012 is still IN_REVIEW in the registry although PRs #10-#12 are merged; their acceptance needs an independent actor. Status left OPEN on purpose. Initial ownership is a provisional StateHeld placeholder; see docs/implementation/DECISION_INITIAL_COMPANY_OWNERSHIP.md."
+        }
+      ]
     },
     {
       "id": "TEON-0016-H",
@@ -1274,7 +1288,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Partial evidence on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: C6EconomySweepTests (8 seeds x 20 years in the suite, invariants monthly) and report numbers (see docs/implementation/M1_C5_C7_REPORT.md). Not met: the plan's employment 40-98% and the 100-seed headless command; see the follow-up hardening ticket. Status left OPEN."
+        }
+      ]
     },
     {
       "id": "TEON-0017-W",
@@ -1321,7 +1342,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Implemented on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: EconomyView in the API snapshot (viewer-scoped, outside the state hash), per-country ledger flows, headless economy lines in the cross-OS compared output. Plan item 'snapshot v3' was realised as an additive record on WorldSnapshot, not a new contract number. Status left OPEN pending the requires chain and review."
+        }
+      ]
     },
     {
       "id": "TEON-0018-W",
@@ -1369,7 +1397,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Partly implemented on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: wage tax withheld through the ledger, treasury payout policy and SetPublicSpending command, placeholder mint removed. Missing: treasury purchases of goods, budget categories, deficit rules. Not complete; status left OPEN."
+        }
+      ]
     },
     {
       "id": "TEON-0019-W",
@@ -1418,7 +1453,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Partly implemented on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: Economy tab (people, money, flows, markets with shortage/surplus marks) and policy sliders; values map to EconomyView fields. No price or population map overlays yet. Status left OPEN."
+        }
+      ]
     },
     {
       "id": "TEON-0020-W",
@@ -1519,7 +1561,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Partly implemented on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: SaveGame (versioned text save by command-log replay, hash verified, named failures) with tests and client Save/Load. Not meeting the ticket as written: no sectioned container or fixture migration; load cost grows with game age. Status left OPEN."
+        }
+      ]
     },
     {
       "id": "TEON-0022-H",
@@ -2033,6 +2082,133 @@
       "createdOn": "2026-12-16",
       "updatedOn": "2026-12-16",
       "recordedOn": "2026-12-16"
+    },
+    {
+      "id": "TEON-0031-D",
+      "title": "Decide the initial company ownership model",
+      "featureId": "M1.C5",
+      "category": "D",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P1",
+      "objective": "Choose who owns company equity at the start of the M1 scenario so dividends have an owner-approved destination.",
+      "scope": [
+        "Owner picks between state-held, elite-owned, mixed and broad household ownership using docs/implementation/DECISION_INITIAL_COMPANY_OWNERSHIP.md.",
+        "Record the choice as an ADR and a new ruleset version if the default changes."
+      ],
+      "outOfScope": [
+        "Share trading, inheritance, company founding or any expansion content."
+      ],
+      "acceptanceCriteria": [
+        "An ADR records the decision and its consequences.",
+        "The chosen mode passes the 20-year sweep inside the 0.3x..5x population bound on the accepted seeds.",
+        "Elite or any class owns capital only through an explicit stake, never by class."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/DECISION_INITIAL_COMPANY_OWNERSHIP.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0032-H",
+      "title": "Reach the planned employment and needs targets and reduce price-band saturation",
+      "featureId": "M1.C6",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Close the gap between the measured economy (about a third of the workforce employed, about 70% of needs met) and the M1 plan targets.",
+      "scope": [
+        "Investigate capacity versus household need, goods missing in a country, and price-band saturation with measured sweeps.",
+        "Add the 100-seed 20-year headless economy report command."
+      ],
+      "outOfScope": [
+        "Inter-country trade, company entry or exit, credit."
+      ],
+      "acceptanceCriteria": [
+        "Late employment of the workforce reaches the planned range on at least 90% of 100 seeds, without tuning to a single seed.",
+        "No good sits on a price band limit for more than a documented share of days in the late run.",
+        "Invariants and cross-platform hashes stay green."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/M1_C5_C7_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0033-W",
+      "title": "Add an economic policy AI on the economy view",
+      "featureId": "M1.D",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "Let AI countries set tax and public spending from their own economy view through the normal command path.",
+      "scope": [
+        "A deterministic policy that reads EconomyView of its own country and proposes SetTaxRate and SetPublicSpending.",
+        "Decision logging and replay without running the policy again."
+      ],
+      "outOfScope": [
+        "LLM advisor, planner, personality, memory, diplomacy and war."
+      ],
+      "acceptanceCriteria": [
+        "The policy keeps its country out of a collapse in the sweep seeds where an unmanaged AI country does not.",
+        "Replay uses the command log only.",
+        "It builds on PR #13 only after PR #13 is merged with owner authorization."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0013-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
     }
   ]
 }

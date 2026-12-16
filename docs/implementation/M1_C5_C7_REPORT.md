@@ -39,7 +39,17 @@ Causes, each fixed in this branch:
 
 Twenty simulated years, 4 countries, default ruleset (`StateHeld`):
 
-SWEEP_100_PLACEHOLDER
+100 seeds (1–100), each 7 200 days, ledger audit every 30 days:
+
+| Measure | Result |
+|---|---|
+| Ledger invariant violations | 0 in all seeds |
+| Population at the end, share of the start | mean 77%, minimum 47%, maximum 95%; 100 of 100 inside 0.3x..5x |
+| Employment of the workforce in years 11–20 | mean 34.5%, range 28–38% |
+| Needs met in years 11–20 | mean 71%, range 53–82% |
+| Seeds reaching 40% employment | 0 of 100 |
+
+The 100-seed run used an out-of-tree probe program over the same public `Simulation` API (it is not committed). A committed headless command for it is part of TEON-0032-H. The test suite itself runs 8 of these seeds.
 
 Cohort ownership (Elite hold every company), 8 seeds: population 32% of the start on average (minimum 23%), late employment 20%, needs met 42%. Only 2 of 8 seeds stay inside the population bound. Money invariants hold in this mode too. This is the main input to the ownership decision.
 
@@ -55,7 +65,7 @@ Policy responses that the tests pin down:
 - Many prices sit on the floor of the band, because capacity exceeds household need for raw goods. Prices still move for processed goods.
 - Some countries lack deposits for a good (no ore, wool or fish) and there is no trade between countries, so those needs stay unmet there. Seed 7 ends at 47% of its starting population.
 - Birth and death rates are first guesses chosen so a population near 80% need satisfaction is roughly stable. They are not historical.
-- Not done: dynamic social groups, migration, goods decay (the field exists but is unused), treasury purchases, price history, event feed, the 100-seed headless report command, a Windows/macOS run of the new code (CI will do it), and any AI behaviour beyond the existing controller identity. PR #13 was audited and left untouched.
+- Not done: dynamic social groups, migration, goods decay (the field exists but is unused), treasury purchases, price history, event feed, the committed 100-seed headless report command, a Windows/macOS run of the new code (CI will do it), and any AI behaviour beyond the existing controller identity. PR #13 was audited and left untouched.
 - The sweep tests add about 40 seconds to the Sim test project.
 
 ## 5. Determinism and architecture

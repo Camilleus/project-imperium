@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Camilleus/project-imperium/docs/project-management/schemas/ticket-registry.schema.json",
+  "title": "The Eons of Nations ticket registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordedOn", "idPolicy", "epics", "features", "tasks"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "recordedOn": { "type": "string", "format": "date" },
+    "idPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prefix", "pattern", "categories", "allocation"],
+      "properties": {
+        "prefix": { "const": "TEON" },
+        "pattern": { "const": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
+        "categories": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "allocation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "epics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/epic" },
+      "minItems": 1
+    },
+    "features": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/feature" },
+      "minItems": 1
+    },
+    "tasks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/task" },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "epic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "objective", "sources"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "epicId", "title", "objective", "sources"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z0-9.-]+$" },
+        "epicId": { "type": "string" },
+        "title": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskId", "relation", "reason"],
+      "properties": {
+        "taskId": { "type": "string", "pattern": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
+        "relation": { "enum": ["requires", "related"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 },
+        "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "historyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "at", "actor", "reason", "evidence"],
+      "properties": {
+        "from": { "type": ["string", "null"] },
+        "to": { "enum": ["OPEN", "READY", "IN_PROGRESS", "IN_REVIEW", "DONE", "BLOCKED", "CANCELLED"] },
+        "at": { "type": ["string", "null"] },
+        "actor": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "mode", "branch", "worktree"],
+      "properties": {
+        "actor": { "type": "string", "minLength": 1 },
+        "mode": { "enum": ["human", "agent", "pair"] },
+        "branch": { "type": "string", "minLength": 1 },
+        "worktree": { "type": "string", "minLength": 1 }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "featureId", "category", "status", "readiness", "priority",
+        "objective", "scope", "outOfScope", "acceptanceCriteria", "dependencies",
+        "sources", "links", "execution", "history", "createdOn", "updatedOn", "recordedOn"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
+        "title": { "type": "string", "minLength": 1 },
+        "featureId": { "type": "string" },
+        "category": { "enum": ["W", "LW", "R", "LR", "H", "M", "S", "D", "T", "A", "F", "P"] },
+        "status": { "enum": ["OPEN", "READY", "IN_PROGRESS", "IN_REVIEW", "DONE", "BLOCKED", "CANCELLED"] },
+        "readiness": { "enum": ["SPECIFIED", "NEEDS_DEFINITION", "DEFERRED"] },
+        "priority": { "enum": ["P0", "P1", "P2", "P3"] },
+        "objective": { "type": "string", "minLength": 1 },
+        "scope": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "outOfScope": { "type": "array", "items": { "type": "string" } },
+        "acceptanceCriteria": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "dependencies": { "type": "array", "items": { "$ref": "#/$defs/dependency" } },
+        "sources": { "type": "array", "items": { "type": "string" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+        "execution": { "anyOf": [{ "$ref": "#/$defs/execution" }, { "type": "null" }] },
+        "history": { "type": "array", "items": { "$ref": "#/$defs/historyEvent" }, "minItems": 1 },
+        "createdOn": { "type": ["string", "null"] },
+        "updatedOn": { "type": ["string", "null"] },
+        "recordedOn": { "type": "string", "format": "date" },
+        "trigger": { "type": "string", "minLength": 1 },
+        "blockedReason": { "type": "string", "minLength": 1 },
+        "completionSummary": { "type": "string", "minLength": 1 },
+        "mergedCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    }
+  }
+}

@@ -59,6 +59,19 @@ Policy responses that the tests pin down:
 - With the treasury paying out nothing, the economy runs out of circulating money: employment in country 1 after 180 days is lower than with full payout (`HoardingTheTreasuryStarvesTheEconomyOfCirculatingMoney`).
 - With a state-held economy, a higher tax does **not** drain households: the treasury owns the firms and funds their wages, so tax is mostly a transfer between holders. This is a consequence of the placeholder ownership, not a general law.
 
+## 3a. A scenario that runs today (headless, seed 42, country 1, 360 days)
+
+Measured with `run --seed 42 --ticks 360` plus the listed commands. The Godot client issues the same commands from the Economy tab.
+
+| Policy | Employed of workforce | Needs met | Population | Treasury |
+|---|---|---|---|---|
+| Default (tax 10%, payout 100%) | 1 293 of 2 331 (55%) | 82% | 3 886 | 5 513 |
+| Tax 30%, payout 0% from day 0 | 0 | 1% | 3 566 | 14 654 |
+| Tax 0%, payout 100% | 514 (22%) | 63% | 3 885 | 6 359 |
+| Default, then payout 0% from day 180 | 0 | 1% | 3 746 | 14 587 |
+
+Reading: a treasury that hoards removes the money households and (under state ownership) firms need, and the economy stops within months. Zero tax is also worse than the default, because under `StateHeld` the treasury funds firm wages. Both are consequences of the provisional ownership placeholder and are the strongest argument for deciding ownership next.
+
 ## 4. Honest limits
 
 - Employment settles at about a third of the workforce (workforce is 60% of the population) and needs met at about 70%. The M1 plan's "employment 40–98%" is **not** met. The floor in the test is 25%, set from the measured spread, not tuned until green.

@@ -207,6 +207,11 @@ public class LedgerTests
 
 public class EconomyAuditTests
 {
+    private static Money TotalCash(Simulation sim) =>
+        sim.Countries().Aggregate(Money.Zero, (sum, country) => sum + country.Treasury)
+        + sim.Economy.Cohorts.Aggregate(Money.Zero, (sum, cohort) => sum + cohort.Cash)
+        + sim.Economy.Companies.Aggregate(Money.Zero, (sum, company) => sum + company.Cash);
+
     [Theory]
     [InlineData(1UL)]
     [InlineData(42UL)]
@@ -217,7 +222,7 @@ public class EconomyAuditTests
         EconomyAudit start = sim.Audit;
         Assert.Empty(start.Violations);
         Assert.Equal(start.TotalMoney, start.Minted - start.Burned);
-        Assert.Equal(sim.Countries().Aggregate(Money.Zero, (s, c) => s + c.Treasury), start.TotalMoney);
+        Assert.Equal(TotalCash(sim), start.TotalMoney);
 
         for (int tick = 0; tick < 400; tick++)
         {
@@ -228,7 +233,7 @@ public class EconomyAuditTests
             Assert.Equal(after.TotalMoney - before.TotalMoney, after.Minted - before.Minted);
             Assert.Equal(Money.Zero, after.Burned - before.Burned);
         }
-        Assert.Equal(sim.Countries().Aggregate(Money.Zero, (s, c) => s + c.Treasury), sim.Audit.TotalMoney);
+        Assert.Equal(TotalCash(sim), sim.Audit.TotalMoney);
     }
 
     [Fact]
@@ -238,6 +243,6 @@ public class EconomyAuditTests
         Money t0 = sim.Countries()[0].Treasury;
         sim.RunTick(Array.Empty<SimInput>());
         Assert.True(sim.Countries()[0].Treasury > t0);
-        Assert.Equal(sim.Audit.TotalMoney, sim.Countries().Aggregate(Money.Zero, (s, c) => s + c.Treasury));
+        Assert.Equal(sim.Audit.TotalMoney, TotalCash(sim));
     }
 }

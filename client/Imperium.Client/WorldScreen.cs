@@ -14,6 +14,7 @@ public partial class WorldScreen : Control
     private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(360, 0) };
     private readonly Label _date = new();
     private readonly Label _stats = new();
+    private readonly Label _note = new() { Modulate = Palette.Gold };
     private readonly Button _pause = new() { Text = "Play", ToggleMode = false, CustomMinimumSize = new Vector2(70, 0) };
     private readonly Button[] _speed = new Button[3];
 
@@ -52,6 +53,13 @@ public partial class WorldScreen : Control
         }
         row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         row.AddChild(_stats);
+        row.AddChild(_note);
+        var save = new Button { Text = "Save" };
+        save.Pressed += SaveGame;
+        row.AddChild(save);
+        var load = new Button { Text = "Load" };
+        load.Pressed += LoadGame;
+        row.AddChild(load);
         var menu = new Button { Text = "Menu" };
         menu.Pressed += () => MenuRequested?.Invoke();
         row.AddChild(menu);
@@ -93,6 +101,37 @@ public partial class WorldScreen : Control
             default: return;
         }
         GetViewport().SetInputAsHandled();
+    }
+
+    private static string SavePath => ProjectSettings.GlobalizePath("user://imperium.save");
+
+    private void SaveGame()
+    {
+        _bridge.Clock.Pause();
+        UpdateButtons();
+        try
+        {
+            _bridge.Save(SavePath);
+            _note.Text = "Game saved.";
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            _note.Text = "Could not save: " + e.Message;
+        }
+    }
+
+    private void LoadGame()
+    {
+        try
+        {
+            _bridge.Load(SavePath);
+            UpdateButtons();
+            _note.Text = "Game loaded.";
+        }
+        catch (Exception e) when (e is Imperium.Host.SaveException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            _note.Text = "Could not load: " + e.Message;
+        }
     }
 
     private void SetPaused(bool paused)

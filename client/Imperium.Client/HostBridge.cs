@@ -15,6 +15,7 @@ namespace Imperium.Client;
 public partial class HostBridge : Node
 {
     private ISimHost? _host;
+    private SimHost? _authoritative;
 
     public event Action<WorldSnapshot>? SnapshotChanged;
 
@@ -46,8 +47,30 @@ public partial class HostBridge : Node
             host.DrainResults();
         }
         _host = host;
+        _authoritative = host;
         Clock.Pause();
         SnapshotChanged?.Invoke(_host.SnapshotFor(Player));
+    }
+
+    /// <summary>Writes the running game to <paramref name="path"/> in the versioned save format.</summary>
+    public void Save(string path)
+    {
+        if (_authoritative is null) throw new InvalidOperationException("No game is running");
+        System.IO.File.WriteAllText(path, SaveGame.Save(_authoritative));
+    }
+
+    /// <summary>Replaces the running game with the one in <paramref name="path"/>. Throws <see cref="SaveException"/> and keeps the current game when the file is not loadable.</summary>
+    public void Load(string path)
+    {
+        SimHost host = SaveGame.Load(System.IO.File.ReadAllText(path));
+        foreach (CountryView country in host.SnapshotFor(Player).Countries)
+        {
+            if (country.Control == ControlRelation.Self) PlayerCountry = country.Id;
+        }
+        _host = host;
+        _authoritative = host;
+        Clock.Pause();
+        SnapshotChanged?.Invoke(host.SnapshotFor(Player));
     }
 
     public long Submit(ControllerCommand command)

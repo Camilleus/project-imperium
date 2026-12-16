@@ -28,6 +28,7 @@ public sealed class SimHost : ISimHost
     public SimHost(NewWorldOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        Options = options;
         ImmutableArray<int> players = options.Players.IsDefault
             ? ImmutableArray<int>.Empty
             : options.Players.Select(p => p.Value).ToImmutableArray();
@@ -41,7 +42,12 @@ public sealed class SimHost : ISimHost
         Server = BuildServer();
     }
 
+    public NewWorldOptions Options { get; }
+
     public long Tick => _sim.Tick;
+
+    /// <summary>Commands accepted for the next tick but not yet applied, in request order. A save must keep them.</summary>
+    public IReadOnlyList<LoggedCommand> PendingCommands => _queue.Select(p => new LoggedCommand(_sim.Tick, p.RequestId, p.Command)).ToArray();
 
     /// <summary>Authoritative full view. Replaced after every <see cref="Advance"/>. Host-side only: it is not exposed through <see cref="ISimHost"/>.</summary>
     public ServerSnapshot Server { get; private set; }

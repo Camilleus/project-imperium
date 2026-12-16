@@ -52,6 +52,11 @@ def _resolve(root: dict[str, Any], reference: str) -> Any:
     return node
 
 
+def _strict_end(pattern: str) -> str:
+    """Python's ``$`` also matches before a trailing newline; JSON Schema's does not."""
+    return pattern[:-1] + r"\Z" if pattern.endswith("$") and not pattern.endswith("\\$") else pattern
+
+
 def _valid_date(text: str) -> bool:
     if not DATE_PATTERN.fullmatch(text):
         return False
@@ -89,7 +94,7 @@ def validate(instance: Any, schema: dict[str, Any], root: dict[str, Any] | None 
     if isinstance(instance, str):
         if "minLength" in schema and len(instance.strip()) < schema["minLength"]:
             errors.append(f"{path}: must contain at least {schema['minLength']} non-blank characters")
-        if "pattern" in schema and not re.search(schema["pattern"], instance):
+        if "pattern" in schema and not re.search(_strict_end(schema["pattern"]), instance):
             errors.append(f"{path}: {instance!r} does not match {schema['pattern']}")
         if schema.get("format") == "date" and not _valid_date(instance):
             errors.append(f"{path}: {instance!r} is not a valid YYYY-MM-DD date")

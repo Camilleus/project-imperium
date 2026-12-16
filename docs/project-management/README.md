@@ -75,6 +75,14 @@ of history events). It is mandatory for every mutation of an existing ticket.
 - **ID allocation** (`next-id`, `create`) is collision-free within a checkout;
   parallel branches can still pick the same number, which `validate` reports as
   a duplicate after merge. Renumber the later proposal before it merges.
+- **What is and is not enforced**: `validate`/`render` take no lock. CI runs only
+  the offline `validate`; it cannot tell a real merge SHA from a well-formed
+  invented one, and a hand-written `GITHUB_VERIFIED` block passes offline.
+  Editing the JSON by hand bypasses every guard. Always close tickets with
+  `transition --to DONE --verify-github`, and run `validate --check-github`
+  before merging registry changes. After `create`/`transition`, run `render`.
+  The ticket tests run only on the ubuntu `ticket-registry` job; behaviour of
+  the lock on Windows is not CI-verified.
 - **Self-referential PR head**: a registry entry cannot contain the head SHA of
   the very commit that records it. `validate --check-github` flags any
   IN_REVIEW SHA that differs from the live PR head; stewards run it before

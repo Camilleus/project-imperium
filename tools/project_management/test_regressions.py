@@ -249,6 +249,15 @@ class SchemaRegression(unittest.TestCase):
         self.assertRejected(lambda r: r.update(schemaVersion=2), "schemaVersion")
         self.assertRejected(lambda r: r["tasks"].append("not an object"), "tasks[")
 
+    def test_trailing_newline_does_not_satisfy_anchored_pattern(self) -> None:
+        self.assertRejected(lambda r: r["tasks"][3].update(id="TEON-0004-W\n"), "id")
+
+    def test_in_review_requires_a_real_github_pr_url(self) -> None:
+        task = make_task(1, status="IN_REVIEW")
+        task["links"] = [{"label": "PR", "url": "https://evil.io/github.com/pull/", "sha": SHA_A}]
+        errors = validate_registry(make_registry([task]), SCHEMA)
+        self.assertTrue(any("IN_REVIEW requires a PR link" in e for e in errors))
+
     def test_unsupported_schema_keyword_is_not_silently_ignored(self) -> None:
         schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "oneOf": []}
         errors = validate_registry({}, schema)

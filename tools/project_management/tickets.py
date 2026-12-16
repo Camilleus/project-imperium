@@ -199,8 +199,7 @@ def validate_registry(registry: Any, schema: Any) -> list[str]:
         if task.get("status") == "IN_REVIEW":
             if not any(
                 isinstance(link, dict)
-                and "github.com/" in str(link.get("url", ""))
-                and "/pull/" in str(link.get("url", ""))
+                and PR_URL_PATTERN.fullmatch(str(link.get("url", ""))) is not None
                 and re.fullmatch(r"[0-9a-f]{40}", str(link.get("sha", "")))
                 for link in task.get("links", [])
             ):

@@ -3,7 +3,7 @@
   "recordedOn": "2026-12-12",
   "idPolicy": {
     "prefix": "TEON",
-    "pattern": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$",
+    "pattern": "^TEON-[0-9]{4,}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$",
     "categories": {
       "W": "Product or simulation implementation",
       "LW": "Developer workflow, repository tooling or ticket system",
@@ -18,7 +18,7 @@
       "F": "Visual, audio or authored asset work",
       "P": "Build, platform or deployment"
     },
-    "allocation": "Sequential, steward-assigned; next-id is advisory and IDs are never reused."
+    "allocation": "Sequential, steward-assigned, minimum four digits with unlimited growth (TEON-9999-W is followed by TEON-10000-W); next-id is advisory and IDs are never reused."
   },
   "epics": [
     {
@@ -359,7 +359,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "Initial licensed repository and CI were integrated.",
-      "mergedCommit": "8b8e39a987e8d71d52cebac1d4033b650a5b2bf7"
+      "mergedCommit": "8b8e39a987e8d71d52cebac1d4033b650a5b2bf7",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/1",
+        "mergeCommit": "8b8e39a987e8d71d52cebac1d4033b650a5b2bf7",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0002-T",
@@ -416,7 +423,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "The deterministic Core verification and CI gates are on main.",
-      "mergedCommit": "7a1a43787af5367a8e3ecfc8c58f4dfbbde1d4d7"
+      "mergedCommit": "7a1a43787af5367a8e3ecfc8c58f4dfbbde1d4d7",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/2",
+        "mergeCommit": "7a1a43787af5367a8e3ecfc8c58f4dfbbde1d4d7",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0003-LR",
@@ -473,7 +487,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "The first-playable M1 baseline and governing decisions are tracked.",
-      "mergedCommit": "5890ff297b6a2804a12fdc41ce55c6a3b1573557"
+      "mergedCommit": "5890ff297b6a2804a12fdc41ce55c6a3b1573557",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/3",
+        "mergeCommit": "5890ff297b6a2804a12fdc41ce55c6a3b1573557",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0004-W",
@@ -529,7 +550,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "The M1 simulation/host boundary and initial client smoke path are integrated.",
-      "mergedCommit": "2354fc29170d0d0f478284c4bed7754b466bd144"
+      "mergedCommit": "2354fc29170d0d0f478284c4bed7754b466bd144",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/4",
+        "mergeCommit": "2354fc29170d0d0f478284c4bed7754b466bd144",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0005-W",
@@ -586,7 +614,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "The deterministic 24-province world, snapshot and client shell are integrated.",
-      "mergedCommit": "19682c27b133e5a7ef4ec7d7bf499183277d5c69"
+      "mergedCommit": "19682c27b133e5a7ef4ec7d7bf499183277d5c69",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/5",
+        "mergeCommit": "19682c27b133e5a7ef4ec7d7bf499183277d5c69",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0006-A",
@@ -644,7 +679,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "Architecture direction and deferred triggers are documented; this does not mean deferred systems exist.",
-      "mergedCommit": "19fcc04cbdc357b245265c8b38f84c2a9e4e7263"
+      "mergedCommit": "19fcc04cbdc357b245265c8b38f84c2a9e4e7263",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/6",
+        "mergeCommit": "19fcc04cbdc357b245265c8b38f84c2a9e4e7263",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0007-W",
@@ -701,7 +743,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "C0 is integrated on main and is a prerequisite for the AI controller work.",
-      "mergedCommit": "6388156dea587ef8ce74679d07113830c23265d4"
+      "mergedCommit": "6388156dea587ef8ce74679d07113830c23265d4",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/7",
+        "mergeCommit": "6388156dea587ef8ce74679d07113830c23265d4",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0008-W",
@@ -758,7 +807,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "Ledger operations and C1 tests are integrated; M1.D must replace the recorded placeholder tax mint.",
-      "mergedCommit": "d27feb06e0c89b731948807eddbc0995ab44055f"
+      "mergedCommit": "d27feb06e0c89b731948807eddbc0995ab44055f",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/8",
+        "mergeCommit": "d27feb06e0c89b731948807eddbc0995ab44055f",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0009-F",
@@ -816,7 +872,14 @@
       "updatedOn": null,
       "recordedOn": "2026-12-12",
       "completionSummary": "Visual direction is integrated; the conditional 3D validation gate remains open.",
-      "mergedCommit": "cced26eeac49928afdbf429a9d6df09cbd6ce4df"
+      "mergedCommit": "cced26eeac49928afdbf429a9d6df09cbd6ce4df",
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/9",
+        "mergeCommit": "cced26eeac49928afdbf429a9d6df09cbd6ce4df",
+        "verifiedOn": "2026-12-16",
+        "verifiedBy": "TEON remediation migration (gh pr view)"
+      }
     },
     {
       "id": "TEON-0010-W",
@@ -1552,7 +1615,7 @@
         {
           "label": "PR under review",
           "url": "https://github.com/Camilleus/project-imperium/pull/15",
-          "sha": "0061d04f15527c1803aa3d36fa9ae0f81a020b74"
+          "sha": "5390d71b047d3580ff918900e3ba73a7f8c25d3d"
         }
       ],
       "execution": {
@@ -1905,6 +1968,71 @@
       "createdOn": null,
       "updatedOn": null,
       "recordedOn": "2026-12-12"
+    },
+    {
+      "id": "TEON-0030-LW",
+      "title": "Remediate TEON ticket system acceptance-audit findings",
+      "featureId": "OPS.TICKETS",
+      "category": "LW",
+      "status": "IN_PROGRESS",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Fix P1-1..P1-5 and P2-1 from TEON_TICKET_SYSTEM_ACCEPTANCE_AUDIT.md: optimistic concurrency, real schema validation, structured completion evidence, unbounded IDs, iterative dependency graph, stale PR reference detection.",
+      "scope": [
+        "Harden tools/project_management and registry schema; add regression tests; document guarantees and workflow."
+      ],
+      "outOfScope": [
+        "Simulation code, save formats, contracts, merging PR #15."
+      ],
+      "acceptanceCriteria": [
+        "Every audit finding has a state-asserting regression test.",
+        "10,000-ticket chain and TEON-10000-W validate.",
+        "Remediation PR stacked on PR #15, unmerged, CI green."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0023-LW",
+          "relation": "related",
+          "reason": "Stacked remediation of the system introduced by PR #15; cannot wait for its merge."
+        }
+      ],
+      "sources": [],
+      "links": [],
+      "execution": {
+        "actor": "Claude",
+        "mode": "agent",
+        "branch": "fix/teon-ticket-remediation",
+        "worktree": "/home/camilleus/projekty/project-imperium-teon-remediation"
+      },
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-16",
+          "actor": "Claude",
+          "reason": "Ticket created.",
+          "evidence": []
+        },
+        {
+          "from": "OPEN",
+          "to": "READY",
+          "at": "2026-12-16",
+          "actor": "Claude",
+          "reason": "Scope specified",
+          "evidence": []
+        },
+        {
+          "from": "READY",
+          "to": "IN_PROGRESS",
+          "at": "2026-12-16",
+          "actor": "Claude",
+          "reason": "Claimed for isolated execution.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-16",
+      "updatedOn": "2026-12-16",
+      "recordedOn": "2026-12-16"
     }
   ]
 }

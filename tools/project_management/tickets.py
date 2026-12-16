@@ -4,21 +4,35 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 from datetime import date
+import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+try:
+    from tools.project_management import minischema
+except ImportError:  # executed as a script: python tools/project_management/tickets.py
+    import minischema  # type: ignore[no-redef]
 
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "docs" / "project-management" / "ticket-registry.json"
 SCHEMA_PATH = ROOT / "docs" / "project-management" / "schemas" / "ticket-registry.schema.json"
 DASHBOARD_PATH = ROOT / "docs" / "project-management" / "TICKETS.md"
-ID_PATTERN = re.compile(r"^TEON-([0-9]{4})-(LW|LR|W|R|H|M|S|D|T|A|F|P)$")
+ID_PATTERN = re.compile(r"^TEON-([0-9]{4,})-(LW|LR|W|R|H|M|S|D|T|A|F|P)$")
+ID_POLICY_PATTERN = r"^TEON-[0-9]{4,}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$"
+SHA_PATTERN = re.compile(r"[0-9a-f]{40}")
+PR_URL_PATTERN = re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/pull/([0-9]+)$")
+LOCK_TIMEOUT_SECONDS = 10.0
+EXIT_CONFLICT = 3
 TASK_STATUSES = {
     "OPEN", "READY", "IN_PROGRESS", "IN_REVIEW", "DONE", "BLOCKED", "CANCELLED"
 }
@@ -52,8 +66,12 @@ def validate_registry(registry: Any, schema: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(schema, dict) or schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
         return ["schema must be a JSON Schema Draft 2020-12 object"]
-    if not isinstance(registry, dict):
-        return ["registry root must be an object"]
+    try:
+        schema_errors = minischema.validate(registry, schema)
+    except minischema.UnsupportedSchemaError as error:
+        return [f"schema cannot be enforced: {error}"]
+    if schema_errors:
+        return [f"schema: {error}" for error in schema_errors]
     for key in ("schemaVersion", "recordedOn", "idPolicy", "epics", "features", "tasks"):
         if key not in registry:
             errors.append(f"registry missing required field: {key}")
@@ -67,7 +85,7 @@ def validate_registry(registry: Any, schema: Any) -> list[str]:
     policy = registry["idPolicy"]
     if not isinstance(policy, dict) or policy.get("prefix") != "TEON":
         errors.append("idPolicy.prefix must be TEON")
-    elif policy.get("pattern") != r"^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$":
+    elif policy.get("pattern") != ID_POLICY_PATTERN:
         errors.append("idPolicy.pattern does not match the governed TEON ID format")
     if isinstance(policy, dict):
         categories = policy.get("categories")
@@ -136,7 +154,7 @@ def validate_registry(registry: Any, schema: Any) -> list[str]:
         ticket_id = task.get("id")
         match = ID_PATTERN.fullmatch(ticket_id) if isinstance(ticket_id, str) else None
         if not match:
-            errors.append(f"{location}.id must match TEON-NNNN-X")
+            errors.append(f"{location}.id must match TEON-NNNN-X (four or more digits)")
         else:
             task_ids.add(ticket_id)
             if ticket_id in all_ids:
@@ -188,6 +206,7 @@ def validate_registry(registry: Any, schema: Any) -> list[str]:
             ):
                 errors.append(f"{ticket_id}: IN_REVIEW requires a PR link with the exact head SHA")
         if task.get("status") == "DONE":
+            errors.extend(_check_completion_evidence(ticket_id, task))
             if not re.fullmatch(r"[0-9a-f]{40}", str(task.get("mergedCommit", ""))):
                 errors.append(f"{ticket_id}: DONE requires a full mergedCommit SHA")
             if not _is_text(task.get("completionSummary")):
@@ -283,29 +302,55 @@ def validate_registry(registry: Any, schema: Any) -> list[str]:
         ]
         for ticket_id, task in tasks_by_id.items()
     }
-    visited: set[str] = set()
-    active: set[str] = set()
+    errors.extend(_find_cycles(graph))
+    return errors
 
-    def visit(ticket_id: str) -> None:
-        if ticket_id in active:
-            errors.append(f"dependency cycle includes {ticket_id}")
-            return
-        if ticket_id in visited:
-            return
-        active.add(ticket_id)
-        for prerequisite in graph.get(ticket_id, []):
-            visit(prerequisite)
-        active.remove(ticket_id)
-        visited.add(ticket_id)
 
-    for ticket_id in graph:
-        visit(ticket_id)
+def _find_cycles(graph: dict[str, list[str]]) -> list[str]:
+    """Kahn's algorithm: iterative, so dependency depth is not limited by the call stack."""
+    pending = {node: 0 for node in graph}
+    dependents: dict[str, list[str]] = {node: [] for node in graph}
+    for node, prerequisites in graph.items():
+        for prerequisite in set(prerequisites):
+            pending[node] += 1
+            dependents[prerequisite].append(node)
+    ready = deque(node for node, count in pending.items() if count == 0)
+    resolved = 0
+    while ready:
+        node = ready.popleft()
+        resolved += 1
+        for dependent in dependents[node]:
+            pending[dependent] -= 1
+            if pending[dependent] == 0:
+                ready.append(dependent)
+    if resolved == len(graph):
+        return []
+    return [f"dependency cycle includes {node}" for node in sorted(graph) if pending[node] > 0]
+
+
+def _check_completion_evidence(ticket_id: str, task: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    evidence = task.get("completionEvidence")
+    merged = task.get("mergedCommit")
+    if not isinstance(evidence, dict):
+        return [f"{ticket_id}: DONE requires completionEvidence (PR URL, merge commit, verification level)"]
+    if evidence.get("mergeCommit") != merged:
+        errors.append(f"{ticket_id}: completionEvidence.mergeCommit must equal mergedCommit")
+    if isinstance(merged, str) and merged and set(merged) == {"0"}:
+        errors.append(f"{ticket_id}: all-zero merge SHA is not valid evidence")
+    url = str(evidence.get("prUrl", ""))
+    if re.search(r"(\.invalid|example\.(com|org|net))(/|$)", url):
+        errors.append(f"{ticket_id}: completion evidence URL is a placeholder host")
+    if not any(isinstance(link, dict) and link.get("url") == url for link in task.get("links", [])):
+        errors.append(f"{ticket_id}: completionEvidence.prUrl must also appear in links")
+    if evidence.get("level") == "GITHUB_VERIFIED" and not (evidence.get("verifiedOn") and evidence.get("verifiedBy")):
+        errors.append(f"{ticket_id}: GITHUB_VERIFIED evidence requires verifiedOn and verifiedBy")
     return errors
 
 
 def _task_sort_key(task: dict[str, Any]) -> tuple[int, str]:
     match = ID_PATTERN.fullmatch(str(task.get("id", "")))
-    return (int(match.group(1)) if match else 10000, str(task.get("id", "")))
+    return (int(match.group(1)) if match else sys.maxsize, str(task.get("id", "")))
 
 
 def render_dashboard(registry: dict[str, Any]) -> str:
@@ -376,7 +421,16 @@ def write_atomic(path: Path, content: str) -> None:
         raise
 
 
-def command_validate(_: argparse.Namespace) -> int:
+def _load_valid() -> tuple[dict[str, Any], dict[str, Any]]:
+    registry = load_json(REGISTRY_PATH)
+    schema = load_json(SCHEMA_PATH)
+    errors = validate_registry(registry, schema)
+    if errors:
+        raise CommandError("registry is invalid:\n" + "\n".join(f"  {error}" for error in errors), 1)
+    return registry, schema
+
+
+def command_validate(args: argparse.Namespace) -> int:
     try:
         registry = load_json(REGISTRY_PATH)
         schema = load_json(SCHEMA_PATH)
@@ -384,12 +438,25 @@ def command_validate(_: argparse.Namespace) -> int:
         print(error, file=sys.stderr)
         return 1
     errors = validate_registry(registry, schema)
+    check_github = getattr(args, "check_github", False)
+    if not errors and check_github:
+        errors = check_github_references(registry)
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print(f"Ticket registry valid: {len(registry['tasks'])} tasks, {len(registry['features'])} features, {len(registry['epics'])} epics.")
+    suffix = " GitHub references verified." if check_github else ""
+    print(f"Ticket registry valid: {len(registry['tasks'])} tasks, {len(registry['features'])} features, {len(registry['epics'])} epics.{suffix}")
     return 0
+
+
+def _unmet_requirements(registry: dict[str, Any], task: dict[str, Any]) -> list[str]:
+    by_id = {item["id"]: item for item in registry["tasks"]}
+    return [
+        dependency["taskId"]
+        for dependency in task["dependencies"]
+        if dependency["relation"] == "requires" and by_id[dependency["taskId"]]["status"] != "DONE"
+    ]
 
 
 def command_list(args: argparse.Namespace) -> int:
@@ -405,8 +472,52 @@ def command_list(args: argparse.Namespace) -> int:
         tasks = [task for task in tasks if task["featureId"] == args.feature]
     if args.priority:
         tasks = [task for task in tasks if task["priority"] == args.priority]
+    if args.readiness:
+        tasks = [task for task in tasks if task["readiness"] == args.readiness]
+    if args.category:
+        tasks = [task for task in tasks if task["category"] == args.category]
+    if args.assignee:
+        tasks = [task for task in tasks if (task.get("execution") or {}).get("actor") == args.assignee]
+    if args.available:
+        tasks = [
+            task for task in tasks
+            if task["status"] == "READY" and not _unmet_requirements(registry, task)
+        ]
     for task in tasks:
         print(f"{task['id']}\t{task['status']}\t{task['readiness']}\t{task['priority']}\t{task['title']}")
+    return 0
+
+
+def command_show(args: argparse.Namespace) -> int:
+    try:
+        registry = load_json(REGISTRY_PATH)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    task = next((item for item in registry["tasks"] if item["id"] == args.ticket_id), None)
+    if task is None:
+        print(f"ERROR: unknown ticket {args.ticket_id}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(task, indent=2, ensure_ascii=False))
+        return 0
+    by_id = {item["id"]: item for item in registry["tasks"]}
+    print(f"{task['id']}  {task['title']}")
+    print(f"status={task['status']} readiness={task['readiness']} priority={task['priority']} feature={task['featureId']}")
+    print(f"revision={len(task['history'])}  (pass as --expected-revision to claim/transition/note)")
+    print(f"objective: {task['objective']}")
+    for label, key in (("scope", "scope"), ("out of scope", "outOfScope"), ("acceptance", "acceptanceCriteria")):
+        for item in task[key]:
+            print(f"  {label}: {item}")
+    for dependency in task["dependencies"]:
+        target = by_id[dependency["taskId"]]
+        print(f"  {dependency['relation']}: {target['id']} [{target['status']}] {dependency['reason']}")
+    unmet = _unmet_requirements(registry, task)
+    print("claimable: " + ("yes" if task["status"] == "READY" and not unmet else f"no (status={task['status']}, unmet={unmet})"))
+    if task.get("execution"):
+        print(f"execution: {task['execution']}")
+    for note in task.get("notes", []):
+        print(f"  note {note['at']} {note['actor']}: {note['text']}")
     return 0
 
 
@@ -432,9 +543,6 @@ def command_next_id(args: argparse.Namespace) -> int:
         and (match := ID_PATTERN.fullmatch(str(task.get("id", ""))))
     ]
     candidate = max(numbers, default=0) + 1
-    if candidate > 9999:
-        print("ERROR: TEON task ID sequence is exhausted.", file=sys.stderr)
-        return 1
     print(f"TEON-{candidate:04d}-{args.category}")
     print("Candidate only; steward assigns it in the canonical registry.", file=sys.stderr)
     return 0
@@ -469,185 +577,372 @@ def command_render(args: argparse.Namespace) -> int:
     return 0
 
 
+class CommandError(Exception):
+    def __init__(self, message: str, code: int = 2) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class _RegistryLock:
+    """Exclusive advisory lock for read-modify-write within one checkout (O_EXCL lock file)."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path.with_name(path.name + ".lock")
+
+    def __enter__(self) -> "_RegistryLock":
+        deadline = time.monotonic() + LOCK_TIMEOUT_SECONDS
+        while True:
+            try:
+                descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                if time.monotonic() >= deadline:
+                    raise CommandError(
+                        f"registry lock {self.path.name} is held; if no ticket command is running, "
+                        "remove the stale lock file manually", EXIT_CONFLICT)
+                time.sleep(0.02)
+                continue
+            os.write(descriptor, str(os.getpid()).encode())
+            os.close(descriptor)
+            return self
+
+    def __exit__(self, *_: object) -> None:
+        try:
+            os.unlink(self.path)
+        except FileNotFoundError:
+            pass
+
+
+def _file_digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _mutate(apply: Callable[[dict[str, Any]], str]) -> int:
+    """Serialized, validated read-modify-write with compare-and-swap on the file digest."""
+    try:
+        with _RegistryLock(REGISTRY_PATH):
+            registry, schema = _load_valid()
+            digest = _file_digest(REGISTRY_PATH)
+            message = apply(registry)
+            errors = validate_registry(registry, schema)
+            if errors:
+                raise CommandError("change would make the registry invalid:\n" + "\n".join(f"  {e}" for e in errors), 1)
+            if _file_digest(REGISTRY_PATH) != digest:
+                raise CommandError("registry changed on disk during the operation; nothing written", EXIT_CONFLICT)
+            write_atomic(REGISTRY_PATH, json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+    except (CommandError, ValueError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return error.code if isinstance(error, CommandError) else 1
+    print(message)
+    return 0
+
+
+def _find_task(registry: dict[str, Any], ticket_id: str) -> dict[str, Any]:
+    task = next((item for item in registry["tasks"] if item["id"] == ticket_id), None)
+    if task is None:
+        raise CommandError(f"unknown ticket {ticket_id}")
+    return task
+
+
+def _require_revision(task: dict[str, Any], expected: int) -> None:
+    actual = len(task["history"])
+    if actual != expected:
+        raise CommandError(
+            f"stale state for {task['id']}: expected revision {expected}, registry is at {actual} "
+            f"(status {task['status']}). Re-read with `show` and retry.", EXIT_CONFLICT)
+
+
+def _git(*arguments: str, cwd: Path | None = None) -> str:
+    try:
+        result = subprocess.run(["git", *arguments], cwd=cwd or ROOT, capture_output=True, text=True, check=False)
+    except OSError as error:
+        raise CommandError(f"git is unavailable: {error}") from error
+    if result.returncode != 0:
+        raise CommandError(f"git {' '.join(arguments)} failed: {result.stderr.strip()}")
+    return result.stdout
+
+
+def _check_upstream(ticket_id: str, expected_status: str, revision: int, ref: str) -> None:
+    relative = REGISTRY_PATH.relative_to(ROOT).as_posix()
+    try:
+        upstream = json.loads(_git("show", f"{ref}:{relative}"))
+    except json.JSONDecodeError as error:
+        raise CommandError(f"{ref}:{relative} is not valid JSON: {error}") from error
+    task = next((item for item in upstream.get("tasks", []) if item.get("id") == ticket_id), None)
+    if task is None:
+        raise CommandError(f"{ticket_id} does not exist in {ref}; refusing to claim an unpublished ticket", EXIT_CONFLICT)
+    if task.get("status") != expected_status or len(task.get("history", [])) != revision:
+        raise CommandError(
+            f"{ref} has {ticket_id} at status {task.get('status')} revision {len(task.get('history', []))}; "
+            "local registry is stale or diverged. Fetch and rebase first.", EXIT_CONFLICT)
+
+
+def _verify_worktree(worktree: str, branch: str) -> None:
+    path = Path(worktree)
+    if not path.is_dir():
+        raise CommandError(f"worktree {worktree} does not exist; create it with `git worktree add` first")
+    current = _git("rev-parse", "--abbrev-ref", "HEAD", cwd=path).strip()
+    if current != branch:
+        raise CommandError(f"worktree {worktree} is on branch {current!r}, not {branch!r}")
+
+
 def _append_history(task: dict[str, Any], new_status: str, actor: str, reason: str, evidence: list[str]) -> None:
     old_status = task["status"]
     if new_status not in TRANSITIONS.get(old_status, set()):
-        raise ValueError(f"transition {old_status} -> {new_status} is not allowed")
+        raise CommandError(f"transition {old_status} -> {new_status} is not allowed")
+    today = date.today().isoformat()
     task["history"].append({
-        "from": old_status,
-        "to": new_status,
-        "at": date.today().isoformat(),
-        "actor": actor,
-        "reason": reason,
-        "evidence": evidence,
+        "from": old_status, "to": new_status, "at": today,
+        "actor": actor, "reason": reason, "evidence": evidence,
     })
     task["status"] = new_status
-    task["updatedOn"] = date.today().isoformat()
+    task["updatedOn"] = today
+
+
+def _gh_pr(url: str) -> dict[str, Any]:
+    match = PR_URL_PATTERN.fullmatch(url)
+    if not match:
+        raise CommandError(f"not a GitHub pull request URL: {url}")
+    try:
+        result = subprocess.run(
+            ["gh", "pr", "view", match.group(2), "--repo", match.group(1), "--json",
+             "state,headRefOid,mergeCommit,commits"],
+            capture_output=True, text=True, check=False)
+    except OSError as error:
+        raise CommandError(f"gh CLI unavailable, cannot verify {url}: {error}") from error
+    if result.returncode != 0:
+        raise CommandError(f"gh could not read {url}: {result.stderr.strip()}")
+    return json.loads(result.stdout)
+
+
+def _verify_merged(url: str, merge_sha: str) -> None:
+    pr = _gh_pr(url)
+    actual = (pr.get("mergeCommit") or {}).get("oid")
+    if pr.get("state") != "MERGED" or actual != merge_sha:
+        raise CommandError(f"GitHub says {url} is {pr.get('state')} with merge commit {actual}; not {merge_sha}")
+
+
+def check_github_references(registry: dict[str, Any]) -> list[str]:
+    """Network check: IN_REVIEW SHAs equal the live PR head; DONE merges match GitHub."""
+    errors: list[str] = []
+    for task in registry["tasks"]:
+        try:
+            if task["status"] == "IN_REVIEW":
+                for link in task["links"]:
+                    if PR_URL_PATTERN.fullmatch(link["url"]) and "sha" in link:
+                        head = _gh_pr(link["url"]).get("headRefOid")
+                        if head != link["sha"]:
+                            errors.append(f"{task['id']}: stale PR head SHA {link['sha']} (live head {head}) in {link['url']}")
+            elif task["status"] == "DONE":
+                evidence = task["completionEvidence"]
+                _verify_merged(evidence["prUrl"], evidence["mergeCommit"])
+        except CommandError as error:
+            errors.append(f"{task['id']}: {error}")
+    return errors
 
 
 def command_claim(args: argparse.Namespace) -> int:
-    try:
-        registry = load_json(REGISTRY_PATH)
-        schema = load_json(SCHEMA_PATH)
-    except ValueError as error:
-        print(error, file=sys.stderr)
-        return 1
-    errors = validate_registry(registry, schema)
-    if errors:
-        print("ERROR: registry is invalid; refusing to modify it.", file=sys.stderr)
-        for error in errors:
-            print(f"  {error}", file=sys.stderr)
-        return 1
-    task = next((item for item in registry["tasks"] if item["id"] == args.ticket_id), None)
-    if task is None:
-        print(f"ERROR: unknown ticket {args.ticket_id}", file=sys.stderr)
-        return 2
-    if task["status"] != "READY":
-        print(f"ERROR: only READY tickets can be claimed (current: {task['status']}).", file=sys.stderr)
-        return 2
-    blocked = [
-        dependency["taskId"]
-        for dependency in task["dependencies"]
-        if dependency["relation"] == "requires"
-        and next(item for item in registry["tasks"] if item["id"] == dependency["taskId"])["status"] != "DONE"
-    ]
-    if blocked:
-        print(f"ERROR: required tickets are not DONE: {', '.join(blocked)}", file=sys.stderr)
-        return 2
-    task["execution"] = {
-        "actor": args.actor,
-        "mode": args.mode,
-        "branch": args.branch,
-        "worktree": args.worktree,
-    }
-    try:
+    def apply(registry: dict[str, Any]) -> str:
+        task = _find_task(registry, args.ticket_id)
+        _require_revision(task, args.expected_revision)
+        if task["status"] != "READY":
+            raise CommandError(f"only READY tickets can be claimed (current: {task['status']}).")
+        unmet = _unmet_requirements(registry, task)
+        if unmet:
+            raise CommandError(f"required tickets are not DONE: {', '.join(unmet)}")
+        if args.upstream_ref:
+            _check_upstream(task["id"], "READY", args.expected_revision, args.upstream_ref)
+        if not args.skip_worktree_check:
+            _verify_worktree(args.worktree, args.branch)
+        task["execution"] = {"actor": args.actor, "mode": args.mode, "branch": args.branch, "worktree": args.worktree}
         _append_history(task, "IN_PROGRESS", args.actor, "Claimed for isolated execution.", [])
-    except ValueError as error:
-        print(f"ERROR: {error}", file=sys.stderr)
-        return 2
-    errors = validate_registry(registry, schema)
-    if errors:
-        print("ERROR: claim would make the registry invalid.", file=sys.stderr)
-        for error in errors:
-            print(f"  {error}", file=sys.stderr)
-        return 1
-    write_atomic(REGISTRY_PATH, json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
-    print(f"Claimed {args.ticket_id} for {args.actor}.")
-    return 0
+        return (f"Claimed {args.ticket_id} for {args.actor} (local to this checkout). The claim is authoritative "
+                "only once merged into the canonical branch.")
+    return _mutate(apply)
+
+
+def command_note(args: argparse.Namespace) -> int:
+    def apply(registry: dict[str, Any]) -> str:
+        task = _find_task(registry, args.ticket_id)
+        _require_revision(task, args.expected_revision)
+        task.setdefault("notes", []).append({"at": date.today().isoformat(), "actor": args.actor, "text": args.text})
+        return f"Recorded progress note on {args.ticket_id}."
+    return _mutate(apply)
+
+
+def command_create(args: argparse.Namespace) -> int:
+    def apply(registry: dict[str, Any]) -> str:
+        if args.category not in CATEGORIES:
+            raise CommandError(f"unknown category {args.category!r}; choose from {', '.join(sorted(CATEGORIES))}")
+        number = max(
+            (int(m.group(1)) for t in registry["tasks"] if (m := ID_PATTERN.fullmatch(t["id"]))), default=0) + 1
+        ticket_id = f"TEON-{number:04d}-{args.category}"
+        today = date.today().isoformat()
+        registry["tasks"].append({
+            "id": ticket_id, "title": args.title, "featureId": args.feature, "category": args.category,
+            "status": "OPEN", "readiness": args.readiness, "priority": args.priority,
+            "objective": args.objective, "scope": args.scope, "outOfScope": args.out_of_scope or [],
+            "acceptanceCriteria": args.acceptance,
+            "dependencies": [
+                {"taskId": target, "relation": "requires", "reason": "declared at creation"}
+                for target in args.requires or []
+            ],
+            "sources": args.source or [], "links": [], "execution": None,
+            "history": [{"from": None, "to": "OPEN", "at": today, "actor": args.actor,
+                         "reason": "Ticket created.", "evidence": []}],
+            "createdOn": today, "updatedOn": today, "recordedOn": today,
+        })
+        if args.readiness == "DEFERRED":
+            registry["tasks"][-1]["trigger"] = args.trigger or ""
+        return f"Created {ticket_id}."
+    return _mutate(apply)
 
 
 def command_transition(args: argparse.Namespace) -> int:
-    try:
-        registry = load_json(REGISTRY_PATH)
-        schema = load_json(SCHEMA_PATH)
-    except ValueError as error:
-        print(error, file=sys.stderr)
-        return 1
-    errors = validate_registry(registry, schema)
-    if errors:
-        print("ERROR: registry is invalid; refusing to modify it.", file=sys.stderr)
-        for error in errors:
-            print(f"  {error}", file=sys.stderr)
-        return 1
-    task = next((item for item in registry["tasks"] if item["id"] == args.ticket_id), None)
-    if task is None:
-        print(f"ERROR: unknown ticket {args.ticket_id}", file=sys.stderr)
-        return 2
-    target = args.to
-    if target == "IN_PROGRESS":
-        print("ERROR: use `claim` to enter IN_PROGRESS with execution metadata.", file=sys.stderr)
-        return 2
-    evidence = args.evidence or []
-    if target == "READY":
-        if task["readiness"] != "SPECIFIED":
-            print("ERROR: only SPECIFIED tickets can become READY.", file=sys.stderr)
-            return 2
-        for dependency in task["dependencies"]:
-            if dependency["relation"] == "requires":
-                prerequisite = next(item for item in registry["tasks"] if item["id"] == dependency["taskId"])
-                if prerequisite["status"] != "DONE":
-                    print(f"ERROR: prerequisite {prerequisite['id']} is not DONE.", file=sys.stderr)
-                    return 2
-    if target == "IN_REVIEW":
-        if not args.pr_url or not re.fullmatch(r"[0-9a-f]{40}", args.head_sha or ""):
-            print("ERROR: IN_REVIEW requires --pr-url and a full --head-sha.", file=sys.stderr)
-            return 2
-        if not any(link.get("url") == args.pr_url for link in task["links"]):
-            task["links"].append({"label": "PR under review", "url": args.pr_url, "sha": args.head_sha})
+    def apply(registry: dict[str, Any]) -> str:
+        task = _find_task(registry, args.ticket_id)
+        _require_revision(task, args.expected_revision)
+        target = args.to
+        evidence = list(args.evidence or [])
+        if target == "READY":
+            if task["readiness"] != "SPECIFIED":
+                raise CommandError("only SPECIFIED tickets can become READY.")
+            unmet = _unmet_requirements(registry, task)
+            if unmet:
+                raise CommandError(f"prerequisite {', '.join(unmet)} is not DONE.")
+        if target == "IN_REVIEW":
+            if not args.pr_url or not SHA_PATTERN.fullmatch(args.head_sha or ""):
+                raise CommandError("IN_REVIEW requires --pr-url and a full --head-sha.")
+            if not PR_URL_PATTERN.fullmatch(args.pr_url):
+                raise CommandError("--pr-url must be https://github.com/<owner>/<repo>/pull/<n>.")
+            if args.verify_github:
+                head = _gh_pr(args.pr_url).get("headRefOid")
+                if head != args.head_sha:
+                    raise CommandError(f"--head-sha is stale: GitHub head is {head}", EXIT_CONFLICT)
+                evidence.append(f"github-verified-head:{args.head_sha}")
+            link = next((item for item in task["links"] if item["url"] == args.pr_url), None)
+            if link is None:
+                task["links"].append({"label": "PR under review", "url": args.pr_url, "sha": args.head_sha})
+            else:
+                link["sha"] = args.head_sha
+        if target == "DONE":
+            if task["status"] != "IN_REVIEW":
+                raise CommandError("only IN_REVIEW work can become DONE.")
+            if not SHA_PATTERN.fullmatch(args.merged_sha or "") or set(args.merged_sha) == {"0"}:
+                raise CommandError("DONE requires a real 40-character --merged-sha.")
+            if not args.pr_url or not PR_URL_PATTERN.fullmatch(args.pr_url):
+                raise CommandError("DONE requires --pr-url of the merged GitHub pull request.")
+            if not evidence or not args.summary:
+                raise CommandError("DONE requires --summary and at least one --evidence reference.")
+            claimant = next((e["actor"] for e in reversed(task["history"]) if e["to"] == "IN_PROGRESS"), None)
+            if claimant == args.actor and not args.self_accept:
+                raise CommandError(f"{args.actor} implemented this ticket; acceptance needs a different actor "
+                                   "(or --self-accept, which is recorded as such).")
+            if claimant == args.actor:
+                evidence.append(f"self-accepted:{args.actor}")
+            level = "STRUCTURAL"
+            if args.verify_github:
+                _verify_merged(args.pr_url, args.merged_sha)
+                level = "GITHUB_VERIFIED"
+            completion: dict[str, Any] = {"level": level, "prUrl": args.pr_url, "mergeCommit": args.merged_sha}
+            if level == "GITHUB_VERIFIED":
+                completion.update({"verifiedOn": date.today().isoformat(), "verifiedBy": args.actor})
+            task["completionEvidence"] = completion
+            task["mergedCommit"] = args.merged_sha
+            task["completionSummary"] = args.summary
+            if not any(link["url"] == args.pr_url for link in task["links"]):
+                task["links"].append({"label": "Merged pull request", "url": args.pr_url, "sha": args.merged_sha})
+            evidence.append(f"merge:{args.merged_sha}")
+        if target == "BLOCKED":
+            if not args.blocker:
+                raise CommandError("BLOCKED requires --blocker with the concrete reason or blocker ticket.")
+            task["blockedReason"] = args.blocker
         else:
-            for link in task["links"]:
-                if link.get("url") == args.pr_url:
-                    link["sha"] = args.head_sha
-    if target == "DONE":
-        if task["status"] != "IN_REVIEW":
-            print("ERROR: only IN_REVIEW work can become DONE.", file=sys.stderr)
-            return 2
-        if not re.fullmatch(r"[0-9a-f]{40}", args.merged_sha or "") or not evidence:
-            print("ERROR: DONE requires --merged-sha and at least one --evidence reference.", file=sys.stderr)
-            return 2
-        task["mergedCommit"] = args.merged_sha
-        task["completionSummary"] = args.summary or args.reason
-        task["links"].append({"label": "Integrated merge commit", "url": evidence[0], "sha": args.merged_sha})
-        evidence.append(f"merge:{args.merged_sha}")
-    if target == "BLOCKED":
-        if not args.blocker:
-            print("ERROR: BLOCKED requires --blocker with the concrete reason or blocker ticket.", file=sys.stderr)
-            return 2
-        task["blockedReason"] = args.blocker
-    if target != "BLOCKED":
-        task.pop("blockedReason", None)
-    if target in {"OPEN", "READY", "DONE", "CANCELLED"}:
-        task["execution"] = None
-    try:
+            task.pop("blockedReason", None)
+        if target in {"OPEN", "READY", "DONE", "CANCELLED"}:
+            task["execution"] = None
         _append_history(task, target, args.actor, args.reason, evidence)
-    except ValueError as error:
-        print(f"ERROR: {error}", file=sys.stderr)
-        return 2
-    errors = validate_registry(registry, schema)
-    if errors:
-        print("ERROR: transition would make the registry invalid.", file=sys.stderr)
-        for error in errors:
-            print(f"  {error}", file=sys.stderr)
-        return 1
-    write_atomic(REGISTRY_PATH, json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
-    print(f"Moved {args.ticket_id} to {target}.")
-    return 0
+        return f"Moved {args.ticket_id} to {target}."
+    return _mutate(apply)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    validate_parser = subparsers.add_parser("validate", help="validate registry and schema")
+    validate_parser = subparsers.add_parser("validate", help="validate registry against schema and rules")
+    validate_parser.add_argument("--check-github", action="store_true",
+                                 help="also verify PR heads and merges against GitHub (needs gh)")
     validate_parser.set_defaults(func=command_validate)
     list_parser = subparsers.add_parser("list", help="list tickets")
     list_parser.add_argument("--status", choices=sorted(TASK_STATUSES))
     list_parser.add_argument("--feature")
     list_parser.add_argument("--priority", choices=sorted(PRIORITIES))
+    list_parser.add_argument("--readiness", choices=sorted(READINESS))
+    list_parser.add_argument("--category", choices=sorted(CATEGORIES))
+    list_parser.add_argument("--assignee")
+    list_parser.add_argument("--available", action="store_true", help="READY tickets whose required tickets are all DONE")
     list_parser.set_defaults(func=command_list)
+    show_parser = subparsers.add_parser("show", help="inspect one ticket with dependency state and revision")
+    show_parser.add_argument("ticket_id")
+    show_parser.add_argument("--json", action="store_true")
+    show_parser.set_defaults(func=command_show)
     next_parser = subparsers.add_parser("next-id", help="show the next unallocated ID candidate")
     next_parser.add_argument("--category", required=True)
     next_parser.set_defaults(func=command_next_id)
     render_parser = subparsers.add_parser("render", help="render or check TICKETS.md")
     render_parser.add_argument("--check", action="store_true")
     render_parser.set_defaults(func=command_render)
-    claim_parser = subparsers.add_parser("claim", help="claim a READY task in an isolated worktree")
+
+    create_parser = subparsers.add_parser("create", help="create an OPEN ticket with the next sequence number")
+    create_parser.add_argument("--title", required=True)
+    create_parser.add_argument("--feature", required=True)
+    create_parser.add_argument("--category", required=True)
+    create_parser.add_argument("--priority", choices=sorted(PRIORITIES), default="P2")
+    create_parser.add_argument("--readiness", choices=sorted(READINESS), default="NEEDS_DEFINITION")
+    create_parser.add_argument("--objective", required=True)
+    create_parser.add_argument("--scope", action="append", required=True)
+    create_parser.add_argument("--out-of-scope", action="append")
+    create_parser.add_argument("--acceptance", action="append", required=True)
+    create_parser.add_argument("--requires", action="append", help="prerequisite ticket ID (repeatable)")
+    create_parser.add_argument("--source", action="append")
+    create_parser.add_argument("--trigger")
+    create_parser.add_argument("--actor", required=True)
+    create_parser.set_defaults(func=command_create)
+
+    claim_parser = subparsers.add_parser("claim", help="claim a READY task for an existing isolated worktree")
     claim_parser.add_argument("ticket_id")
     claim_parser.add_argument("--actor", required=True)
     claim_parser.add_argument("--mode", choices=["human", "agent", "pair"], required=True)
     claim_parser.add_argument("--branch", required=True)
     claim_parser.add_argument("--worktree", required=True)
+    claim_parser.add_argument("--expected-revision", type=int, required=True,
+                              help="ticket revision from `show`; the claim fails if the registry moved on")
+    claim_parser.add_argument("--upstream-ref", help="e.g. origin/main: refuse if that ref disagrees about the ticket")
+    claim_parser.add_argument("--skip-worktree-check", action="store_true")
     claim_parser.set_defaults(func=command_claim)
+
+    note_parser = subparsers.add_parser("note", help="append a progress note without changing status")
+    note_parser.add_argument("ticket_id")
+    note_parser.add_argument("--actor", required=True)
+    note_parser.add_argument("--text", required=True)
+    note_parser.add_argument("--expected-revision", type=int, required=True)
+    note_parser.set_defaults(func=command_note)
+
     transition_parser = subparsers.add_parser("transition", help="apply a validated lifecycle transition")
     transition_parser.add_argument("ticket_id")
     transition_parser.add_argument("--to", choices=sorted(TASK_STATUSES - {"IN_PROGRESS"}), required=True)
     transition_parser.add_argument("--actor", required=True)
     transition_parser.add_argument("--reason", required=True)
+    transition_parser.add_argument("--expected-revision", type=int, required=True)
     transition_parser.add_argument("--evidence", action="append")
     transition_parser.add_argument("--pr-url")
     transition_parser.add_argument("--head-sha")
     transition_parser.add_argument("--merged-sha")
     transition_parser.add_argument("--summary")
     transition_parser.add_argument("--blocker")
+    transition_parser.add_argument("--verify-github", action="store_true",
+                                   help="check PR head (IN_REVIEW) or merge commit (DONE) via gh")
+    transition_parser.add_argument("--self-accept", action="store_true",
+                                   help="allow the implementing actor to accept; recorded in evidence")
     transition_parser.set_defaults(func=command_transition)
     return parser
 

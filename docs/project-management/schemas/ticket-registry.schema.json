@@ -14,7 +14,7 @@
       "required": ["prefix", "pattern", "categories", "allocation"],
       "properties": {
         "prefix": { "const": "TEON" },
-        "pattern": { "const": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
+        "pattern": { "const": "^TEON-[0-9]{4,}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
         "categories": {
           "type": "object",
           "additionalProperties": { "type": "string", "minLength": 1 }
@@ -67,7 +67,7 @@
       "additionalProperties": false,
       "required": ["taskId", "relation", "reason"],
       "properties": {
-        "taskId": { "type": "string", "pattern": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
+        "taskId": { "type": "string", "pattern": "^TEON-[0-9]{4,}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
         "relation": { "enum": ["requires", "related"] },
         "reason": { "type": "string", "minLength": 1 }
       }
@@ -89,10 +89,10 @@
       "properties": {
         "from": { "type": ["string", "null"] },
         "to": { "enum": ["OPEN", "READY", "IN_PROGRESS", "IN_REVIEW", "DONE", "BLOCKED", "CANCELLED"] },
-        "at": { "type": ["string", "null"] },
+        "at": { "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }] },
         "actor": { "type": "string", "minLength": 1 },
         "reason": { "type": "string", "minLength": 1 },
-        "evidence": { "type": "array", "items": { "type": "string" } }
+        "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     },
     "execution": {
@@ -106,6 +106,28 @@
         "worktree": { "type": "string", "minLength": 1 }
       }
     },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "actor", "text"],
+      "properties": {
+        "at": { "type": "string", "format": "date" },
+        "actor": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "completionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "prUrl", "mergeCommit"],
+      "properties": {
+        "level": { "enum": ["STRUCTURAL", "GITHUB_VERIFIED"] },
+        "prUrl": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[0-9]+$" },
+        "mergeCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "verifiedOn": { "type": "string", "format": "date" },
+        "verifiedBy": { "type": "string", "minLength": 1 }
+      }
+    },
     "task": {
       "type": "object",
       "additionalProperties": false,
@@ -115,7 +137,7 @@
         "sources", "links", "execution", "history", "createdOn", "updatedOn", "recordedOn"
       ],
       "properties": {
-        "id": { "type": "string", "pattern": "^TEON-[0-9]{4}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
+        "id": { "type": "string", "pattern": "^TEON-[0-9]{4,}-(?:LW|LR|W|R|H|M|S|D|T|A|F|P)$" },
         "title": { "type": "string", "minLength": 1 },
         "featureId": { "type": "string" },
         "category": { "enum": ["W", "LW", "R", "LR", "H", "M", "S", "D", "T", "A", "F", "P"] },
@@ -131,13 +153,15 @@
         "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
         "execution": { "anyOf": [{ "$ref": "#/$defs/execution" }, { "type": "null" }] },
         "history": { "type": "array", "items": { "$ref": "#/$defs/historyEvent" }, "minItems": 1 },
-        "createdOn": { "type": ["string", "null"] },
-        "updatedOn": { "type": ["string", "null"] },
+        "createdOn": { "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }] },
+        "updatedOn": { "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }] },
         "recordedOn": { "type": "string", "format": "date" },
         "trigger": { "type": "string", "minLength": 1 },
         "blockedReason": { "type": "string", "minLength": 1 },
         "completionSummary": { "type": "string", "minLength": 1 },
-        "mergedCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+        "mergedCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "completionEvidence": { "$ref": "#/$defs/completionEvidence" },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/note" } }
       }
     }
   }

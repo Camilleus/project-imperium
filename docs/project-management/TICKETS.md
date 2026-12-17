@@ -11,8 +11,8 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | CANCELLED | 0 |
 | DONE | 12 |
 | IN_PROGRESS | 1 |
-| IN_REVIEW | 3 |
-| OPEN | 29 |
+| IN_REVIEW | 4 |
+| OPEN | 28 |
 | READY | 0 |
 
 ## Work inventory
@@ -115,7 +115,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | `TEON-0016-H` | OPEN | SPECIFIED | P1 | Run economy sweeps and acceptance hardening |
 | `TEON-0032-H` | OPEN | SPECIFIED | P1 | Reach the planned employment and needs targets and reduce price-band saturation |
 | `TEON-0034-W` | OPEN | SPECIFIED | P2 | Make firm job targets and wage reserves honest |
-| `TEON-0035-W` | OPEN | SPECIFIED | P1 | Guarantee staple deposits for every country |
+| `TEON-0035-W` | IN_REVIEW | SPECIFIED | P1 | Guarantee staple deposits for every country |
 | `TEON-0038-D` | OPEN | NEEDS_DEFINITION | P1 | Approve M1 economy acceptance criteria and consumption calibration |
 | `TEON-0041-W` | OPEN | SPECIFIED | P2 | Cap hiring at productive capacity |
 

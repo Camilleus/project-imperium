@@ -2413,7 +2413,7 @@
       "title": "Guarantee staple deposits for every country",
       "featureId": "M1.C6",
       "category": "W",
-      "status": "OPEN",
+      "status": "IN_REVIEW",
       "readiness": "SPECIFIED",
       "priority": "P1",
       "objective": "No country lacks grain or wood with no way to import it, because 1 percent of generated countries die and 3.5 percent lose most of their population from that alone.",
@@ -2432,8 +2432,19 @@
       "sources": [
         "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
       ],
-      "links": [],
-      "execution": null,
+      "links": [
+        {
+          "label": "PR under review",
+          "url": "https://github.com/Camilleus/project-imperium/pull/22",
+          "sha": "1b13df5b031dd6271d73a1c130e11728064470bd"
+        }
+      ],
+      "execution": {
+        "actor": "claude-agent-teon0157-m1d",
+        "mode": "agent",
+        "branch": "feat/m1d-government-demand",
+        "worktree": "/home/camilleus/projekty/project-imperium-m1d"
+      },
       "history": [
         {
           "from": null,
@@ -2442,6 +2453,32 @@
           "actor": "claude-agent-teon0156-audit",
           "reason": "Ticket created.",
           "evidence": []
+        },
+        {
+          "from": "OPEN",
+          "to": "READY",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Scope and acceptance are actionable; no prerequisites.",
+          "evidence": []
+        },
+        {
+          "from": "READY",
+          "to": "IN_PROGRESS",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Claimed for isolated execution.",
+          "evidence": []
+        },
+        {
+          "from": "IN_PROGRESS",
+          "to": "IN_REVIEW",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Implemented on feat/m1d-government-demand; PR #22 (draft, stacked on #21). Acceptance evidence: StapleGuaranteeTests (11) green; 100 seeds x 20 years: countries below 30 percent of start population 18 -> 0, minimum employment 0.00 -> 0.17; CI green on the head (ubuntu, windows, macOS, probe-compare, client-smoke, ticket-registry). Needs independent acceptance; the author must not self-accept.",
+          "evidence": [
+            "report:docs/implementation/TEON-0157_M1D_REPORT.md"
+          ]
         }
       ],
       "createdOn": "2026-12-17",
@@ -2819,7 +2856,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "Implemented in draft PR #22 (head 1b13df5, CI green on ubuntu, windows, macOS, probe-compare, client-smoke, ticket-registry). Cannot be claimed until TEON-0018-W is DONE. Tests: GovernmentPurchaseTests 12, GovernmentPurchaseHostTests 14, PurchaseFormatTests 11; Godot 4.7.2 UI smoke IMPERIUM_UI_SMOKE OK. Acceptance needs the owner's decision 2 (docs/implementation/TEON-0157_OWNER_DECISIONS.md)."
+        }
+      ]
     },
     {
       "id": "TEON-0044-H",
@@ -2863,7 +2907,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "Runs done and committed in docs/reports/economy-experiments-teon0157 (100 seeds x 20 years for 6 variants plus consumption and reserve diagnostics; 12 seeds x 40 years). Reading in docs/implementation/TEON-0157_M1D_REPORT.md section C. Cannot be claimed until TEON-0018-W is DONE."
+        }
+      ]
     },
     {
       "id": "TEON-0045-H",

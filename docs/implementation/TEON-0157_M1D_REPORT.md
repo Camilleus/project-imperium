@@ -6,7 +6,7 @@
 
 **`M1.D TECHNICALLY READY - OWNER DECISION REQUIRED`**
 
-Government purchases work, are bounded, deterministic, ledger-correct, saved and replayed, visible in the Economy tab and driven by a real Godot 4.7.2 UI smoke. The staple guarantee removes the countries that were doomed by missing grain or wood. But the measured economic benefit of purchases is small, and in kind instead of cash it is negative, so the milestone is not `GAMEPLAY READY`: whether the lever is worth shipping as designed, and what purchased goods are ultimately for, is the owner's call (decision 2). Not claimed: cross-OS identity (CI will say), visual layout (no GPU here), a fix for needs or employment.
+Government purchases work, are bounded, deterministic, ledger-correct, saved and replayed, visible in the Economy tab and driven by a real Godot 4.7.2 UI smoke. The staple guarantee removes the countries that were doomed by missing grain or wood. But the measured economic benefit of purchases is small, and in kind instead of cash it is negative, so the milestone is not `GAMEPLAY READY`: whether the lever is worth shipping as designed, and what purchased goods are ultimately for, is the owner's call (decision 2). Not claimed: visual layout (no GPU here), a fix for needs or employment. Cross-OS identity is shown only by the CI probe-compare on the pushed head (green).
 
 ## A. Integration (PR #21)
 
@@ -80,7 +80,7 @@ See the table in `TEON-0157_OWNER_DECISIONS.md` section 2.5 and `after/paired_vs
 
 ### Tests
 
-New: `GovernmentPurchaseTests` (12: default buys nothing; treasury delta equals reported flows each tick; daily cap; empty treasury; only selected goods and an empty treasury stock; country isolation; replay hash; command validation; policy and hash; in-kind feeding), `GovernmentPurchaseHostTests` (14: authorization, viewer scoping, Advance(n) versus ticks, save/load, replay, malformed lines, old format, heavy purchasing), `StapleGuaranteeTests` (11), `PurchaseFormatTests` (11). The expected-test manifest is updated. Full suite on this branch: Core 278, Architecture 358, Client 47, Sim 625, Host 115, all pass. Determinism across Linux, Windows and macOS is **not** established locally; CI's probe-compare must run on the pushed head.
+New: `GovernmentPurchaseTests` (12: default buys nothing; treasury delta equals reported flows each tick; daily cap; empty treasury; only selected goods and an empty treasury stock; country isolation; replay hash; command validation; policy and hash; in-kind feeding), `GovernmentPurchaseHostTests` (14: authorization, viewer scoping, Advance(n) versus ticks, save/load, replay, malformed lines, old format, heavy purchasing), `StapleGuaranteeTests` (11), `PurchaseFormatTests` (11). The expected-test manifest is updated. Full suite on this branch: Core 278, Architecture 358, Client 47, Sim 625, Host 115, all pass. Determinism across Linux, Windows and macOS was not run locally; the CI probe-compare on the pushed head passed (section F).
 
 ## D. World generator
 
@@ -108,7 +108,8 @@ New: `GovernmentPurchaseTests` (12: default buys nothing; treasury delta equals 
 | Your dirty worktree `project-imperium` | not touched; `git status` there is the same as at the start (`docs/README.md` modified, ADR 0016-0018, `docs/architecture/`, one implementation doc and `docs/reports/` untracked) |
 | Other worktrees | untouched; a temporary detached worktree for the hash comparison was created and removed |
 | Force push, merge, CI bypass | none |
-| CI for this branch | see the PR once it exists; **not run yet at the time of writing** |
+| PR | #22 (draft, base `audit/teon-0156-acceptance`, i.e. stacked on #21): https://github.com/Camilleus/project-imperium/pull/22 |
+| CI on head `1b13df5b031dd6271d73a1c130e11728064470bd` | pass on both runs (push and pull_request): build-test ubuntu, windows, macOS; probe-compare (cross-platform hash comparison); client-smoke (Godot 4.7.2); ticket-registry; GitGuardian. A later commit only touches ticket records and this report |
 
 ## G. Owner decisions
 

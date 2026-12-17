@@ -8,8 +8,11 @@ public sealed record CohortView(string Kind, long Population, long Employed, lon
 /// <summary>Market state of one good in one country. Prices are milli-units per unit of the good; quantities are milli-units of the good.</summary>
 public sealed record MarketGoodView(GoodId Good, long PriceMilli, long SupplyMilli, long DemandMilli, long VolumeMilli, long StockMilli);
 
-/// <summary>Money that moved inside a country during the last tick, by purpose.</summary>
-public sealed record CountryFlowView(long WagesMilli, long TaxMilli, long PublicSpendingMilli, long DividendsMilli, long CapitalInjectionMilli, long PurchasesMilli);
+/// <summary>
+/// Money that moved inside a country during the last tick, by purpose. <see cref="TreasuryDividendsMilli"/> is the part of the dividends the treasury received as owner;
+/// <see cref="TreasuryInjectionMilli"/> is the part of the capital injections the treasury paid as owner. Both are included in the totals above them.
+/// </summary>
+public sealed record CountryFlowView(long WagesMilli, long TaxMilli, long PublicSpendingMilli, long DividendsMilli, long CapitalInjectionMilli, long PurchasesMilli, long TreasuryDividendsMilli = 0, long TreasuryInjectionMilli = 0);
 
 /// <summary>Everything the economy exposes for one country. Derived from simulation state and never part of its hash.</summary>
 public sealed record CountryEconomyView(

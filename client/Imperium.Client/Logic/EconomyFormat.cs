@@ -29,7 +29,53 @@ public static class EconomyFormat
         return string.Empty;
     }
 
-    public static string Report(CountryEconomyView view, ImmutableArray<GoodView> goods)
+    /// <summary>Signed whole-unit amount with an explicit plus for gains.</summary>
+    public static string Signed(long milli) => (milli >= 0 ? "+" : "-") + Amount(System.Math.Abs(milli));
+
+    /// <summary>Change of a per-mille rate over a period, in percentage points ("+1.5 pp"); "n/a" when no earlier reading exists.</summary>
+    public static string PointChange(int nowPermille, int? beforePermille) =>
+        beforePermille is not { } before ? "n/a" : ((nowPermille - before) / 10.0).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + " pp";
+
+    /// <summary>The treasury's income and outgoings for the last day and what that means for its balance.</summary>
+    public static string Budget(CountryEconomyView view)
+    {
+        CountryFlowView f = view.LastTick;
+        long income = f.TaxMilli + f.TreasuryDividendsMilli;
+        long outgoings = f.PublicSpendingMilli + f.TreasuryInjectionMilli;
+        long net = income - outgoings;
+        var sb = new StringBuilder();
+        sb.Append("[color=#f7cc52]Budget[/color]  [color=#b9ad94]per day, last day[/color]\n");
+        sb.Append($"  In:  wage tax {Amount(f.TaxMilli)}, dividends from state firms {Amount(f.TreasuryDividendsMilli)}\n");
+        sb.Append($"  Out: payout to households {Amount(f.PublicSpendingMilli)}, wages funded for state firms {Amount(f.TreasuryInjectionMilli)}\n");
+        sb.Append($"  Net {Signed(net)} a day");
+        if (net < 0 && view.TreasuryMilli > 0) sb.Append($"; at this rate the treasury lasts {(view.TreasuryMilli / -net).ToString("N0", CultureInfo.InvariantCulture)} days");
+        sb.Append('\n');
+        return sb.ToString();
+    }
+
+    /// <summary>Movement of the key indicators since 1 and 6 months ago.</summary>
+    public static string Trends(EconomyHistory history)
+    {
+        var sb = new StringBuilder();
+        sb.Append("[color=#f7cc52]Trends[/color]  [color=#b9ad94]since 1 month · 6 months[/color]\n");
+        if (history.Samples.Count < 2)
+        {
+            sb.Append("  Advance time to build a history.\n");
+            return sb.ToString();
+        }
+        EconomySample now = history.Samples[^1];
+        EconomySample? m1 = history.Back(1);
+        EconomySample? m6 = history.Back(6);
+        string Pop(EconomySample? s) => s is not { } v || v.Population == 0 ? "n/a" : ((now.Population - v.Population) * 100.0 / v.Population).ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + "%";
+        string Tre(EconomySample? s) => s is not { } v ? "n/a" : Signed(now.TreasuryMilli - v.TreasuryMilli);
+        sb.Append($"  Employment {PointChange(now.EmploymentPermille, m1?.EmploymentPermille)} · {PointChange(now.EmploymentPermille, m6?.EmploymentPermille)}\n");
+        sb.Append($"  Needs met {PointChange(now.NeedsPermille, m1?.NeedsPermille)} · {PointChange(now.NeedsPermille, m6?.NeedsPermille)}\n");
+        sb.Append($"  Population {Pop(m1)} · {Pop(m6)}\n");
+        sb.Append($"  Treasury {Tre(m1)} · {Tre(m6)}\n");
+        return sb.ToString();
+    }
+
+    public static string Report(CountryEconomyView view, ImmutableArray<GoodView> goods, EconomyHistory? history = null)
     {
         var sb = new StringBuilder();
         sb.Append("[color=#f7cc52]People[/color]\n");
@@ -41,10 +87,13 @@ public static class EconomyFormat
             sb.Append($"  {CohortName(cohort.Kind)}: {ViewFormat.Population((int)cohort.Population)} people, needs met {Permille(cohort.NeedSatisfactionPermille)}, cash {Amount(cohort.CashMilli)}\n");
         }
 
+        if (history is not null) sb.Append('\n').Append(Trends(history));
+        sb.Append('\n').Append(Budget(view));
+
         sb.Append("\n[color=#f7cc52]Money[/color]\n");
         sb.Append($"  Treasury {Amount(view.TreasuryMilli)}   households {Amount(view.HouseholdCashMilli)}   firms {Amount(view.CompanyCashMilli)}\n");
         CountryFlowView flow = view.LastTick;
-        sb.Append($"  Last day: wages {Amount(flow.WagesMilli)}, tax {Amount(flow.TaxMilli)}, public spending {Amount(flow.PublicSpendingMilli)}, dividends {Amount(flow.DividendsMilli)}\n");
+        sb.Append($"  Last day: wages {Amount(flow.WagesMilli)}, dividends to all owners {Amount(flow.DividendsMilli)}\n");
 
         sb.Append("\n[color=#f7cc52]Markets[/color]  [color=#b9ad94]price · bought/day · stock[/color]\n");
         foreach (MarketGoodView good in view.Goods)

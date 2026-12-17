@@ -26,7 +26,7 @@ internal static class Variants
         "wage-share-500", "wage-share-850", "wage-min-50", "wage-min-200", "workforce-450", "workforce-750",
         "tax-0", "tax-20", "tax-40", "spend-0", "spend-250", "spend-500",
         "gp-low", "gp-mid", "gp-high", "gp-mid-all", "gp-mid-sub", "gp-mid-wine",
-        "demand-all-goods", "price-cover-5", "price-cover-20", "labour-fast", "labour-slow",
+        "guarantee-0", "guarantee-grain", "demand-all-goods", "price-cover-5", "price-cover-20", "labour-fast", "labour-slow",
     };
 
     internal static EconomicRules Apply(EconomicRules rules, string name)
@@ -66,6 +66,7 @@ internal static class Variants
             case "workforce-450": return rules with { Labour = rules.Labour with { WorkforcePermille = 450 } };
             case "workforce-750": return rules with { Labour = rules.Labour with { WorkforcePermille = 750 } };
             case "gp-low": case "gp-mid": case "gp-high": case "gp-mid-all": case "gp-mid-sub": case "gp-mid-wine": return rules;
+            case "guarantee-0": case "guarantee-grain": return rules;
             case "tax-0": case "tax-20": case "tax-40": case "spend-0": case "spend-250": case "spend-500": return rules;
             case "demand-all-goods": return AllGoodsDemand(rules);
             case "price-cover-5": return rules with { PriceTargetCoverDays = 5 };
@@ -89,6 +90,8 @@ internal static class Variants
                 "spend-0" => rules with { InitialSpendingPermille = 0 },
                 "spend-250" => rules with { InitialSpendingPermille = 250 },
                 "spend-500" => rules with { InitialSpendingPermille = 500 },
+                "guarantee-0" => rules with { GuaranteedDeposits = System.Collections.Immutable.ImmutableArray<int>.Empty },
+                "guarantee-grain" => rules with { GuaranteedDeposits = System.Collections.Immutable.ImmutableArray.Create(Imperium.Sim.World.Goods.Grain) },
                 _ => rules,
             };
         }

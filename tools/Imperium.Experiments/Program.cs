@@ -21,6 +21,7 @@ internal static class Program
           --countries C              countries per world (default 4)
           --out DIR                  output directory (default experiment-output)
           --probe SEED COUNTRY d1,d2  print companies/markets of one country on given days (uses the first --variants entry; put --variants first)
+          --firm-audit               per-firm-kind and macro audit table of the first --variants entry (TEON-0158)
           --list                     print the variant catalogue
         Output per variant: <name>.seeds.csv, <name>.goods.csv, <name>.countries.csv, <name>.summary.csv, and a console summary of distributions.
         """;
@@ -31,6 +32,7 @@ internal static class Program
         int seeds = 30, years = 20, countries = 4;
         ulong firstSeed = 1;
         string outDir = "experiment-output";
+        string audit = "";
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -44,10 +46,16 @@ internal static class Program
                 case "--probe":
                     Probe.Run(ulong.Parse(args[++i], CultureInfo.InvariantCulture), variants, int.Parse(args[++i], CultureInfo.InvariantCulture), args[++i].Split(',').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray());
                     return 0;
+                case "--firm-audit": audit = "firm"; break;
+                case "--capacity-audit": audit = "capacity"; break;
+                case "--guarantee-audit": audit = "guarantee"; break;
                 case "--list": Console.WriteLine(string.Join(Environment.NewLine, Variants.Catalogue)); return 0;
                 default: Console.WriteLine(Usage); return args[i] is "-h" or "--help" ? 0 : 2;
             }
         }
+        if (audit == "firm") { FirmAudit.Run(seeds, firstSeed, years, countries, variants, outDir); return 0; }
+        if (audit == "guarantee") { GuaranteeAudit.Run(seeds, firstSeed, countries, outDir); return 0; }
+        if (audit == "capacity") { CapacityAudit.Run(seeds, firstSeed, countries, variants, outDir); return 0; }
         Directory.CreateDirectory(outDir);
         foreach (string name in variants.Split(',', StringSplitOptions.RemoveEmptyEntries)) RunVariant(name, seeds, firstSeed, years, countries, outDir);
         return 0;

@@ -10,9 +10,9 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | BLOCKED | 0 |
 | CANCELLED | 0 |
 | DONE | 12 |
-| IN_PROGRESS | 2 |
-| IN_REVIEW | 4 |
-| OPEN | 27 |
+| IN_PROGRESS | 1 |
+| IN_REVIEW | 5 |
+| OPEN | 31 |
 | READY | 0 |
 
 ## Work inventory
@@ -55,7 +55,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0005-W` | DONE | SPECIFIED | P2 | Generate the deterministic M1 world and client shell |
-| `TEON-0045-H` | IN_PROGRESS | SPECIFIED | P2 | Some seeds generate a non-contiguous country and new game creation throws |
+| `TEON-0045-H` | IN_REVIEW | SPECIFIED | P2 | Some seeds generate a non-contiguous country and new game creation throws |
 
 #### Multi-world and compatibility architecture (`M1.ARCH`)
 
@@ -118,6 +118,8 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | `TEON-0035-W` | IN_REVIEW | SPECIFIED | P1 | Guarantee staple deposits for every country |
 | `TEON-0038-D` | OPEN | NEEDS_DEFINITION | P1 | Approve M1 economy acceptance criteria and consumption calibration |
 | `TEON-0041-W` | OPEN | SPECIFIED | P2 | Cap hiring at productive capacity |
+| `TEON-0047-W` | OPEN | NEEDS_DEFINITION | P2 | Staple viability rule in world generation and validator |
+| `TEON-0048-W` | OPEN | NEEDS_DEFINITION | P2 | Production per worker as an explicit ruleset parameter |
 
 #### Economy snapshots and host wiring (`M1.C7`)
 
@@ -142,6 +144,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 |---|---|---|---|---|
 | `TEON-0019-W` | OPEN | SPECIFIED | P2 | Complete the economy and inspection client views |
 | `TEON-0039-W` | OPEN | NEEDS_DEFINITION | P1 | Budget screen, hoarding warning and three economic notifications |
+| `TEON-0046-W` | OPEN | SPECIFIED | P1 | Economy indicators with ledger-tied definitions in Sim and API |
 
 #### Time controls and observability (`M1.F`)
 
@@ -184,6 +187,7 @@ Make repository work traceable, agent-neutral and verifiable without altering si
 |---|---|---|---|---|
 | `TEON-0023-LW` | IN_REVIEW | SPECIFIED | P1 | Create the canonical agent-neutral ticket system |
 | `TEON-0030-LW` | IN_PROGRESS | SPECIFIED | P1 | Remediate TEON ticket system acceptance-audit findings |
+| `TEON-0049-LW` | OPEN | SPECIFIED | P3 | Ticket tool: allow DONE to IN_REVIEW to return work for independent acceptance |
 
 ### Post-M1 gated roadmap (`E-POST-M1`)
 

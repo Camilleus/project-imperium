@@ -1,0 +1,107 @@
+diff --git a/src/Imperium.Sim/Economy/EconomyDiagnostics.cs b/src/Imperium.Sim/Economy/EconomyDiagnostics.cs
+index 155e682..764036a 100644
+--- a/src/Imperium.Sim/Economy/EconomyDiagnostics.cs
++++ b/src/Imperium.Sim/Economy/EconomyDiagnostics.cs
+@@ -20,7 +20,7 @@ namespace Imperium.Sim.Economy;
+ /// <summary>Read-only diagnostics for experiments. Derived from the ledger and state; never part of the state hash.</summary>
+ public sealed record EconomyDiagnostics(ImmutableArray<CohortFlowDiagnostic> Cohorts, ImmutableArray<TreasuryFlowDiagnostic> Treasuries, ImmutableArray<HiringDiagnostic> Hiring);
+ 
+-internal sealed partial class EconomyState
++public sealed partial class EconomyState
+ {
+     internal EconomyDiagnostics Diagnostics()
+     {
+diff --git a/src/Imperium.Sim/Economy/EconomyState.Monthly.cs b/src/Imperium.Sim/Economy/EconomyState.Monthly.cs
+index 7748889..1a43d92 100644
+--- a/src/Imperium.Sim/Economy/EconomyState.Monthly.cs
++++ b/src/Imperium.Sim/Economy/EconomyState.Monthly.cs
+@@ -3,7 +3,7 @@
+ 
+ namespace Imperium.Sim.Economy;
+ 
+-internal sealed partial class EconomyState
++public sealed partial class EconomyState
+ {
+     private const long MonthsPerYear = 12;
+ 
+diff --git a/src/Imperium.Sim/Economy/EconomyState.Tick.cs b/src/Imperium.Sim/Economy/EconomyState.Tick.cs
+index 02e28ea..73c7a1a 100644
+--- a/src/Imperium.Sim/Economy/EconomyState.Tick.cs
++++ b/src/Imperium.Sim/Economy/EconomyState.Tick.cs
+@@ -4,12 +4,14 @@
+ 
+ namespace Imperium.Sim.Economy;
+ 
+-internal sealed partial class EconomyState
++public sealed partial class EconomyState
+ {
+     /// <summary>
+     /// Labour and production. Wages are taxed at the country's rate as they are paid. Each firm first adjusts its target headcount from unsold stock, then hires from the whole country's cohorts within their
+     /// working population and what its cash can pay, and finally produces from the labour and inputs it actually has.
+     /// </summary>
++    public static long ExperimentK = 1000;
++
+     internal void RunProduction(ReadOnlySpan<int> taxBasisPoints)
+     {
+         LabourRules labour = _rules.Labour;
+@@ -33,7 +35,7 @@ internal void RunProduction(ReadOnlySpan<int> taxBasisPoints)
+                 RecipeDefinition recipe = _rules.Recipes[company.RecipeId - 1];
+                 long batches = long.MaxValue;
+                 foreach (RecipeInput input in recipe.Inputs) batches = Math.Min(batches, _ledger.Stock(company.Account, input.GoodId).Milli / input.Amount.Milli);
+-                long byInputs = batches == long.MaxValue ? desired : (long)((Int128)batches * recipe.LabourPerBatch.Milli / Quantity.Scale);
++                long byInputs = batches == long.MaxValue ? desired : (long)((Int128)batches * recipe.LabourPerBatch.Milli * 1000 / (Quantity.Scale * ExperimentK));
+                 desired = (int)Math.Min(desired, byInputs);
+             }
+ 
+@@ -79,7 +81,7 @@ internal void RunProduction(ReadOnlySpan<int> taxBasisPoints)
+ 
+             if (company.RecipeId == 0)
+             {
+-                Quantity workerCapacity = new(checked((long)company.Employed * Quantity.Scale));
++                Quantity workerCapacity = new(checked((long)company.Employed * Quantity.Scale * ExperimentK / 1000));
+                 Quantity amount = company.Capacity < workerCapacity ? company.Capacity : workerCapacity;
+                 if (amount > Quantity.Zero) _ledger.Produce(company.Account, company.OutputGood, amount);
+             }
+@@ -87,7 +89,7 @@ internal void RunProduction(ReadOnlySpan<int> taxBasisPoints)
+             {
+                 RecipeDefinition recipe = _rules.Recipes[company.RecipeId - 1];
+                 long batches = company.Capacity.Milli / recipe.OutputAmount.Milli;
+-                batches = Math.Min(batches, checked((long)company.Employed * Quantity.Scale / recipe.LabourPerBatch.Milli));
++                batches = Math.Min(batches, checked((long)company.Employed * Quantity.Scale * ExperimentK / 1000 / recipe.LabourPerBatch.Milli));
+                 foreach (RecipeInput input in recipe.Inputs) batches = Math.Min(batches, _ledger.Stock(company.Account, input.GoodId).Milli / input.Amount.Milli);
+                 if (batches > 0)
+                 {
+@@ -122,6 +124,7 @@ internal Money WageRate(CompanyRow company)
+             Money floor = gross.MulRatio(1, 4);
+             value = added > floor ? added : floor;
+         }
++        value = value.MulRatio(ExperimentK, 1000);
+         Money wage = value.MulRatio(_rules.Labour.WageSharePermille, 1000);
+         return wage > _rules.WagePerWorker ? wage : _rules.WagePerWorker;
+     }
+@@ -129,10 +132,10 @@ internal Money WageRate(CompanyRow company)
+     /// <summary>The most workers whose labour can still become output: more would be paid for idle hands. Equals the plant's capacity expressed in worker-days.</summary>
+     private int UsefulJobs(CompanyRow company)
+     {
+-        if (company.RecipeId == 0) return (int)Math.Min(int.MaxValue, company.Capacity.Milli / Quantity.Scale);
++        if (company.RecipeId == 0) return (int)Math.Min(int.MaxValue, company.Capacity.Milli * 1000 / (Quantity.Scale * ExperimentK));
+         RecipeDefinition recipe = _rules.Recipes[company.RecipeId - 1];
+         long batches = company.Capacity.Milli / recipe.OutputAmount.Milli;
+-        return (int)Int128.Min(int.MaxValue, (Int128)batches * recipe.LabourPerBatch.Milli / Quantity.Scale);
++        return (int)Int128.Min(int.MaxValue, (Int128)batches * recipe.LabourPerBatch.Milli * 1000 / (Quantity.Scale * ExperimentK));
+     }
+ 
+     private long Workforce(CohortRow cohort) => cohort.Population * _rules.Labour.WorkforcePermille / 1000;
+diff --git a/src/Imperium.Sim/Economy/EconomyState.cs b/src/Imperium.Sim/Economy/EconomyState.cs
+index 665b636..e64780c 100644
+--- a/src/Imperium.Sim/Economy/EconomyState.cs
++++ b/src/Imperium.Sim/Economy/EconomyState.cs
+@@ -115,7 +115,7 @@ internal struct StakeRow
+     public int SharePermille;
+ }
+ 
+-internal sealed partial class EconomyState
++public sealed partial class EconomyState
+ {
+     private readonly EconomicRules _rules;
+     private readonly Ledger _ledger;

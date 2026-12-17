@@ -10,6 +10,9 @@ public interface ISimHost
 {
     long Tick { get; }
 
+    /// <summary>Read-only browsing of everything that has happened so far. Never changes the game.</summary>
+    IHistoryBrowser History { get; }
+
     /// <summary>The world as <paramref name="viewer"/> may see it. Immutable; never exposes other controllers' grants. Throws for an unregistered viewer.</summary>
     WorldSnapshot SnapshotFor(ControllerId viewer);
 

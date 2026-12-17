@@ -22,6 +22,8 @@ public partial class MapCanvas : Control
     private Vector2 _origin;
     private int _hover;
     private int _selected;
+    private PoliticalMapView? _past;
+    private int[] _highlight = Array.Empty<int>();
 
     public event Action<int>? ProvinceSelected;
 
@@ -40,11 +42,46 @@ public partial class MapCanvas : Control
         _snapshot = snapshot;
         if (newMap)
         {
-            _geometry = new MapGeometry(snapshot.Map, p => snapshot.Provinces[p - 1].Owner.Value);
-            _texture = PaintBase(snapshot);
+            Rebuild();
             Layout();
         }
         QueueRedraw();
+    }
+
+    /// <summary>Shows the political map as it was at a past tick, or the live map when <paramref name="past"/> is null. Presentation only.</summary>
+    public void ShowHistory(PoliticalMapView? past)
+    {
+        bool same = ReferenceEquals(past, _past) || (past is not null && _past is not null && SameHoldings(past, _past));
+        _past = past;
+        if (!same && _snapshot is not null)
+        {
+            Rebuild();
+        }
+        QueueRedraw();
+    }
+
+    public void Highlight(IEnumerable<int> provinces)
+    {
+        _highlight = System.Linq.Enumerable.ToArray(provinces);
+        QueueRedraw();
+    }
+
+    private static bool SameHoldings(PoliticalMapView a, PoliticalMapView b)
+    {
+        if (a.Provinces.Length != b.Provinces.Length) return false;
+        for (int i = 0; i < a.Provinces.Length; i++)
+        {
+            if (a.Provinces[i].Owner != b.Provinces[i].Owner || a.Provinces[i].Controller != b.Provinces[i].Controller) return false;
+        }
+        return true;
+    }
+
+    private int OwnerOf(int province) => _past is not null ? _past.Provinces[province - 1].Owner.Value : _snapshot!.Provinces[province - 1].Owner.Value;
+
+    private void Rebuild()
+    {
+        _geometry = new MapGeometry(_snapshot!.Map, OwnerOf);
+        _texture = PaintBase(_snapshot);
     }
 
     public void Select(int province)
@@ -128,6 +165,14 @@ public partial class MapCanvas : Control
         }
 
         if (_hover != 0 && _hover != _selected) DrawOutline(_hover, new Color(1f, 1f, 1f, 0.8f), 3f);
+        if (_past is not null)
+        {
+            foreach (ProvinceHoldingView h in _past.Provinces)
+            {
+                if (h.Owner != h.Controller) DrawOutline(h.Province.Value, Palette.Country(h.Controller.Value), 4f);
+            }
+        }
+        foreach (int province in _highlight) DrawOutline(province, new Color(1f, 0.95f, 0.6f), 6f);
         if (_selected != 0) DrawOutline(_selected, Palette.Gold, 5f);
 
         Font font = ThemeDB.FallbackFont;
@@ -169,7 +214,7 @@ public partial class MapCanvas : Control
                 int cx = px / PixelsPerCell;
                 int cy = py / PixelsPerCell;
                 ProvinceView p = s.Provinces[s.Map.CellProvince[cy * s.Map.Width + cx] - 1];
-                Color baseColor = Palette.Terrain(p.Terrain, Palette.Country(p.Owner.Value));
+                Color baseColor = Palette.Terrain(p.Terrain, Palette.Country(OwnerOf(p.Id.Value)));
                 float coarse = (Hash(cx, cy, p.Id.Value) & 0xFF) / 255f - 0.5f;
                 float grain = (Hash(px, py, 7) & 0xFF) / 255f - 0.5f;
                 float light = 1f + coarse * 0.10f + grain * 0.05f - (py % PixelsPerCell == 0 ? 0.015f : 0f);

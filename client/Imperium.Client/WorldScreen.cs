@@ -11,7 +11,9 @@ public partial class WorldScreen : Control
     private readonly MapCanvas _map = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly InspectPanel _inspect = new();
     private readonly EconomyPanel _economy = new();
-    private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(360, 0) };
+    private readonly HistoryPanel _history;
+    private readonly TimelineBar _timeline;
+    private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(430, 0) };
     private readonly Label _date = new();
     private readonly Label _stats = new();
     private readonly Label _note = new() { Modulate = Palette.Gold };
@@ -20,7 +22,12 @@ public partial class WorldScreen : Control
 
     public event Action? MenuRequested;
 
-    public WorldScreen(HostBridge bridge) => _bridge = bridge;
+    public WorldScreen(HostBridge bridge)
+    {
+        _bridge = bridge;
+        _history = new HistoryPanel(bridge);
+        _timeline = new TimelineBar(bridge);
+    }
 
     public MapCanvas Map => _map;
 
@@ -73,10 +80,22 @@ public partial class WorldScreen : Control
         _inspect.Name = "Province";
         _economy.Name = "Economy";
         _tabs.AddChild(_economy);
+        _history.Name = "History";
+        _tabs.AddChild(_history);
         _tabs.AddChild(_inspect);
         body.AddChild(_tabs);
+        root.AddChild(_timeline);
 
         _map.ProvinceSelected += _inspect.ShowProvince;
+        _map.ProvinceSelected += _history.ShowProvince;
+        _history.EventChosen += _timeline.JumpToEvent;
+        _history.FilterChanged += filter => _timeline.Filter = filter;
+        _timeline.CursorChanged += ShowPast;
+        _timeline.EventJumped += e =>
+        {
+            _map.Highlight(System.Linq.Enumerable.Select(e.Provinces, p => p.Value));
+            _history.Select(e.Id);
+        };
         _economy.TaxRateRequested += (country, basisPoints) => _bridge.Submit(new SetTaxRate(_bridge.Player, country, basisPoints));
         _economy.PublicSpendingRequested += (country, permille) => _bridge.Submit(new SetPublicSpending(_bridge.Player, country, permille));
         _economy.PurchasesRequested += (country, budget, mask) => _bridge.Submit(new SetGovernmentPurchases(_bridge.Player, country, budget, mask));
@@ -156,6 +175,28 @@ public partial class WorldScreen : Control
         for (int i = 0; i < _speed.Length; i++) _speed[i].Disabled = !_bridge.Clock.Paused && _bridge.Clock.Speed == i + 1;
     }
 
+    public void ViewPast(long tick, bool showHistoryTab)
+    {
+        _timeline.GoTo(tick);
+        if (showHistoryTab) _tabs.CurrentTab = _history.GetIndex();
+    }
+
+    /// <summary>Browsing the past: the game is paused and the map shows the political state at the chosen tick. Returning to the present restores the live map.</summary>
+    private void ShowPast(long tick)
+    {
+        if (_timeline.Model.ViewingPast)
+        {
+            _bridge.Clock.Pause();
+            UpdateButtons();
+            _map.ShowHistory(_bridge.History.PoliticalMapAt(_bridge.Player, tick));
+        }
+        else
+        {
+            _map.ShowHistory(null);
+            _map.Highlight(Array.Empty<int>());
+        }
+    }
+
     private void OnSnapshot(WorldSnapshot snapshot)
     {
         _date.Text = ViewFormat.Date(snapshot);
@@ -165,6 +206,8 @@ public partial class WorldScreen : Control
             ? mine.Name
             : $"{mine.Name}   Treasury {ViewFormat.Money(mine.TreasuryMilli)}   Population {ViewFormat.Population((int)economy.Population)}   Employed {EconomyFormat.EmploymentRate(economy)}   Needs met {EconomyFormat.Permille(economy.NeedSatisfactionPermille)}";
         _map.ShowWorld(snapshot);
+        _history.ShowSnapshot(snapshot);
+        _timeline.SetHorizon(snapshot.Tick);
         _inspect.ShowSnapshot(snapshot);
         _economy.ShowSnapshot(snapshot);
     }

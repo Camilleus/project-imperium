@@ -6,6 +6,9 @@ public enum ControllerKind
 {
     Human = 1,
     Ai = 2,
+
+    /// <summary>Watches the world. Holds no grants and can never be granted any: every command it issues is refused by authorization.</summary>
+    Observer = 3,
 }
 
 [Flags]

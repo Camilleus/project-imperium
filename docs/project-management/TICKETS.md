@@ -12,7 +12,7 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | DONE | 12 |
 | IN_PROGRESS | 1 |
 | IN_REVIEW | 5 |
-| OPEN | 36 |
+| OPEN | 39 |
 | READY | 0 |
 
 ## Work inventory
@@ -226,6 +226,14 @@ Track only explicitly deferred work and start it when its documented trigger is 
 | `TEON-0052-W` | OPEN | DEFERRED | P3 | Chronicles of countries and rulers: biographies, reigns and dynasties |
 | `TEON-0053-W` | OPEN | DEFERRED | P3 | Historical Atlas layers: population, economic, production, resources and later religion and culture |
 | `TEON-0054-W` | OPEN | DEFERRED | P3 | Emit territorial, war and reform events when those mechanics are added |
+
+#### Spectator mode and autonomous world (`POST-M1.SPECTATOR`)
+
+| ID | Status | Ready | Priority | Title |
+|---|---|---|---|---|
+| `TEON-0055-W` | OPEN | SPECIFIED | P1 | Spectator mode foundation: observer controller, AI orchestrator, observer UI and five-speed time controls |
+| `TEON-0056-H` | OPEN | DEFERRED | P2 | Autonomy findings: low employment, shrinking population and hoarded treasuries in unattended worlds |
+| `TEON-0057-W` | OPEN | DEFERRED | P3 | AI orchestration for opponents in player sessions and AI policy identity in saves |
 
 ## Operating rules
 

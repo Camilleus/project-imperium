@@ -6,14 +6,15 @@ namespace Imperium.Client.Logic;
 public sealed class SimClock
 {
     public const int MaxTicksPerFrame = 8;
+    public const int MaxSpeed = 5;
 
-    private static readonly int[] TicksPerSecond = { 0, 1, 2, 5 };
+    private static readonly int[] TicksPerSecond = { 0, 1, 2, 5, 15, 60 };
     private double _carry;
     private int _speed = 1;
 
     public bool Paused { get; private set; } = true;
 
-    /// <summary>1, 2 or 3 (days per second 1, 2, 5).</summary>
+    /// <summary>1 to 5 (days per second 1, 2, 5, 15, 60).</summary>
     public int Speed => _speed;
 
     public int DaysPerSecond => Paused ? 0 : TicksPerSecond[_speed];
@@ -26,7 +27,7 @@ public sealed class SimClock
 
     public void SetSpeed(int speed)
     {
-        if (speed is < 1 or > 3) throw new ArgumentOutOfRangeException(nameof(speed));
+        if (speed is < 1 or > MaxSpeed) throw new ArgumentOutOfRangeException(nameof(speed));
         _speed = speed;
         Paused = false;
     }

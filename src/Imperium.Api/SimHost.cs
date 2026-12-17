@@ -4,7 +4,11 @@ using System.Collections.Immutable;
 namespace Imperium.Api;
 
 /// <summary>Parameters of a new world. Human controller <c>Players[i]</c> controls country <c>i+1</c>; every remaining country gets one AI controller with the next free id. A null <see cref="RulesetKey"/> selects the default ruleset; an unknown key is rejected.</summary>
-public sealed record NewWorldOptions(ulong Seed, int CountryCount, ImmutableArray<ControllerId> Players, string? RulesetKey = null);
+public sealed record NewWorldOptions(ulong Seed, int CountryCount, ImmutableArray<ControllerId> Players, string? RulesetKey = null)
+{
+    /// <summary>Spectator session: no human controller, every country AI-governed, one Observer controller with no grants. <see cref="Players"/> must then be empty.</summary>
+    public bool Spectator { get; init; }
+}
 
 public interface ISimHost
 {

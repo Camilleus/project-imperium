@@ -72,6 +72,7 @@ public sealed class Simulation
         if (parameters.CountryCount < 1 || parameters.CountryCount > WorldGenerator.MaxCountries) throw new ArgumentOutOfRangeException(nameof(parameters), $"CountryCount must be 1..{WorldGenerator.MaxCountries}");
         if (parameters.Players.IsDefault) throw new ArgumentException("Players must be set", nameof(parameters));
         if (parameters.Players.Length > parameters.CountryCount) throw new ArgumentException("More players than countries", nameof(parameters));
+        if (parameters.Spectator && parameters.Players.Length != 0) throw new ArgumentException("A spectator world has no human players", nameof(parameters));
         var seen = new HashSet<int>();
         foreach (int player in parameters.Players)
         {
@@ -121,6 +122,7 @@ public sealed class Simulation
             sim.InsertController(new ControllerInfo(controller, kind));
             sim.InsertGrant(new GrantInfo(controller, i + 1, Permissions.Sovereign));
         }
+        if (parameters.Spectator) sim.InsertController(new ControllerInfo(checked(++nextAi), ControllerKind.Observer));
         return sim;
     }
 
@@ -186,6 +188,7 @@ public sealed class Simulation
                 return FindController(reg.Controller) >= 0 ? SimReject.Conflict : SimReject.None;
             case GrantControlCommand grant:
                 if (FindController(grant.Controller) < 0) return SimReject.UnknownController;
+                if (_controllers[FindController(grant.Controller)].Kind == ControllerKind.Observer) return SimReject.NotAuthorized;
                 if (!_countries.IsAlive(new Id<Country>(grant.CountryId))) return SimReject.UnknownTarget;
                 if (grant.Permissions == Permissions.None || (grant.Permissions & ~Permissions.Sovereign) != 0) return SimReject.OutOfRange;
                 return FindGrant(grant.Controller, grant.CountryId) >= 0 ? SimReject.Conflict : SimReject.None;

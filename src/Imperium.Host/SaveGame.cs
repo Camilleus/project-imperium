@@ -37,7 +37,7 @@ public static class SaveGame
             .Append(world.Identity.RulesetVersion.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(world.Identity.ManifestHash.ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
         sb.Append("seed ").Append(host.Options.Seed.ToString(CultureInfo.InvariantCulture)).Append('\n');
         sb.Append("countries ").Append(host.Options.CountryCount.ToString(CultureInfo.InvariantCulture)).Append('\n');
-        sb.Append("players ").Append(host.Options.Players.IsDefaultOrEmpty ? "-" : string.Join(",", host.Options.Players.Select(p => p.Value.ToString(CultureInfo.InvariantCulture)))).Append('\n');
+        sb.Append("players ").Append(host.Options.Spectator ? "spectator" : host.Options.Players.IsDefaultOrEmpty ? "-" : string.Join(",", host.Options.Players.Select(p => p.Value.ToString(CultureInfo.InvariantCulture)))).Append('\n');
         sb.Append("tick ").Append(host.Tick.ToString(CultureInfo.InvariantCulture)).Append('\n');
         sb.Append("hash ").Append(world.StateHash.ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
         var commandText = new StringBuilder();
@@ -62,7 +62,8 @@ public static class SaveGame
             ulong seed = ulong.Parse(Fields(lines[2], "seed", 1)[0], NumberStyles.None, CultureInfo.InvariantCulture);
             int countries = int.Parse(Fields(lines[3], "countries", 1)[0], NumberStyles.None, CultureInfo.InvariantCulture);
             string playerText = Fields(lines[4], "players", 1)[0];
-            ImmutableArray<ControllerId> players = playerText == "-"
+            bool spectator = playerText == "spectator";
+            ImmutableArray<ControllerId> players = playerText is "-" or "spectator"
                 ? ImmutableArray<ControllerId>.Empty
                 : playerText.Split(',').Select(p => new ControllerId(int.Parse(p, NumberStyles.None, CultureInfo.InvariantCulture))).ToImmutableArray();
             long tick = long.Parse(Fields(lines[5], "tick", 1)[0], NumberStyles.None, CultureInfo.InvariantCulture);
@@ -73,7 +74,7 @@ public static class SaveGame
             if (Checksum(recorded.ToString()) != ulong.Parse(Fields(lines[^1], "end", 1)[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture))
                 throw new SaveException("The save is corrupted: the command list does not match its checksum.");
 
-            var host = new SimHost(new NewWorldOptions(seed, countries, players, world[2]));
+            var host = new SimHost(new NewWorldOptions(seed, countries, players, world[2]) { Spectator = spectator });
             WorldIdentityView identity = host.Server.World.Identity;
             if (identity.WorldKey != world[0] || identity.ScenarioKey != world[1] || identity.RulesetKey != world[2]
                 || identity.RulesetVersion != int.Parse(world[3], NumberStyles.None, CultureInfo.InvariantCulture)

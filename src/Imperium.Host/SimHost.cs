@@ -36,7 +36,7 @@ public sealed class SimHost : ISimHost
         Ruleset ruleset = options.RulesetKey is null || options.RulesetKey == Ruleset.HistoricalM1.Key
             ? Ruleset.HistoricalM1
             : throw new ArgumentException($"Unknown ruleset '{options.RulesetKey}'", nameof(options));
-        _sim = Simulation.Create(new WorldParams(options.Seed, options.CountryCount, players, ruleset));
+        _sim = Simulation.Create(new WorldParams(options.Seed, options.CountryCount, players, ruleset) { Spectator = options.Spectator });
         WorldIdentity id = _sim.Identity;
         _identity = new WorldIdentityView(id.WorldKey, id.ScenarioKey, id.RulesetKey, id.RulesetVersion, id.ManifestHash);
         _statics = WorldStatics.From(_sim.World());
@@ -47,6 +47,19 @@ public sealed class SimHost : ISimHost
     public NewWorldOptions Options { get; }
 
     public long Tick => _sim.Tick;
+
+    /// <summary>The Observer controller of a spectator session, or null in a player session. It holds no grants; the host refuses its commands through ordinary authorization.</summary>
+    public ControllerId? ObserverController
+    {
+        get
+        {
+            foreach (ControllerInfo c in _sim.Controllers())
+            {
+                if (c.Kind == Imperium.Sim.ControllerKind.Observer) return new ControllerId(c.Id);
+            }
+            return null;
+        }
+    }
 
     /// <summary>Read-only history of this game. Browsing it never changes the simulation.</summary>
     public IHistoryBrowser History => _history;
@@ -173,7 +186,7 @@ public sealed class SimHost : ISimHost
             .ToImmutableArray();
         Imperium.Core.Time.GameDate date = _sim.Date;
         (ImmutableArray<ProvinceView> provinces, ImmutableArray<SettlementView> settlements) = LivePopulation();
-        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), _identity, countries, _statics.Map, _statics.Goods, provinces, settlements)
+        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, Hash(), _identity, countries, _statics.Map, _statics.Goods, provinces, settlements)
         {
             Economy = BuildEconomy(countries, viewer),
         };
@@ -196,7 +209,7 @@ public sealed class SimHost : ISimHost
     private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) ComputeLivePopulation()
     {
         var bySettlement = new Dictionary<int, long>();
-        foreach (Imperium.Sim.Economy.CohortSnapshot c in _sim.Economy.Cohorts) bySettlement[c.SettlementId] = bySettlement.GetValueOrDefault(c.SettlementId) + c.Population;
+        foreach (Imperium.Sim.Economy.CohortSnapshot c in EconomyNow().Cohorts) bySettlement[c.SettlementId] = bySettlement.GetValueOrDefault(c.SettlementId) + c.Population;
         ImmutableArray<SettlementView> settlements = _statics.Settlements
             .Select(s => s with { Population = (int)bySettlement.GetValueOrDefault(s.Id.Value, s.Population) }).ToImmutableArray();
         ImmutableArray<ProvinceView> provinces = _statics.Provinces.Select(p =>
@@ -210,13 +223,14 @@ public sealed class SimHost : ISimHost
 
     private EconomyView BuildEconomy(ImmutableArray<CountryView> countries, ControllerId? viewer)
     {
-        Imperium.Sim.Economy.EconomySnapshot economy = _sim.Economy;
-        Imperium.Sim.Economy.EconomyFlowSnapshot flows = _sim.EconomyFlows;
+        Imperium.Sim.Economy.EconomySnapshot economy = EconomyNow();
+        Imperium.Sim.Economy.EconomyFlowSnapshot flows = FlowsNow();
         Imperium.Sim.Economy.EconomicRules rules = _sim.Ruleset.Economy!;
+        bool observer = viewer is { } v && IsObserver(v);
         ImmutableArray<CountryEconomyView>.Builder result = ImmutableArray.CreateBuilder<CountryEconomyView>();
         foreach (CountryView country in countries)
         {
-            if (viewer is not null && country.Control != ControlRelation.Self) continue;
+            if (viewer is not null && !observer && country.Control != ControlRelation.Self) continue;
             int id = country.Id.Value;
             var cohorts = ImmutableArray.CreateBuilder<CohortView>();
             long population = 0, employed = 0, workforce = 0, household = 0, satisfaction = 0;
@@ -266,6 +280,53 @@ public sealed class SimHost : ISimHost
             });
         }
         return new EconomyView(result.ToImmutable());
+    }
+
+    private long _economyTick = -1;
+    private Imperium.Sim.Economy.EconomySnapshot? _economyCache;
+    private Imperium.Sim.Economy.EconomyFlowSnapshot? _flowsCache;
+
+    private Imperium.Sim.Economy.EconomySnapshot EconomyNow()
+    {
+        RefreshEconomy();
+        return _economyCache!;
+    }
+
+    private Imperium.Sim.Economy.EconomyFlowSnapshot FlowsNow()
+    {
+        RefreshEconomy();
+        return _flowsCache!;
+    }
+
+    private void RefreshEconomy()
+    {
+        if (_economyTick == _sim.Tick) return;
+        _economyCache = _sim.Economy;
+        _flowsCache = _sim.EconomyFlows;
+        _economyTick = _sim.Tick;
+    }
+
+    private long _hashTick = -1;
+    private ulong _hash;
+
+    /// <summary>The state only changes inside <c>RunTick</c>, so one hash per tick serves every snapshot taken at that tick.</summary>
+    private ulong Hash()
+    {
+        if (_hashTick != _sim.Tick)
+        {
+            _hash = _sim.StateHash();
+            _hashTick = _sim.Tick;
+        }
+        return _hash;
+    }
+
+    private bool IsObserver(ControllerId id)
+    {
+        foreach (ControllerInfo c in _sim.Controllers())
+        {
+            if (c.Id == id.Value) return c.Kind == Imperium.Sim.ControllerKind.Observer;
+        }
+        return false;
     }
 
     private static ControlRelation Relation(int country, ControllerId? viewer, ImmutableArray<ControllerInfo> controllers, ImmutableArray<GrantInfo> grants)

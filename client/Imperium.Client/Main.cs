@@ -123,10 +123,21 @@ public partial class Main : Node
             return;
         }
         WorldScreen world = StartGame(seed, country);
-        if (days > 0) _bridge.Step(days);
+        if (Array.IndexOf(args, "--demo-policy") >= 0)
+        {
+            for (int d = 0; d < days; d += 40)
+            {
+                _bridge.Submit(new SetTaxRate(_bridge.Player, _bridge.PlayerCountry, 800 + d % 1700));
+                if (d % 80 == 0) _bridge.Submit(new SetPublicSpending(_bridge.Player, _bridge.PlayerCountry, 300 + d % 600));
+                _bridge.Step(Math.Min(40, days - d));
+            }
+        }
+        else if (days > 0) _bridge.Step(days);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         if (select > 0) world.Map.Select(select);
+        string? past = Arg(args, "--past=");
+        if (past is not null) world.ViewPast(long.Parse(past, CultureInfo.InvariantCulture), Array.IndexOf(args, "--history-tab") >= 0);
         string? click = Arg(args, "--click=");
         if (click is not null)
         {

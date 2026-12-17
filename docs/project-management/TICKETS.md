@@ -12,7 +12,7 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | DONE | 12 |
 | IN_PROGRESS | 1 |
 | IN_REVIEW | 5 |
-| OPEN | 31 |
+| OPEN | 36 |
 | READY | 0 |
 
 ## Work inventory
@@ -216,6 +216,16 @@ Track only explicitly deferred work and start it when its documented trigger is 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0028-H` | OPEN | DEFERRED | P3 | Measure visual performance before production 3D work |
+
+#### World history and historical atlas (`POST-M1.HISTORY`)
+
+| ID | Status | Ready | Priority | Title |
+|---|---|---|---|---|
+| `TEON-0050-W` | OPEN | SPECIFIED | P1 | History register, territorial timeline, read-only history browser and first atlas slice |
+| `TEON-0051-W` | OPEN | DEFERRED | P2 | Historical snapshots of economy and demography (keyframes plus deterministic replay) |
+| `TEON-0052-W` | OPEN | DEFERRED | P3 | Chronicles of countries and rulers: biographies, reigns and dynasties |
+| `TEON-0053-W` | OPEN | DEFERRED | P3 | Historical Atlas layers: population, economic, production, resources and later religion and culture |
+| `TEON-0054-W` | OPEN | DEFERRED | P3 | Emit territorial, war and reform events when those mechanics are added |
 
 ## Operating rules
 

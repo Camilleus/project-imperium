@@ -308,6 +308,17 @@
       "sources": [
         "docs/ARCHITECTURE_DECISIONS/0019-world-visual-profiles-and-presentation-tiers.md"
       ]
+    },
+    {
+      "id": "POST-M1.HISTORY",
+      "epicId": "E-POST-M1",
+      "title": "World history and historical atlas",
+      "objective": "One deterministic register of simulation facts feeding world, country, ruler and province chronicles and a read-only, bidirectional historical atlas.",
+      "sources": [
+        "docs/architecture/HISTORICAL_SYSTEM.md",
+        "docs/architecture/HISTORICAL_ATLAS.md",
+        "docs/implementation/TEON-0159_REPORT.md"
+      ]
     }
   ],
   "tasks": [
@@ -3167,6 +3178,220 @@
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
       "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0050-W",
+      "title": "History register, territorial timeline, read-only history browser and first atlas slice",
+      "featureId": "POST-M1.HISTORY",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Give the simulation one append-only, hashed register of facts it established, plus a read-only projection of province holdings over time, exposed through a viewer-scoped API and a first timeline and chronicle UI.",
+      "scope": [
+        "HistoryEvent with stable ids; events emitted from applied policy commands and country foundation; TerritorialTimeline with checkpoints; IHistoryBrowser on ISimHost; client timeline bar, history panel and past political map; tests, benchmarks, ADR and architecture docs."
+      ],
+      "outOfScope": [
+        "Wars, rulers, religion, culture, territorial change mechanics; economic history layers; AI-written narrative."
+      ],
+      "acceptanceCriteria": [
+        "Same seed and commands give the same register and state hash; replay and save/load reproduce it without duplicates.",
+        "Browsing history leaves state hash, command log and pending queue unchanged.",
+        "Occupation, transfer and integration are distinct states in the political map at any past tick."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0159_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0159-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0051-W",
+      "title": "Historical snapshots of economy and demography (keyframes plus deterministic replay)",
+      "featureId": "POST-M1.HISTORY",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P2",
+      "objective": "Make economic and demographic layers of the atlas browsable at any past tick without storing a snapshot per day.",
+      "scope": [
+        "Periodic compact per-province and per-country keyframes derived from the economy view; recorded or replay-rebuilt per the TEON-0040-A decision; bounded memory."
+      ],
+      "outOfScope": [
+        "Territorial history (already in the register); UI."
+      ],
+      "acceptanceCriteria": [
+        "A keyframe for any past month is available in bounded time and size and equals the live value recorded at that tick.",
+        "Save format and load time stay within the TEON-0040-A design."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0017-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        },
+        {
+          "taskId": "TEON-0040-A",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/architecture/HISTORICAL_SYSTEM.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0159-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "Economy snapshot publishing (TEON-0017-W) is DONE and the save-snapshot ADR (TEON-0040-A) is accepted."
+    },
+    {
+      "id": "TEON-0052-W",
+      "title": "Chronicles of countries and rulers: biographies, reigns and dynasties",
+      "featureId": "POST-M1.HISTORY",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Country chronicles with reign summaries and ruler biographies built only from recorded facts.",
+      "scope": [
+        "Ruler, dynasty and succession mechanics must exist first; then RulerIds on events, reign aggregates and biography views."
+      ],
+      "outOfScope": [
+        "Inventing rulers or dynasties in the history layer; literary text."
+      ],
+      "acceptanceCriteria": [
+        "A biography lists birth, reign, predecessor, successor, and events of the reign, each traceable to an event id."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/architecture/HISTORICAL_SYSTEM.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0159-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "A ruler and succession mechanic is merged."
+    },
+    {
+      "id": "TEON-0053-W",
+      "title": "Historical Atlas layers: population, economic, production, resources and later religion and culture",
+      "featureId": "POST-M1.HISTORY",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Replace the single political layer with a layer registry and add layers whose source data exists.",
+      "scope": [
+        "Layer registry with base, thematic, border, label and marker slots; demographic, economic, production and resource layers over historical keyframes; religion and culture only when those mechanics exist."
+      ],
+      "outOfScope": [
+        "Layers without recorded source data."
+      ],
+      "acceptanceCriteria": [
+        "Each layer declares source, aggregation, colouring, legend, resolution and missing-data behaviour; no layer is offered without real data."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0046-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/architecture/HISTORICAL_ATLAS.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0159-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "Historical keyframes of economy and demography exist."
+    },
+    {
+      "id": "TEON-0054-W",
+      "title": "Emit territorial, war and reform events when those mechanics are added",
+      "featureId": "POST-M1.HISTORY",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Every future mechanic that changes who holds a province, starts a war or enacts a reform records one history event through the register.",
+      "scope": [
+        "Occupied, Liberated, Transferred, Integrated, war and reform emitters; their catalog entries flip to Emitted; end-to-end host tests of the political map at past ticks."
+      ],
+      "outOfScope": [
+        "Designing the territorial or war mechanics themselves."
+      ],
+      "acceptanceCriteria": [
+        "Each mechanic's tests assert exactly one event per fact with a cause link, and the past political map matches the live map after replay."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/architecture/HISTORICAL_SYSTEM.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0159-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "A mechanic that changes province ownership or control is approved."
     }
   ]
 }

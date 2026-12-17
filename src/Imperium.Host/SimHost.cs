@@ -22,6 +22,7 @@ public sealed class SimHost : ISimHost
     private readonly List<CommandResult> _results = new();
     private readonly List<LoggedCommand> _log = new();
     private readonly WorldStatics _statics;
+    private readonly HistoryBrowser _history;
     private readonly WorldIdentityView _identity;
     private long _nextRequestId = 1;
 
@@ -39,12 +40,16 @@ public sealed class SimHost : ISimHost
         WorldIdentity id = _sim.Identity;
         _identity = new WorldIdentityView(id.WorldKey, id.ScenarioKey, id.RulesetKey, id.RulesetVersion, id.ManifestHash);
         _statics = WorldStatics.From(_sim.World());
+        _history = new HistoryBrowser(_sim);
         Server = BuildServer();
     }
 
     public NewWorldOptions Options { get; }
 
     public long Tick => _sim.Tick;
+
+    /// <summary>Read-only history of this game. Browsing it never changes the simulation.</summary>
+    public IHistoryBrowser History => _history;
 
     /// <summary>Commands accepted for the next tick but not yet applied, in request order. A save must keep them.</summary>
     public IReadOnlyList<LoggedCommand> PendingCommands => _queue.Select(p => new LoggedCommand(_sim.Tick, p.RequestId, p.Command)).ToArray();

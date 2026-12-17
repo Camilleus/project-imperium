@@ -7,6 +7,7 @@ using Imperium.Core.Numerics;
 using Imperium.Core.Random;
 using Imperium.Core.Time;
 using Imperium.Sim.Economy;
+using Imperium.Sim.History;
 using Imperium.Sim.World;
 
 namespace Imperium.Sim;
@@ -29,6 +30,7 @@ public sealed class Simulation
     private readonly List<ControllerInfo> _controllers = new();
     private readonly List<GrantInfo> _grants = new();
     private readonly Ledger _ledger = new();
+    private readonly HistoryArchive _history = new();
     private EconomyState? _economy;
     private long _tick;
 
@@ -55,6 +57,9 @@ public sealed class Simulation
 
     /// <summary>Read-only experiment diagnostics derived from the last tick's ledger and the current state. Not part of the state hash.</summary>
     public EconomyDiagnostics Diagnostics => (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).Diagnostics();
+
+    /// <summary>The append-only register of everything the simulation has established. Read-only to callers; the state hash covers it.</summary>
+    public HistoryArchive History => _history;
 
     public GameDate Date => StartDate.AddDays(_tick);
 
@@ -88,6 +93,7 @@ public sealed class Simulation
                 SpendingPermille = ruleset.Rules.InitialSpendingPermille,
             };
             Id<Country> countryId = sim._countries.Add(in row);
+            sim._history.Append(0, HistoryEventType.CountryFounded, countryId.Value);
             var treasury = new AccountRef(AccountKind.Treasury, countryId.Value);
             sim._ledger.Open(treasury);
             Money endowment = Money.FromUnits(rng.NextInt(500));
@@ -254,6 +260,7 @@ public sealed class Simulation
             hasher.Add(row.PurchaseBudgetPermille);
             hasher.Add(row.PurchaseGoodsMask);
         }
+        _history.AddTo(ref hasher);
         _ledger.AddTo(ref hasher);
         (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).AddTo(ref hasher);
         return hasher.Value;
@@ -309,21 +316,52 @@ public sealed class Simulation
                 _grants.RemoveAt(FindGrant(revoke.Controller, revoke.CountryId));
                 break;
             case SetTaxRateCommand set:
-                _countries.Get(new Id<Country>(set.CountryId)).TaxBasisPoints = set.BasisPoints;
+            {
+                ref CountryRow row = ref _countries.Get(new Id<Country>(set.CountryId));
+                if (row.TaxBasisPoints != set.BasisPoints)
+                {
+                    Record(HistoryEventType.TaxRateChanged, set.CountryId, ("old", row.TaxBasisPoints), ("new", set.BasisPoints));
+                    row.TaxBasisPoints = set.BasisPoints;
+                }
                 break;
+            }
             case SetPublicSpendingCommand spend:
-                _countries.Get(new Id<Country>(spend.CountryId)).SpendingPermille = spend.Permille;
+            {
+                ref CountryRow row = ref _countries.Get(new Id<Country>(spend.CountryId));
+                if (row.SpendingPermille != spend.Permille)
+                {
+                    Record(HistoryEventType.PublicSpendingChanged, spend.CountryId, ("old", row.SpendingPermille), ("new", spend.Permille));
+                    row.SpendingPermille = spend.Permille;
+                }
                 break;
+            }
             case SetGovernmentPurchasesCommand buy:
             {
                 ref CountryRow row = ref _countries.Get(new Id<Country>(buy.CountryId));
-                row.PurchaseBudgetPermille = buy.BudgetPermille;
-                row.PurchaseGoodsMask = buy.GoodsMask;
+                if (row.PurchaseBudgetPermille != buy.BudgetPermille || row.PurchaseGoodsMask != buy.GoodsMask)
+                {
+                    Record(
+                        HistoryEventType.GovernmentPurchasesChanged,
+                        buy.CountryId,
+                        ("oldBudget", row.PurchaseBudgetPermille),
+                        ("newBudget", buy.BudgetPermille),
+                        ("oldGoods", row.PurchaseGoodsMask),
+                        ("newGoods", buy.GoodsMask));
+                    row.PurchaseBudgetPermille = buy.BudgetPermille;
+                    row.PurchaseGoodsMask = buy.GoodsMask;
+                }
                 break;
             }
             default:
                 throw new InvalidOperationException("Unvalidated command reached Apply");
         }
+    }
+
+    private void Record(HistoryEventType type, int country, params (string Key, long Value)[] data)
+    {
+        ImmutableArray<HistoryField>.Builder fields = ImmutableArray.CreateBuilder<HistoryField>(data.Length);
+        foreach ((string key, long value) in data) fields.Add(new HistoryField(key, value));
+        _history.Append(_tick, type, country, data: fields.MoveToImmutable());
     }
 
     private static ulong HashWorld(WorldInfo world)

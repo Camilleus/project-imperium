@@ -22,8 +22,11 @@ public static class Smoke
         foreach (ProvinceView p in s.Provinces) selectable &= geometry.ProvinceAt(p.CenterX, p.CenterY) == p.Id.Value;
 
         bool world = s.Countries.Length == 4 && s.Provinces.Length == 24 && s.Settlements.Length == 14 && s.Goods.Length == 12 && selectable;
-        bool ok = s.Tick == 30 && s.Countries[0].TaxBasisPoints == 2500 && world;
-        GD.Print($"IMPERIUM_SMOKE {(ok ? "OK" : "FAIL")} tick={s.Tick} date={s.Year}-{s.Month:D2}-{s.Day:D2} hash={s.StateHash:x16} runtime={System.Environment.Version} provinces={s.Provinces.Length} settlements={s.Settlements.Length} goods={s.Goods.Length} selectable={selectable}");
+        HistoryPage history = host.History.Events(player, new HistoryFilter { Limit = 100 });
+        PoliticalMapView past = host.History.PoliticalMapAt(player, 15);
+        bool historyOk = history.Total == 5 && history.Events[^1].Kind == HistoryEventKind.TaxRateChanged && past.Tick == 15 && past.Provinces.Length == s.Provinces.Length && host.History.Horizon == 30;
+        bool ok = historyOk && s.Tick == 30 && s.Countries[0].TaxBasisPoints == 2500 && world;
+        GD.Print($"IMPERIUM_SMOKE {(ok ? "OK" : "FAIL")} tick={s.Tick} date={s.Year}-{s.Month:D2}-{s.Day:D2} hash={s.StateHash:x16} runtime={System.Environment.Version} provinces={s.Provinces.Length} settlements={s.Settlements.Length} goods={s.Goods.Length} selectable={selectable} history={history.Total}");
         return ok ? 0 : 1;
     }
 }

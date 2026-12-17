@@ -31,6 +31,9 @@ public partial class HostBridge : Node
 
     public bool Running => _host is not null;
 
+    /// <summary>Read-only history of the running game.</summary>
+    public IHistoryBrowser History => _host?.History ?? throw new InvalidOperationException("No game is running");
+
     public void StartNewGame(ulong seed, int countries = 4, int playerCountry = 1)
     {
         var host = new SimHost(new NewWorldOptions(seed, countries, ImmutableArray.Create(Player)));

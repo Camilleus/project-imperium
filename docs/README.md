@@ -16,8 +16,10 @@
 | [TECHNICAL_ART_ARCHITECTURE](TECHNICAL_ART_ARCHITECTURE.md) | Presentation architecture, visual profiles, camera, materials, LOD, budgets |
 | [ASSET_PIPELINE](ASSET_PIPELINE.md) | Asset routes, naming, import settings, budgets, Blender/AI workflow, validation |
 | [VISUAL_ROADMAP](VISUAL_ROADMAP.md) | Visual work attached to the M1 plan and to post-M1 |
+| [architecture/HISTORICAL_SYSTEM](architecture/HISTORICAL_SYSTEM.md) | History register, event model, storage strategy, chronicles (TEON-0159) |
+| [architecture/HISTORICAL_ATLAS](architecture/HISTORICAL_ATLAS.md) | Time axis, past political map, layer catalog and composition (TEON-0159) |
 | [architecture/multi-world/](architecture/multi-world/) | Multi-world readiness audit, target architecture, compatibility matrix, roadmap |
-| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016 accepted (amended); ADR-0017 accepted as direction only; ADR-0018 accepted (amended); ADR-0019 accepted conditionally for art direction |
+| [ARCHITECTURE_DECISIONS/](ARCHITECTURE_DECISIONS/) | ADR-0001 … ADR-0015 accepted; ADR-0016 accepted (amended); ADR-0017 accepted as direction only; ADR-0018 accepted (amended); ADR-0019 accepted conditionally for art direction; ADR-0020 history register accepted for the foundation slice |
 | [project-management/](project-management/) | Canonical TEON task registry, taxonomy, lifecycle rules and generated work dashboard |
 
 ## Phase-1 summary (final deliverable index)

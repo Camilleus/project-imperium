@@ -44,7 +44,7 @@ public readonly record struct MarketGoodSnapshot(
 public readonly record struct MarketSnapshot(int CountryId, ImmutableArray<MarketGoodSnapshot> Goods);
 
 /// <summary>Money that moved inside one country during the last tick, by ledger category.</summary>
-public readonly record struct CountryFlowSnapshot(int CountryId, Money Wages, Money Tax, Money PublicSpending, Money Dividends, Money CapitalInjection, Money Purchases);
+public readonly record struct CountryFlowSnapshot(int CountryId, Money Wages, Money Tax, Money PublicSpending, Money Dividends, Money CapitalInjection, Money Purchases, Money TreasuryDividends = default, Money TreasuryInjected = default);
 
 public sealed record EconomyFlowSnapshot(ImmutableArray<Quantity> Produced, ImmutableArray<Quantity> Consumed, Money Wages)
 {
@@ -168,7 +168,7 @@ internal sealed partial class EconomyState
         var consumed = new Quantity[_rules.Goods.Length];
         Money wages = Money.Zero;
         int countries = _markets.Count;
-        var perCountry = new Money[countries + 1, 6];
+        var perCountry = new Money[countries + 1, 8];
         foreach (LedgerEntry entry in _ledger.Entries)
         {
             if (entry.Kind == EntryKind.Produce) produced[entry.Good - 1] += entry.Quantity;
@@ -177,6 +177,8 @@ internal sealed partial class EconomyState
             {
                 var category = (TransferCategory)entry.Category;
                 if (category == TransferCategory.Wage) wages += entry.Money;
+                if (category == TransferCategory.Dividend && entry.To.Kind == AccountKind.Treasury && entry.To.Id >= 1 && entry.To.Id <= countries) perCountry[entry.To.Id, 6] += entry.Money;
+                if (category == TransferCategory.CapitalInjection && entry.From.Kind == AccountKind.Treasury && entry.From.Id >= 1 && entry.From.Id <= countries) perCountry[entry.From.Id, 7] += entry.Money;
                 int country = CountryOf(entry.From);
                 if (country < 1 || country > countries) continue;
                 int column = category switch
@@ -194,7 +196,7 @@ internal sealed partial class EconomyState
         var flows = ImmutableArray.CreateBuilder<CountryFlowSnapshot>(countries);
         for (int country = 1; country <= countries; country++)
         {
-            flows.Add(new CountryFlowSnapshot(country, perCountry[country, 0], perCountry[country, 1], perCountry[country, 2], perCountry[country, 3], perCountry[country, 4], perCountry[country, 5]));
+            flows.Add(new CountryFlowSnapshot(country, perCountry[country, 0], perCountry[country, 1], perCountry[country, 2], perCountry[country, 3], perCountry[country, 4], perCountry[country, 5], perCountry[country, 6], perCountry[country, 7]));
         }
         return new EconomyFlowSnapshot(ImmutableArray.CreateRange(produced), ImmutableArray.CreateRange(consumed), wages) { Countries = flows.MoveToImmutable() };
     }

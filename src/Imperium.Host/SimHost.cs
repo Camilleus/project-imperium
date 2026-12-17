@@ -254,7 +254,7 @@ public sealed class SimHost : ISimHost
             result.Add(new CountryEconomyView(
                 country.Id, population, workforce, employed, population == 0 ? 0 : (int)(satisfaction / population), household, companyCash, country.TreasuryMilli, companies,
                 cohorts.ToImmutable(), goods.ToImmutable(),
-                new CountryFlowView(flow.Wages.Milli, flow.Tax.Milli, flow.PublicSpending.Milli, flow.Dividends.Milli, flow.CapitalInjection.Milli, flow.Purchases.Milli)));
+                new CountryFlowView(flow.Wages.Milli, flow.Tax.Milli, flow.PublicSpending.Milli, flow.Dividends.Milli, flow.CapitalInjection.Milli, flow.Purchases.Milli, flow.TreasuryDividends.Milli, flow.TreasuryInjected.Milli)));
         }
         return new EconomyView(result.ToImmutable());
     }

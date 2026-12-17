@@ -14,6 +14,7 @@ public partial class EconomyPanel : PanelContainer
     private readonly Label _taxLabel = new();
     private readonly Label _spendingLabel = new();
     private readonly Label _feedback = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly EconomyHistory _history = new();
     private WorldSnapshot? _snapshot;
     private int _country;
     private bool _editingTax;
@@ -71,6 +72,7 @@ public partial class EconomyPanel : PanelContainer
     public void ShowSnapshot(WorldSnapshot snapshot)
     {
         _snapshot = snapshot;
+        _history.Observe(snapshot);
         Refresh();
     }
 
@@ -110,6 +112,6 @@ public partial class EconomyPanel : PanelContainer
             _spending.SetValueNoSignal(country.PublicSpendingPermille / 10.0);
             _spendingLabel.Text = SpendingText(country.PublicSpendingPermille / 10.0);
         }
-        _text.Text = $"[font_size=22][color=#f7cc52]{country.Name}[/color][/font_size]\n\n" + EconomyFormat.Report(view, _snapshot.Goods);
+        _text.Text = $"[font_size=22][color=#f7cc52]{country.Name}[/color][/font_size]\n\n" + EconomyFormat.Report(view, _snapshot.Goods, _history);
     }
 }

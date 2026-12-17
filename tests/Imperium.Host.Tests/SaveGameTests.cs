@@ -79,6 +79,16 @@ public class SaveGameTests
     }
 
     [Fact]
+    public void NoSaveIsWrittenThatTheLoaderWouldRefuseForAge()
+    {
+        var host = new SimHost(new NewWorldOptions(3, 4, ImmutableArray.Create(P1)));
+        while (host.Tick < 360 * 200) host.Advance(360);
+        Assert.StartsWith("IMPERIUM-SAVE", SaveGame.Save(host));
+        host.Advance(1);
+        Assert.Contains("200 years", Assert.Throws<SaveException>(() => SaveGame.Save(host)).Message);
+    }
+
+    [Fact]
     public void ViewPopulationsFollowDemography()
     {
         SimHost host = Played(1);

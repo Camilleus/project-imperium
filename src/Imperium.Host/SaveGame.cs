@@ -33,6 +33,7 @@ public static class SaveGame
     public static string Save(SimHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
+        if (host.Tick > MaxTick) throw new SaveException("The game is older than 200 years; this build cannot load a save of that age, so it will not write one.");
         WorldSnapshot world = host.Server.World;
         var sb = new StringBuilder();
         sb.Append(Magic).Append(' ').Append(FormatVersion.ToString(CultureInfo.InvariantCulture)).Append('\n');

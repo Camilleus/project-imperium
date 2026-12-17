@@ -180,7 +180,7 @@ public partial class WorldScreen : Control
             _bridge.Save(SavePath);
             _note.Text = "Game saved.";
         }
-        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is Imperium.Host.SaveException or System.IO.IOException or UnauthorizedAccessException)
         {
             _note.Text = "Could not save: " + e.Message;
         }

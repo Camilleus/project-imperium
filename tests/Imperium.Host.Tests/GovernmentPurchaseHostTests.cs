@@ -128,7 +128,7 @@ public class GovernmentPurchaseHostTests
     {
         var host = NewHost(3);
         host.Advance(3);
-        string save = SaveGame.Save(host).Replace("IMPERIUM-SAVE 2", "IMPERIUM-SAVE 1", StringComparison.Ordinal);
+        string save = SaveGame.Save(host).Replace("IMPERIUM-SAVE 3", "IMPERIUM-SAVE 1", StringComparison.Ordinal);
         SaveException e = Assert.Throws<SaveException>(() => SaveGame.Load(save));
         Assert.Contains("version", e.Message, StringComparison.OrdinalIgnoreCase);
     }

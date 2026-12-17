@@ -9,13 +9,15 @@ A spectator session watches the **same** simulation a player would rule. There i
 | Created with | `NewWorldOptions(seed, n, players)` | `NewWorldOptions(seed, n, [])` with `Spectator = true` |
 | Controllers | one Human per player (country *i+1*), AI for the rest | AI for every country, plus one **Observer** with no grants |
 | Who may command | the grant holder of each country | nobody from outside; only the AI, through `Submit` |
-| Who drives the AI | nothing: AI countries hold their starting policy | `AIOrchestrator`, one pass per tick |
+| Who drives the AI | `AIOrchestrator` (since TEON-0161), unless the player switched AI off: then AI countries keep their starting policy | `AIOrchestrator`, one pass per tick |
 | View | `SnapshotFor(human)`: own country in full | `SnapshotFor(observer)`: every country's economy; no `Self` relation |
 | History | public events + own country's policies | all events |
 
 The observer is a controller *kind* (`ControllerKind.Observer`), not a country with zero rights. It is registered at world creation (after every AI id, so it costs no tick and is part of the state hash). It holds no grants and `GrantControl` to it is refused. Every command it submits fails in the host's ordinary authorization (`Reject.NotAuthorized`) before it can be queued or logged. Nothing in the client's UI is relied on: the spectator panel has no command control, and the smoke test submits a command anyway to prove the host refuses it.
 
 Saves record the mode (`players spectator`); loading rebuilds the observer by constructing the same world. Old saves are unaffected.
+
+> TEON-0161: the orchestrator is now shared by both modes and its configuration is saved; see [AI_ORCHESTRATION](AI_ORCHESTRATION.md). Sections below that say player-mode AI is inert describe TEON-0160.
 
 ## 2. Autonomy: what actually runs
 

@@ -179,13 +179,13 @@ public class SpectatorTests
         Assert.Equal(original.Server.World.StateHash, loaded.Server.World.StateHash);
         Assert.Equal(original.CommandLog.Count, loaded.CommandLog.Count);
 
-        Counting probe = null!;
+        Counting? probe = null;
         var ai = new AIOrchestrator(loaded, (c, _) => c.Value == 1 ? probe = new Counting() : new AdaptiveTaxPolicyAI());
-        Assert.Equal(0, probe.Calls);
+        Assert.Null(probe);
         ai.Advance(100);
         AIOrchestrator.WithAdaptiveTax(original).Advance(100);
         Assert.Equal(original.Server.World.StateHash, loaded.Server.World.StateHash);
-        Assert.Equal(100, probe.Calls);
+        Assert.Equal(100, probe!.Calls);
     }
 
     [Fact]

@@ -85,7 +85,7 @@ public class ControllerTests
         CountryInfo after = sim.Countries()[1];
         Assert.Equal(before.Name, after.Name);
         Assert.Equal(before.TaxBasisPoints, after.TaxBasisPoints);
-        Assert.True(after.Treasury >= before.Treasury);
+        Assert.Empty(sim.Audit.Violations);
         Assert.Equal(SimReject.NotAuthorized, sim.Validate(new SetTaxRateCommand(2, 2, 100)));
         Assert.Equal(SimReject.None, sim.Validate(new SetTaxRateCommand(1, 2, 100)));
     }

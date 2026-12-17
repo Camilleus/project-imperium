@@ -207,17 +207,22 @@ public class LedgerTests
 
 public class EconomyAuditTests
 {
+    private static Money TotalCash(Simulation sim) =>
+        sim.Countries().Aggregate(Money.Zero, (sum, country) => sum + country.Treasury)
+        + sim.Economy.Cohorts.Aggregate(Money.Zero, (sum, cohort) => sum + cohort.Cash)
+        + sim.Economy.Companies.Aggregate(Money.Zero, (sum, company) => sum + company.Cash);
+
     [Theory]
     [InlineData(1UL)]
     [InlineData(42UL)]
     [InlineData(777UL)]
-    public void TaxPlaceholder_IsExplicitMint_AndMoneyEqualsIssuance(ulong seed)
+    public void Money_IsOnlyMintedAtSeeding_AndStaysEqualToIssuance(ulong seed)
     {
         Simulation sim = Simulation.Create(new WorldParams(seed, 4, ImmutableArray.Create(1)));
         EconomyAudit start = sim.Audit;
         Assert.Empty(start.Violations);
         Assert.Equal(start.TotalMoney, start.Minted - start.Burned);
-        Assert.Equal(sim.Countries().Aggregate(Money.Zero, (s, c) => s + c.Treasury), start.TotalMoney);
+        Assert.Equal(TotalCash(sim), start.TotalMoney);
 
         for (int tick = 0; tick < 400; tick++)
         {
@@ -225,19 +230,21 @@ public class EconomyAuditTests
             sim.RunTick(tick == 10 ? new SimInput[] { new SetTaxRateCommand(1, 1, 2500) } : Array.Empty<SimInput>());
             EconomyAudit after = sim.Audit;
             Assert.Empty(after.Violations);
-            Assert.Equal(after.TotalMoney - before.TotalMoney, after.Minted - before.Minted);
+            Assert.Equal(before.Minted, after.Minted);
+            Assert.Equal(before.TotalMoney, after.TotalMoney);
             Assert.Equal(Money.Zero, after.Burned - before.Burned);
         }
-        Assert.Equal(sim.Countries().Aggregate(Money.Zero, (s, c) => s + c.Treasury), sim.Audit.TotalMoney);
+        Assert.Equal(TotalCash(sim), sim.Audit.TotalMoney);
     }
 
     [Fact]
-    public void Treasuries_StillAccrueTheSameTaxAsBefore()
+    public void Treasuries_ReceiveWithheldTaxWithoutIssuance()
     {
         Simulation sim = Simulation.Create(new WorldParams(42, 3, ImmutableArray.Create(1)));
-        Money t0 = sim.Countries()[0].Treasury;
+        Money minted = sim.Audit.Minted;
         sim.RunTick(Array.Empty<SimInput>());
-        Assert.True(sim.Countries()[0].Treasury > t0);
-        Assert.Equal(sim.Audit.TotalMoney, sim.Countries().Aggregate(Money.Zero, (s, c) => s + c.Treasury));
+        Assert.True(sim.EconomyFlows.Countries[0].Tax > Money.Zero);
+        Assert.Equal(minted, sim.Audit.Minted);
+        Assert.Equal(sim.Audit.TotalMoney, TotalCash(sim));
     }
 }

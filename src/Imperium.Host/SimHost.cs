@@ -28,6 +28,7 @@ public sealed class SimHost : ISimHost
     public SimHost(NewWorldOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        Options = options;
         ImmutableArray<int> players = options.Players.IsDefault
             ? ImmutableArray<int>.Empty
             : options.Players.Select(p => p.Value).ToImmutableArray();
@@ -41,7 +42,12 @@ public sealed class SimHost : ISimHost
         Server = BuildServer();
     }
 
+    public NewWorldOptions Options { get; }
+
     public long Tick => _sim.Tick;
+
+    /// <summary>Commands accepted for the next tick but not yet applied, in request order. A save must keep them.</summary>
+    public IReadOnlyList<LoggedCommand> PendingCommands => _queue.Select(p => new LoggedCommand(_sim.Tick, p.RequestId, p.Command)).ToArray();
 
     /// <summary>Authoritative full view. Replaced after every <see cref="Advance"/>. Host-side only: it is not exposed through <see cref="ISimHost"/>.</summary>
     public ServerSnapshot Server { get; private set; }
@@ -124,6 +130,7 @@ public sealed class SimHost : ISimHost
     private static SimCommand? Translate(ControllerCommand command) => command switch
     {
         SetTaxRate set => new SetTaxRateCommand(set.Issuer.Value, set.Country.Value, set.BasisPoints),
+        SetPublicSpending spend => new SetPublicSpendingCommand(spend.Issuer.Value, spend.Country.Value, spend.Permille),
         _ => null,
     };
 
@@ -156,10 +163,100 @@ public sealed class SimHost : ISimHost
         ImmutableArray<ControllerInfo> controllers = _sim.Controllers();
         ImmutableArray<GrantInfo> grants = _sim.Grants();
         ImmutableArray<CountryView> countries = _sim.Countries()
-            .Select(c => new CountryView(new CountryId(c.Id), c.Name, Relation(c.Id, viewer, controllers, grants), c.Treasury.Milli, c.TaxBasisPoints))
+            .Select(c => new CountryView(new CountryId(c.Id), c.Name, Relation(c.Id, viewer, controllers, grants), c.Treasury.Milli, c.TaxBasisPoints, c.PublicSpendingPermille))
             .ToImmutableArray();
         Imperium.Core.Time.GameDate date = _sim.Date;
-        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), _identity, countries, _statics.Map, _statics.Goods, _statics.Provinces, _statics.Settlements);
+        (ImmutableArray<ProvinceView> provinces, ImmutableArray<SettlementView> settlements) = LivePopulation();
+        return new WorldSnapshot(viewer, _sim.Tick, date.Year, date.Month, date.Day, _sim.Seed, _sim.StateHash(), _identity, countries, _statics.Map, _statics.Goods, provinces, settlements)
+        {
+            Economy = BuildEconomy(countries, viewer),
+        };
+    }
+
+    /// <summary>Settlement populations come from the cohorts; a province keeps its rural remainder and follows its settlements.</summary>
+    private long _liveTick = -1;
+    private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) _live;
+
+    private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) LivePopulation()
+    {
+        if (_liveTick != _sim.Tick)
+        {
+            _live = ComputeLivePopulation();
+            _liveTick = _sim.Tick;
+        }
+        return _live;
+    }
+
+    private (ImmutableArray<ProvinceView>, ImmutableArray<SettlementView>) ComputeLivePopulation()
+    {
+        var bySettlement = new Dictionary<int, long>();
+        foreach (Imperium.Sim.Economy.CohortSnapshot c in _sim.Economy.Cohorts) bySettlement[c.SettlementId] = bySettlement.GetValueOrDefault(c.SettlementId) + c.Population;
+        ImmutableArray<SettlementView> settlements = _statics.Settlements
+            .Select(s => s with { Population = (int)bySettlement.GetValueOrDefault(s.Id.Value, s.Population) }).ToImmutableArray();
+        ImmutableArray<ProvinceView> provinces = _statics.Provinces.Select(p =>
+        {
+            int delta = 0;
+            foreach (SettlementId id in p.Settlements) delta += settlements[id.Value - 1].Population - _statics.Settlements[id.Value - 1].Population;
+            return p with { Population = p.Population + delta };
+        }).ToImmutableArray();
+        return (provinces, settlements);
+    }
+
+    private EconomyView BuildEconomy(ImmutableArray<CountryView> countries, ControllerId? viewer)
+    {
+        Imperium.Sim.Economy.EconomySnapshot economy = _sim.Economy;
+        Imperium.Sim.Economy.EconomyFlowSnapshot flows = _sim.EconomyFlows;
+        Imperium.Sim.Economy.EconomicRules rules = _sim.Ruleset.Economy!;
+        ImmutableArray<CountryEconomyView>.Builder result = ImmutableArray.CreateBuilder<CountryEconomyView>();
+        foreach (CountryView country in countries)
+        {
+            if (viewer is not null && country.Control != ControlRelation.Self) continue;
+            int id = country.Id.Value;
+            var cohorts = ImmutableArray.CreateBuilder<CohortView>();
+            long population = 0, employed = 0, workforce = 0, household = 0, satisfaction = 0;
+            for (int kind = 0; kind < rules.CohortKinds.Length; kind++)
+            {
+                long kindPopulation = 0, kindEmployed = 0, kindCash = 0, kindSatisfaction = 0;
+                foreach (Imperium.Sim.Economy.CohortSnapshot c in economy.Cohorts)
+                {
+                    if (c.CountryId != id || c.KindIndex != kind) continue;
+                    kindPopulation += c.Population;
+                    kindEmployed += c.Employed;
+                    kindCash += c.Cash.Milli;
+                    kindSatisfaction += c.NeedSatisfactionPermille * c.Population;
+                }
+                cohorts.Add(new CohortView(rules.CohortKinds[kind].Key, kindPopulation, kindEmployed, kindCash, kindPopulation == 0 ? 0 : (int)(kindSatisfaction / kindPopulation)));
+                population += kindPopulation;
+                employed += kindEmployed;
+                household += kindCash;
+                satisfaction += kindSatisfaction;
+            }
+            workforce = population * rules.Labour.WorkforcePermille / 1000;
+            long companyCash = 0;
+            int companies = 0;
+            foreach (Imperium.Sim.Economy.CompanySnapshot c in economy.Companies)
+            {
+                if (c.CountryId != id) continue;
+                companies++;
+                companyCash += c.Cash.Milli;
+            }
+            var goods = ImmutableArray.CreateBuilder<MarketGoodView>();
+            foreach (Imperium.Sim.Economy.MarketGoodSnapshot g in economy.Markets[id - 1].Goods)
+            {
+                long stock = 0;
+                foreach (Imperium.Sim.Economy.CompanySnapshot c in economy.Companies)
+                {
+                    if (c.CountryId == id && c.OutputGood == g.GoodId) stock += c.Stock.Milli;
+                }
+                goods.Add(new MarketGoodView(new GoodId(g.GoodId), g.Price.Milli, g.Supply.Milli, g.Demand.Milli, g.Volume.Milli, stock));
+            }
+            Imperium.Sim.Economy.CountryFlowSnapshot flow = flows.Countries[id - 1];
+            result.Add(new CountryEconomyView(
+                country.Id, population, workforce, employed, population == 0 ? 0 : (int)(satisfaction / population), household, companyCash, country.TreasuryMilli, companies,
+                cohorts.ToImmutable(), goods.ToImmutable(),
+                new CountryFlowView(flow.Wages.Milli, flow.Tax.Milli, flow.PublicSpending.Milli, flow.Dividends.Milli, flow.CapitalInjection.Milli, flow.Purchases.Milli)));
+        }
+        return new EconomyView(result.ToImmutable());
     }
 
     private static ControlRelation Relation(int country, ControllerId? viewer, ImmutableArray<ControllerInfo> controllers, ImmutableArray<GrantInfo> grants)

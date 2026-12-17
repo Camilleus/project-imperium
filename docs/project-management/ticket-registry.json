@@ -961,6 +961,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Independent verification 2026-12-17: PR #10 merge commit 521128a (gh). Full suite (Sim 583, Host 69, Core 278, Architecture 357, Client 36) passes on the PR #18 tree that contains it. Status left IN_REVIEW: acceptance must come from an actor other than the author; owner to accept or reassign."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 integration audit 2026-12-17: DONE here is not an independent acceptance. The PR had no review, earlier notes on this ticket say it must stay IN_REVIEW pending an actor other than the author, and the TEON-0156 audit that set DONE is from the same agent family. The lifecycle tool allows only DONE -> OPEN, so the status was not changed; treat as awaiting owner or independent acceptance (owner decision 4 in docs/implementation/TEON-0157_OWNER_DECISIONS.md). Code is merged and green on the PR #21 tree."
         }
       ],
       "completionEvidence": {
@@ -1047,6 +1052,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Independent verification 2026-12-17: PR #11 merge commit 85fcd45 (gh). Behaviour was reworked in PR #18 (national labour market, demand-driven targets) because on main only ~0.35% of people were employed; see M1_C5_C7_REPORT.md. Status left IN_REVIEW pending independent acceptance."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 integration audit 2026-12-17: DONE here is not an independent acceptance. The PR had no review, earlier notes on this ticket say it must stay IN_REVIEW pending an actor other than the author, and the TEON-0156 audit that set DONE is from the same agent family. The lifecycle tool allows only DONE -> OPEN, so the status was not changed; treat as awaiting owner or independent acceptance (owner decision 4 in docs/implementation/TEON-0157_OWNER_DECISIONS.md). Code is merged and green on the PR #21 tree."
         }
       ],
       "completionEvidence": {
@@ -1133,6 +1143,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Independent verification 2026-12-17: PR #12 merge commit dc9d1ef (gh). Price mechanics reworked in PR #18 (stock cover, input purchasing). Status left IN_REVIEW pending independent acceptance."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 integration audit 2026-12-17: DONE here is not an independent acceptance. The PR had no review, earlier notes on this ticket say it must stay IN_REVIEW pending an actor other than the author, and the TEON-0156 audit that set DONE is from the same agent family. The lifecycle tool allows only DONE -> OPEN, so the status was not changed; treat as awaiting owner or independent acceptance (owner decision 4 in docs/implementation/TEON-0157_OWNER_DECISIONS.md). Code is merged and green on the PR #21 tree."
         }
       ],
       "completionEvidence": {
@@ -2227,6 +2242,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent-teon0156-audit",
           "text": "TEON-0156 100-seed x 20-year paired evidence (docs/reports/economy-experiments-teon0156/PAIRED_VS_BASELINE.md): relative to state ownership, own-A -1.0 pt employment and -1.3 pt needs; own-B -4.2 / -5.6 and population -6.8 pt; own-C (elites 70%) employment -14.5, needs -28.5, population -41.9 pt, owners hold 91% of money. Tax 40% under private ownership costs a further 1 pt; spending 500 does not help. Recommendation (not a decision): state ownership for the first scenario, mixed allocation as ruleset data, private concentration only with investment and owner consumption. See design document section 4. Owner decision required; readiness stays NEEDS_DEFINITION."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 recommendation: StateHeld for the first scenario, mixed as a supported option, private only with investment and owner consumption (docs/implementation/TEON-0157_OWNER_DECISIONS.md 2.1). Default unchanged."
         }
       ]
     },
@@ -2280,6 +2300,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent-teon0156-audit",
           "text": "TEON-0156 independent verification 2026-12-17: employment = structural demand x needs x 0.96 reproduced (cons-x0.5: employment -14.4 pt, needs +11.9, population +21.3; cons-x1.5: +9.2 / -8.8 / -16.2); no variant reaches 60 percent employment and 80 percent needs together. The target 60-85 percent is NOT endorsed; the original acceptance criterion should be replaced by the criteria in report C.6 (TEON-0038-D). Paid idle labour is 0.00 percent at default values; a latent path is closed by the hiring cap (TEON-0041-W). Dead countries are explained by missing grain and wood deposits: 4 of 4 dead, 0 of 282 complete (TEON-0035-W). 40-year runs: population 71 percent and still falling. Not closed."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157: employment decomposed into employment, active work, idle employment, capacity utilisation and labour demand (idle employment is 0 in all runs); proposed replacement criteria in docs/implementation/TEON-0157_OWNER_DECISIONS.md 2.2."
         }
       ]
     },
@@ -2388,7 +2413,7 @@
       "title": "Guarantee staple deposits for every country",
       "featureId": "M1.C6",
       "category": "W",
-      "status": "OPEN",
+      "status": "IN_REVIEW",
       "readiness": "SPECIFIED",
       "priority": "P1",
       "objective": "No country lacks grain or wood with no way to import it, because 1 percent of generated countries die and 3.5 percent lose most of their population from that alone.",
@@ -2407,8 +2432,19 @@
       "sources": [
         "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
       ],
-      "links": [],
-      "execution": null,
+      "links": [
+        {
+          "label": "PR under review",
+          "url": "https://github.com/Camilleus/project-imperium/pull/22",
+          "sha": "1b13df5b031dd6271d73a1c130e11728064470bd"
+        }
+      ],
+      "execution": {
+        "actor": "claude-agent-teon0157-m1d",
+        "mode": "agent",
+        "branch": "feat/m1d-government-demand",
+        "worktree": "/home/camilleus/projekty/project-imperium-m1d"
+      },
       "history": [
         {
           "from": null,
@@ -2417,11 +2453,44 @@
           "actor": "claude-agent-teon0156-audit",
           "reason": "Ticket created.",
           "evidence": []
+        },
+        {
+          "from": "OPEN",
+          "to": "READY",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Scope and acceptance are actionable; no prerequisites.",
+          "evidence": []
+        },
+        {
+          "from": "READY",
+          "to": "IN_PROGRESS",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Claimed for isolated execution.",
+          "evidence": []
+        },
+        {
+          "from": "IN_PROGRESS",
+          "to": "IN_REVIEW",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Implemented on feat/m1d-government-demand; PR #22 (draft, stacked on #21). Acceptance evidence: StapleGuaranteeTests (11) green; 100 seeds x 20 years: countries below 30 percent of start population 18 -> 0, minimum employment 0.00 -> 0.17; CI green on the head (ubuntu, windows, macOS, probe-compare, client-smoke, ticket-registry). Needs independent acceptance; the author must not self-accept.",
+          "evidence": [
+            "report:docs/implementation/TEON-0157_M1D_REPORT.md"
+          ]
         }
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 implemented the rule on branch feat/m1d-government-demand: RuleParameters.GuaranteedDeposits (grain, wood), generator and validator enforce it, 11 tests. 100 seeds x 20 years: countries below 30 percent of start population 18 -> 0, minimum employment 0.00 -> 0.17."
+        }
+      ]
     },
     {
       "id": "TEON-0036-A",
@@ -2507,7 +2576,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "Superseded in outcome by TEON-0043-W: the proposed goods sink (consume under a PublicUse reason) has no recipient, so it was replaced by delivery of purchased goods to households. Measured effect: docs/implementation/TEON-0157_OWNER_DECISIONS.md section 2.5."
+        }
+      ]
     },
     {
       "id": "TEON-0038-D",
@@ -2546,7 +2622,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 proposes the indicator set and acceptance criteria (2.2) and shows that needs satisfaction rises when the requirement is halved while absolute consumption falls 42 percent and employment 41 percent (2.3). Decision still with the owner."
+        }
+      ]
     },
     {
       "id": "TEON-0039-W",
@@ -2593,7 +2676,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 added the purchase part of the Economy tab (policy controls, per-good ordered/allowed/bought with the reason, spent per day by month, treasury budget line including purchases) with client format tests and a Godot 4.7.2 UI smoke. Not done: hoarding warning and the three notifications."
+        }
+      ]
     },
     {
       "id": "TEON-0040-A",
@@ -2672,7 +2762,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "TEON-0157 audit of PR #21: hiring is capped at productive capacity (idle employment 0.000 in 100 seeds x 20 years). The ticket stays OPEN until PR #21 is merged."
+        }
+      ]
     },
     {
       "id": "TEON-0042-M",
@@ -2704,6 +2801,152 @@
           "to": "OPEN",
           "at": "2026-12-17",
           "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0043-W",
+      "title": "Government purchases of household goods (in-kind public consumption)",
+      "featureId": "M1.D",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "The treasury buys chosen household-need goods within an explicit monthly budget through the ledger and delivers them to the country's households, who consume them normally. Successor of TEON-0037-W, whose outcome (a goods sink without a user) changed: purchased goods always have a recipient and a fate.",
+      "scope": [
+        "SetGovernmentPurchases command with budget permille and goods mask, validated and authorized like the other policies.",
+        "Deterministic daily orders: need not covered by households themselves, funded pro rata by order value, cleared pro rata with household buyers, delivered pro rata to unmet need.",
+        "TransferCategory.GovernmentPurchase, per-good ordered/funded/bought in the economy view, save/load line, Economy tab section."
+      ],
+      "outOfScope": [
+        "Strategic reserves, infrastructure upkeep, trade, investment, profit tax, purchasing AI."
+      ],
+      "acceptanceCriteria": [
+        "Treasury balance change equals reported flows every tick; the treasury never goes negative; at budget 0 nothing is bought.",
+        "Ordered, funded and bought are reported per good with the reason an order was not filled.",
+        "Replay, Advance(n) versus single ticks, save/load and viewer scoping tested; Godot 4.7.2 UI smoke drives the panel."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0018-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0157_M1D_REPORT.md",
+        "docs/implementation/TEON-0157_OWNER_DECISIONS.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "Implemented in draft PR #22 (head 1b13df5, CI green on ubuntu, windows, macOS, probe-compare, client-smoke, ticket-registry). Cannot be claimed until TEON-0018-W is DONE. Tests: GovernmentPurchaseTests 12, GovernmentPurchaseHostTests 14, PurchaseFormatTests 11; Godot 4.7.2 UI smoke IMPERIUM_UI_SMOKE OK. Acceptance needs the owner's decision 2 (docs/implementation/TEON-0157_OWNER_DECISIONS.md)."
+        }
+      ]
+    },
+    {
+      "id": "TEON-0044-H",
+      "title": "Economic validation of government purchases across seeds and countries",
+      "featureId": "M1.D",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "Measure what purchases do to needs, employment, active work, prices, treasury and collapse risk over 100 seeds x 20 years and selected 40-year runs, per country, against a no-purchase baseline and a cash-payout substitution.",
+      "scope": [
+        "Experiment harness variants gp-low, gp-mid, gp-high, gp-mid-sub, gp-mid-all; summaries with median, p10, p90 and collapse counts."
+      ],
+      "outOfScope": [
+        "Tuning any rule to improve the numbers."
+      ],
+      "acceptanceCriteria": [
+        "Raw CSVs and a written reading that separates correlation from cause are committed."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0018-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0157_M1D_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
+          "text": "Runs done and committed in docs/reports/economy-experiments-teon0157 (100 seeds x 20 years for 6 variants plus consumption and reserve diagnostics; 12 seeds x 40 years). Reading in docs/implementation/TEON-0157_M1D_REPORT.md section C. Cannot be claimed until TEON-0018-W is DONE."
+        }
+      ]
+    },
+    {
+      "id": "TEON-0045-H",
+      "title": "Some seeds generate a non-contiguous country and new game creation throws",
+      "featureId": "M1.B",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "WorldValidator rejects generated worlds in which a country is not contiguous (4 countries: seeds 1543, 1606, 3269, 5271, 6062, 6556 and 11 more of 20000; 5, 6 and 8 countries similar), so Simulation.Create throws for roughly 0.03 to 0.09 percent of seeds. A player must never see a failed new game.",
+      "scope": [
+        "Find why the jittered site layout can split an owner's provinces; fix generation or ownership assignment deterministically; test a large seed range for every supported country count."
+      ],
+      "outOfScope": [
+        "Changing terrain, deposits or the guarantee rule."
+      ],
+      "acceptanceCriteria": [
+        "Simulation.Create succeeds for seeds 1..20000 with 2..8 countries, or the failing seeds are rejected with a clear message before a game starts.",
+        "Identity or state hash change is documented."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0157_M1D_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0157-m1d",
           "reason": "Ticket created.",
           "evidence": []
         }

@@ -12,7 +12,7 @@ public enum ControlRelation
 }
 
 /// <summary>Immutable view of one country. Money is raw milli-units (1000 = one unit).</summary>
-public sealed record CountryView(CountryId Id, string Name, ControlRelation Control, long TreasuryMilli, int TaxBasisPoints, int PublicSpendingPermille = 0);
+public sealed record CountryView(CountryId Id, string Name, ControlRelation Control, long TreasuryMilli, int TaxBasisPoints, int PublicSpendingPermille = 0, int PurchaseBudgetPermille = 0, int PurchaseGoodsMask = 0);
 
 /// <summary>Which world, scenario, ruleset and simulation-affecting content a state belongs to. Presentation data is never part of it.</summary>
 public sealed record WorldIdentityView(string WorldKey, string ScenarioKey, string RulesetKey, int RulesetVersion, ulong ManifestHash);

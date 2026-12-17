@@ -12,6 +12,12 @@ public sealed record SetTaxRate(ControllerId Issuer, CountryId Country, int Basi
 /// <summary>Sets the share of the treasury paid out to households every month, in permille (0..<see cref="Limits.MaxPublicSpendingPermille"/>). Needs <see cref="Permission.Sovereign"/>.</summary>
 public sealed record SetPublicSpending(ControllerId Issuer, CountryId Country, int Permille) : ControllerCommand(Issuer);
 
+/// <summary>
+/// Sets the government purchase policy: every month the treasury may spend up to <paramref name="BudgetPermille"/> of its balance (0..<see cref="Limits.MaxPurchaseBudgetPermille"/>) on the goods in
+/// <paramref name="GoodsMask"/> (bit <c>good id - 1</c>), delivered to the country's households. Only goods a household segment needs may be selected. Needs <see cref="Permission.Sovereign"/>.
+/// </summary>
+public sealed record SetGovernmentPurchases(ControllerId Issuer, CountryId Country, int BudgetPermille, int GoodsMask) : ControllerCommand(Issuer);
+
 /// <summary>A command only the authoritative host may apply. It is deliberately not accepted by <see cref="ISimHost.Submit"/>.</summary>
 public abstract record SystemCommand : Command;
 
@@ -40,6 +46,8 @@ public static class Limits
     public const int MaxTaxBasisPoints = 4000;
 
     public const int MaxPublicSpendingPermille = 1000;
+
+    public const int MaxPurchaseBudgetPermille = 1000;
 }
 
 public enum Reject

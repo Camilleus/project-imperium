@@ -8,6 +8,7 @@
   "Imperium.Architecture.Tests.ProbeDesignTests": 3,
   "Imperium.Client.Tests.EconomyFormatTests": 13,
   "Imperium.Client.Tests.MapGeometryTests": 5,
+  "Imperium.Client.Tests.PurchaseFormatTests": 11,
   "Imperium.Client.Tests.SimClockTests": 8,
   "Imperium.Client.Tests.ViewFormatTests": 10,
   "Imperium.Core.Tests.Entities.TableTests": 20,
@@ -27,6 +28,7 @@
   "Imperium.Host.Tests.EconomyViewTests": 5,
   "Imperium.Host.Tests.Headless.HeadlessRunnerTests": 11,
   "Imperium.Host.Tests.HostIdentityTests": 2,
+  "Imperium.Host.Tests.GovernmentPurchaseHostTests": 14,
   "Imperium.Host.Tests.SaveGameAuditTests": 4,
   "Imperium.Host.Tests.SaveGameTests": 12,
   "Imperium.Host.Tests.SimHostTests": 18,
@@ -46,6 +48,8 @@
   "Imperium.Sim.Tests.PublicFinanceTests": 15,
   "Imperium.Sim.Tests.SimulationTests": 24,
   "Imperium.Sim.Tests.WorldGenerationTests": 444,
+  "Imperium.Sim.Tests.GovernmentPurchaseTests": 12,
+  "Imperium.Sim.Tests.StapleGuaranteeTests": 11,
   "Imperium.Sim.Tests.EconomyAcceptanceTests": 9,
   "Imperium.Host.Tests.EconomyAcceptanceHostTests": 15
 }

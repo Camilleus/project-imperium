@@ -138,6 +138,14 @@ Categories: military, administration & courts, infrastructure (build/maintenance
 - Budget rounds: yearly plan (T4), monthly execution (T2). Regions/cities have their own cycles.
 - **Shortfall rules**: arrears (unpaid wages → unrest, desertion), borrowing, debasement (era/gov dependent), emergency taxes, asset sales.
 
+### 8.3a Government purchases of household goods (implemented in M1.D)
+
+The treasury may buy goods that households need, instead of (or in addition to) paying cash. Policy: a monthly budget share of the treasury balance (a thirtieth of it is available per day) and a set of goods. Each day, for each chosen good, the treasury orders what households still lack after their own budget-limited purchases; if the orders cost more than the day's budget it is split in proportion to order value; the treasury is one more buyer in the market clearing (pro rata with households and firms, no priority); payment is a ledger transfer (`GovernmentPurchase`); the goods go straight to the country's households in proportion to what each cohort still lacks and are consumed in the normal way. Nothing is created, nothing can be bought that no household needs, and the treasury cannot spend more than it holds. Measured effect in the current model is small and positive when additional to cash payouts and negative when it replaces them (`docs/implementation/TEON-0157_OWNER_DECISIONS.md`). Strategic reserves, infrastructure upkeep and trade are not implemented.
+
+### 8.3b Staple guarantee (implemented in M1.D)
+
+Without trade a country that has no grain or wood deposit cannot feed or equip itself. The ruleset lists the raw goods every country is guaranteed a deposit of (default grain and wood); the generator adds a deposit where a country has none and the validator enforces the list. Scenarios with trade may list fewer goods.
+
 ### 8.4 Debt and finance
 - **Debt instruments** (data): loans from private creditors/banks/foreign states, bonds, forced loans, consols, floating debt; terms: principal, rate, maturity, collateral, covenants, seniority.
 - **Creditors** are actors with models: merchant-bankers, banks (limited reserves), foreign states, domestic households (bonds via savings). Credit supply depends on perceived creditworthiness (debt/revenue, defaults history, legitimacy, stability, war risk) → interest rate spread.

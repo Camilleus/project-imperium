@@ -165,6 +165,7 @@ public sealed record EconomicRules(
     {
         ArgumentNullException.ThrowIfNull(world);
         if (Goods.IsDefaultOrEmpty) throw new ArgumentException("Economy must define at least one good", nameof(Goods));
+        if (Goods.Length > 30) throw new ArgumentException("Economy supports at most 30 goods", nameof(Goods));
         if (Goods.Length != world.Goods.Length) throw new ArgumentException("Economy goods must match the world goods table", nameof(Goods));
         for (int i = 0; i < Goods.Length; i++)
         {

@@ -62,6 +62,7 @@ internal static class Runner
             if (c.RecipeId == 0) rawPresent[c.CountryId, c.OutputGood] = true;
         }
 
+        PurchasePolicy? purchasePolicy = Variants.PurchasePolicyOf(options.Variant.Split('@')[0], economyRules);
         var late = new Acc();
         var early = new Acc();
         long violations = 0;
@@ -88,6 +89,14 @@ internal static class Runner
         for (int tick = 1; tick <= totalTicks; tick++)
         {
             var inputs = new List<SimInput>();
+            if (tick == 1 && purchasePolicy is not null)
+            {
+                for (int c = 1; c <= countries; c++)
+                {
+                    inputs.Add(new SetGovernmentPurchasesCommand(c, c, purchasePolicy.BudgetPermille, purchasePolicy.GoodsMask));
+                    if (purchasePolicy.SpendingPermille is { } spendingPermille) inputs.Add(new SetPublicSpendingCommand(c, c, spendingPermille));
+                }
+            }
             if (options.Shock && tick - 1 == options.ShockYear * Year)
             {
                 for (int c = 1; c <= countries; c++)
@@ -170,6 +179,36 @@ internal static class Runner
             acc.JobCapOverWorkforce += (double)jobCap / workforce;
             acc.TargetOverWorkforce += (double)target / workforce;
             acc.TreasuryPerCapita += treasury.Milli / 1000.0 / population;
+
+            EconomyFlowSnapshot flows = sim.EconomyFlows;
+            double activeLabour = 0, producedUnits = 0, capacityUnits = 0;
+            foreach (RecipeDefinition recipe in rules.Recipes) activeLabour += flows.Produced[recipe.OutputGood - 1].Milli / 1000.0 * (recipe.LabourPerBatch.Milli / (double)recipe.OutputAmount.Milli);
+            for (int g = 1; g <= goodCount; g++)
+            {
+                bool processed = rules.Recipes.Any(rc => rc.OutputGood == g);
+                producedUnits += flows.Produced[g - 1].Milli / 1000.0;
+                if (!processed) activeLabour += flows.Produced[g - 1].Milli / 1000.0;
+            }
+            foreach (CompanySnapshot c in snap.Companies) capacityUnits += c.Capacity.Milli / 1000.0;
+            acc.ActiveShare += activeLabour / workforce;
+            acc.IdleShare += Math.Max(0, employed - activeLabour) / workforce;
+            acc.Utilization += capacityUnits <= 0 ? 0 : producedUnits / capacityUnits;
+            double govSpend = 0, govOrdered = 0, govFunded = 0, govBought = 0;
+            foreach (CountryFlowSnapshot cf in flows.Countries) govSpend += cf.GovernmentPurchases.Milli / 1000.0;
+            foreach (MarketSnapshot market in snap.Markets)
+            {
+                foreach (MarketGoodSnapshot g in market.Goods)
+                {
+                    double price = g.Price.Milli / 1000.0;
+                    govOrdered += g.GovOrdered.Milli / 1000.0 * price;
+                    govFunded += g.GovFunded.Milli / 1000.0 * price;
+                    govBought += g.GovBought.Milli / 1000.0 * price;
+                }
+            }
+            acc.GovSpend += govSpend;
+            acc.GovOrdered += govOrdered;
+            acc.GovFunded += govFunded;
+            acc.GovBought += govBought;
 
             long prefilled = 0, inputOk = 0, cashOk = 0;
             int starved = 0, cashBound = 0, processors = 0, companiesCount = 0, zeroTarget = 0;
@@ -306,6 +345,15 @@ internal static class Runner
         r.Add("pop_bound_ok", end.Population >= startPopulation * 3 / 10 && end.Population <= startPopulation * 5 ? 1 : 0);
         r.Add("employment_y1_10", early.Mean(early.Employment));
         r.Add("employment_y11_20", late.Mean(late.Employment));
+        r.Add("consumed_units_per_person_per_need_good_day", rules.ConsumptionPerPerson.Milli / 1000.0 * late.Mean(late.Needs));
+        r.Add("active_work_y11_20", late.Mean(late.ActiveShare));
+        r.Add("idle_employment_y11_20", late.Mean(late.IdleShare));
+        r.Add("capacity_utilization_y11_20", late.Mean(late.Utilization));
+        r.Add("gov_spend_per_day", late.Mean(late.GovSpend));
+        r.Add("gov_ordered_value_per_day", late.Mean(late.GovOrdered));
+        r.Add("gov_funded_value_per_day", late.Mean(late.GovFunded));
+        r.Add("gov_bought_value_per_day", late.Mean(late.GovBought));
+        r.Add("gov_unfilled_share", late.GovOrdered <= 0 ? 0 : 1 - late.GovBought / late.GovOrdered);
         r.Add("needs_y1_10", early.Mean(early.Needs));
         r.Add("needs_y11_20", late.Mean(late.Needs));
         r.Add("price_floor_share", late.Mean(late.FloorShare));
@@ -358,6 +406,18 @@ internal static class Runner
         r.Add("processors_input_starved_share", late.Mean(late.StarvedShare));
         r.Add("companies_cash_bound_share", late.Mean(late.CashBoundShare));
         r.Add("companies_zero_target_share", late.Mean(late.ZeroTargetShare));
+        int collapsed = 0, dead = 0;
+        double worstCountry = 1;
+        for (int c = 1; c <= countries; c++)
+        {
+            double ratio = (double)end.Cohorts.Where(x => x.CountryId == c).Sum(x => x.Population) / start.Cohorts.Where(x => x.CountryId == c).Sum(x => x.Population);
+            worstCountry = Math.Min(worstCountry, ratio);
+            if (ratio < 0.5) collapsed++;
+            if (ratio < 0.1) dead++;
+        }
+        r.Add("countries_collapsed_below_50pct", collapsed);
+        r.Add("countries_dead_below_10pct", dead);
+        r.Add("worst_country_pop_ratio_end", worstCountry);
         r.Add("ledger_violations", violations);
         r.Add("mint_drift", mintDrift ? 1 : 0);
 
@@ -407,6 +467,7 @@ internal static class Runner
             row.Add("raw_goods_missing", missing);
             row.Add("pop_ratio_end", (double)popEnd / popStart);
             row.Add("employment_y11_20", ca.Employment / n);
+            row.Add("collapsed", (double)popEnd / popStart < 0.5 ? 1 : 0);
             row.Add("needs_y11_20", ca.Needs / n);
             row.Add("jobs_capacity_over_workforce", ca.Stage[0] / n);
             row.Add("next_target_over_workforce", ca.Stage[1] / n);
@@ -455,6 +516,7 @@ internal static class Runner
         internal int Samples;
         internal double Employment, Needs, HouseholdShare, CompanyShare, TreasuryShare, JobCapOverWorkforce, TargetOverWorkforce, TreasuryPerCapita;
         internal double NextTargetOverWorkforce, InputOkOverWorkforce, CashOkOverWorkforce, StarvedShare, CashBoundShare, ZeroTargetShare;
+        internal double ActiveShare, IdleShare, Utilization, GovSpend, GovOrdered, GovFunded, GovBought;
         internal double StructuralLabour, FloorShare, CeilShare, RawFloorShare, ProcFloorShare, FloorGlut, BasketPerCapita;
 
         internal double Mean(double total) => Samples == 0 ? 0 : total / Samples;

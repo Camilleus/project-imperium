@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using Imperium.Core.Hashing;
 using Imperium.Sim.Economy;
 using Imperium.Sim.World;
@@ -6,7 +7,11 @@ using Imperium.Sim.World;
 namespace Imperium.Sim;
 
 /// <summary>Numeric rules that change gameplay. Anything here is part of the world's identity.</summary>
-public sealed record RuleParameters(int MaxTaxBasisPoints, int InitialTaxBasisPoints, int InitialSpendingPermille = 1000);
+public sealed record RuleParameters(int MaxTaxBasisPoints, int InitialTaxBasisPoints, int InitialSpendingPermille = 1000)
+{
+    /// <summary>Raw goods every country must have a deposit of. A scenario with trade or substitution may name fewer; the generator and validator both enforce this list.</summary>
+    public ImmutableArray<int> GuaranteedDeposits { get; init; } = WorldGenerator.DefaultGuaranteedDeposits;
+}
 
 /// <summary>
 /// The rules a world runs under. Contains simulation-affecting data only; colours, textures and display text belong to presentation
@@ -21,6 +26,11 @@ public sealed record Ruleset(string Key, int Version, string WorldKey, string Sc
         if (string.IsNullOrEmpty(Key) || string.IsNullOrEmpty(WorldKey) || string.IsNullOrEmpty(ScenarioKey)) throw new ArgumentException("Ruleset keys must be set");
         if (Version < 1) throw new ArgumentException("Ruleset version must be positive");
         if (Rules.MaxTaxBasisPoints is < 0 or > 10_000) throw new ArgumentException("MaxTaxBasisPoints must be 0..10000");
+        if (Rules.GuaranteedDeposits.IsDefault) throw new ArgumentException("GuaranteedDeposits must be initialized");
+        foreach (int good in Rules.GuaranteedDeposits)
+        {
+            if (good < 1 || good > Goods.All.Length || !Goods.All[good - 1].IsRaw) throw new ArgumentException("GuaranteedDeposits must name raw goods");
+        }
         if (Rules.InitialSpendingPermille is < 0 or > 1000) throw new ArgumentException("InitialSpendingPermille must be 0..1000");
         if (Rules.InitialTaxBasisPoints < 0 || Rules.InitialTaxBasisPoints > Rules.MaxTaxBasisPoints) throw new ArgumentException("InitialTaxBasisPoints must be within 0..MaxTaxBasisPoints");
     }
@@ -44,6 +54,8 @@ public static class ContentManifest
         hasher.Add(ruleset.Rules.MaxTaxBasisPoints);
         hasher.Add(ruleset.Rules.InitialTaxBasisPoints);
         hasher.Add(ruleset.Rules.InitialSpendingPermille);
+        hasher.Add(ruleset.Rules.GuaranteedDeposits.Length);
+        foreach (int good in ruleset.Rules.GuaranteedDeposits) hasher.Add(good);
         (ruleset.Economy ?? HistoricalRuleset.Economy).AddTo(ref hasher);
         hasher.Add(world.Goods.Length);
         foreach (GoodInfo good in world.Goods)

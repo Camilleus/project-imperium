@@ -1,0 +1,37 @@
+| variant | seeds | metric | reference median | variant median | median diff | 95% CI of median diff | up/down | verdict |
+|---|---|---|---|---|---|---|---|---|
+| gp-low | 100 | pop_ratio_end | 0.793 | 0.803 | +0.00388 | [+0.00163, +0.00594] | 72/28 | clear rise |
+| gp-low | 100 | needs_y11_20 | 0.723 | 0.729 | +0.000696 | [-0.000756, +0.00334] | 54/46 | not distinguishable |
+| gp-low | 100 | employment_y11_20 | 0.356 | 0.36 | +0.00326 | [+0.00183, +0.00413] | 66/34 | not distinguishable |
+| gp-low | 100 | capacity_utilization_y11_20 | 0.181 | 0.185 | +0.00222 | [+0.00089, +0.00328] | 69/31 | not distinguishable |
+| gp-low | 100 | money_share_companies | 0.527 | 0.552 | +0.0226 | [+0.022, +0.0233] | 96/4 | clear rise |
+| gp-low | 100 | treasury_end | 3.36e+04 | 3.21e+04 | -1.68e+03 | [-1.77e+03, -1.54e+03] | 8/92 | clear fall |
+| gp-low | 100 | worst_country_pop_ratio_end | 0.598 | 0.598 | -0.000369 | [-0.00181, +0.000693] | 46/51 | not distinguishable |
+| gp-mid | 100 | pop_ratio_end | 0.793 | 0.803 | +0.00433 | [+0.00171, +0.00689] | 66/33 | not distinguishable |
+| gp-mid | 100 | needs_y11_20 | 0.723 | 0.727 | +0.000824 | [-0.000414, +0.00217] | 58/42 | not distinguishable |
+| gp-mid | 100 | employment_y11_20 | 0.356 | 0.362 | +0.00437 | [+0.00227, +0.00582] | 66/34 | not distinguishable |
+| gp-mid | 100 | capacity_utilization_y11_20 | 0.181 | 0.187 | +0.00323 | [+0.00196, +0.00445] | 66/34 | not distinguishable |
+| gp-mid | 100 | money_share_companies | 0.527 | 0.589 | +0.0608 | [+0.0596, +0.0615] | 100/0 | clear rise |
+| gp-mid | 100 | treasury_end | 3.36e+04 | 2.91e+04 | -4.49e+03 | [-4.63e+03, -4.3e+03] | 3/97 | clear fall |
+| gp-mid | 100 | worst_country_pop_ratio_end | 0.598 | 0.592 | -0.00132 | [-0.00306, +0.000808] | 44/55 | not distinguishable |
+| gp-high | 100 | pop_ratio_end | 0.793 | 0.803 | +0.00856 | [+0.0054, +0.0135] | 79/21 | clear rise |
+| gp-high | 100 | needs_y11_20 | 0.723 | 0.726 | +0.0013 | [-0.00109, +0.0045] | 55/45 | not distinguishable |
+| gp-high | 100 | employment_y11_20 | 0.356 | 0.367 | +0.00729 | [+0.0048, +0.01] | 83/17 | clear rise |
+| gp-high | 100 | capacity_utilization_y11_20 | 0.181 | 0.189 | +0.00599 | [+0.0045, +0.00765] | 83/17 | clear rise |
+| gp-high | 100 | money_share_companies | 0.527 | 0.659 | +0.131 | [+0.128, +0.132] | 100/0 | clear rise |
+| gp-high | 100 | treasury_end | 3.36e+04 | 2.38e+04 | -9.67e+03 | [-9.9e+03, -9.44e+03] | 0/100 | clear fall |
+| gp-high | 100 | worst_country_pop_ratio_end | 0.598 | 0.596 | -0.00228 | [-0.00417, +0.000417] | 42/57 | not distinguishable |
+| gp-mid-sub | 100 | pop_ratio_end | 0.793 | 0.784 | -0.00813 | [-0.0101, -0.00602] | 23/77 | clear fall |
+| gp-mid-sub | 100 | needs_y11_20 | 0.723 | 0.72 | -0.00401 | [-0.00704, -0.00228] | 27/73 | clear fall |
+| gp-mid-sub | 100 | employment_y11_20 | 0.356 | 0.354 | -0.00587 | [-0.00775, -0.00357] | 28/72 | clear fall |
+| gp-mid-sub | 100 | capacity_utilization_y11_20 | 0.181 | 0.178 | -0.00429 | [-0.00541, -0.00255] | 24/76 | clear fall |
+| gp-mid-sub | 100 | money_share_companies | 0.527 | 0.526 | -0.00257 | [-0.00364, -0.00156] | 28/72 | clear fall |
+| gp-mid-sub | 100 | treasury_end | 3.36e+04 | 3.47e+04 | +941 | [+755, +1.13e+03] | 93/7 | clear rise |
+| gp-mid-sub | 100 | worst_country_pop_ratio_end | 0.598 | 0.584 | -0.00559 | [-0.00896, -0.0034] | 30/70 | clear fall |
+| gp-mid-all | 100 | pop_ratio_end | 0.793 | 0.804 | +0.00705 | [+0.00254, +0.0112] | 68/32 | not distinguishable |
+| gp-mid-all | 100 | needs_y11_20 | 0.723 | 0.727 | +0.000385 | [-0.00123, +0.00201] | 52/48 | not distinguishable |
+| gp-mid-all | 100 | employment_y11_20 | 0.356 | 0.364 | +0.00689 | [+0.00426, +0.00922] | 74/26 | clear rise |
+| gp-mid-all | 100 | capacity_utilization_y11_20 | 0.181 | 0.188 | +0.00525 | [+0.00288, +0.0077] | 75/25 | clear rise |
+| gp-mid-all | 100 | money_share_companies | 0.527 | 0.588 | +0.0608 | [+0.0596, +0.0619] | 100/0 | clear rise |
+| gp-mid-all | 100 | treasury_end | 3.36e+04 | 2.9e+04 | -4.61e+03 | [-4.74e+03, -4.4e+03] | 2/98 | clear fall |
+| gp-mid-all | 100 | worst_country_pop_ratio_end | 0.598 | 0.597 | +2.55e-05 | [-0.00194, +0.00212] | 50/50 | not distinguishable |

@@ -131,6 +131,7 @@ public sealed class SimHost : ISimHost
     {
         SetTaxRate set => new SetTaxRateCommand(set.Issuer.Value, set.Country.Value, set.BasisPoints),
         SetPublicSpending spend => new SetPublicSpendingCommand(spend.Issuer.Value, spend.Country.Value, spend.Permille),
+        SetGovernmentPurchases buy => new SetGovernmentPurchasesCommand(buy.Issuer.Value, buy.Country.Value, buy.BudgetPermille, buy.GoodsMask),
         _ => null,
     };
 
@@ -163,7 +164,7 @@ public sealed class SimHost : ISimHost
         ImmutableArray<ControllerInfo> controllers = _sim.Controllers();
         ImmutableArray<GrantInfo> grants = _sim.Grants();
         ImmutableArray<CountryView> countries = _sim.Countries()
-            .Select(c => new CountryView(new CountryId(c.Id), c.Name, Relation(c.Id, viewer, controllers, grants), c.Treasury.Milli, c.TaxBasisPoints, c.PublicSpendingPermille))
+            .Select(c => new CountryView(new CountryId(c.Id), c.Name, Relation(c.Id, viewer, controllers, grants), c.Treasury.Milli, c.TaxBasisPoints, c.PublicSpendingPermille, c.PurchaseBudgetPermille, c.PurchaseGoodsMask))
             .ToImmutableArray();
         Imperium.Core.Time.GameDate date = _sim.Date;
         (ImmutableArray<ProvinceView> provinces, ImmutableArray<SettlementView> settlements) = LivePopulation();
@@ -248,13 +249,16 @@ public sealed class SimHost : ISimHost
                 {
                     if (c.CountryId == id && c.OutputGood == g.GoodId) stock += c.Stock.Milli;
                 }
-                goods.Add(new MarketGoodView(new GoodId(g.GoodId), g.Price.Milli, g.Supply.Milli, g.Demand.Milli, g.Volume.Milli, stock));
+                goods.Add(new MarketGoodView(new GoodId(g.GoodId), g.Price.Milli, g.Supply.Milli, g.Demand.Milli, g.Volume.Milli, stock, g.GovOrdered.Milli, g.GovFunded.Milli, g.GovBought.Milli, g.StateStock.Milli));
             }
             Imperium.Sim.Economy.CountryFlowSnapshot flow = flows.Countries[id - 1];
             result.Add(new CountryEconomyView(
                 country.Id, population, workforce, employed, population == 0 ? 0 : (int)(satisfaction / population), household, companyCash, country.TreasuryMilli, companies,
                 cohorts.ToImmutable(), goods.ToImmutable(),
-                new CountryFlowView(flow.Wages.Milli, flow.Tax.Milli, flow.PublicSpending.Milli, flow.Dividends.Milli, flow.CapitalInjection.Milli, flow.Purchases.Milli, flow.TreasuryDividends.Milli, flow.TreasuryInjected.Milli)));
+                new CountryFlowView(flow.Wages.Milli, flow.Tax.Milli, flow.PublicSpending.Milli, flow.Dividends.Milli, flow.CapitalInjection.Milli, flow.Purchases.Milli, flow.TreasuryDividends.Milli, flow.TreasuryInjected.Milli, flow.GovernmentPurchases.Milli))
+            {
+                ProcurableGoodsMask = Imperium.Sim.Economy.EconomyProcurement.Mask(rules),
+            });
         }
         return new EconomyView(result.ToImmutable());
     }

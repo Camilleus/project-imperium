@@ -7,7 +7,10 @@ namespace Imperium.Sim.World;
 /// <summary>Checks the structural invariants of a generated world. An empty result means the world is valid.</summary>
 public static class WorldValidator
 {
-    public static ImmutableArray<string> Validate(WorldInfo world, int countryCount)
+    public static ImmutableArray<string> Validate(WorldInfo world, int countryCount) => Validate(world, countryCount, default);
+
+    /// <summary>Also requires a deposit of every good in <paramref name="guaranteedDeposits"/> in each country. A default array requires none.</summary>
+    public static ImmutableArray<string> Validate(WorldInfo world, int countryCount, ImmutableArray<int> guaranteedDeposits)
     {
         var errors = new List<string>();
         void Fail(string message) => errors.Add(message);
@@ -115,6 +118,19 @@ public static class WorldValidator
                 foreach (DepositInfo deposit in province.Deposits) food |= deposit.GoodId is Goods.Grain or Goods.Fish;
             }
             if (!food) Fail($"country {N(country)}: has no food deposit");
+            if (!guaranteedDeposits.IsDefault)
+            {
+                foreach (int good in guaranteedDeposits)
+                {
+                    bool has = false;
+                    foreach (ProvinceInfo province in world.Provinces)
+                    {
+                        if (province.Owner != country) continue;
+                        foreach (DepositInfo deposit in province.Deposits) has |= deposit.GoodId == good;
+                    }
+                    if (!has) Fail($"country {N(country)}: has no deposit of guaranteed good {N(good)}");
+                }
+            }
         }
         if (!IsConnected(world, _ => true)) Fail("world: province graph is not connected");
 

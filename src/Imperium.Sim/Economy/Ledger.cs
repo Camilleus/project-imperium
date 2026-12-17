@@ -44,6 +44,7 @@ public enum TransferCategory
     Tax = 4,
     PublicSpending = 5,
     CapitalInjection = 6,
+    GovernmentPurchase = 7,
 }
 
 /// <summary>Why goods appeared or disappeared. <see cref="Production"/> is the only reason goods are created.</summary>

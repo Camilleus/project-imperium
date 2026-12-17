@@ -27,6 +27,12 @@ public sealed record SetTaxRateCommand(int Issuer, int CountryId, int BasisPoint
 /// <summary>Share of the treasury paid out to the country's households every month, in permille.</summary>
 public sealed record SetPublicSpendingCommand(int Issuer, int CountryId, int Permille) : SimCommand(Issuer);
 
+/// <summary>
+/// Government purchases: each month the treasury may spend up to <see cref="BudgetPermille"/> of its balance (a thirtieth per day) on the goods in <see cref="GoodsMask"/> (bit <c>good id - 1</c>).
+/// Only goods some household segment needs are allowed, because purchased goods are delivered to the country's households.
+/// </summary>
+public sealed record SetGovernmentPurchasesCommand(int Issuer, int CountryId, int BudgetPermille, int GoodsMask) : SimCommand(Issuer);
+
 /// <summary>Issued only by the authoritative host; has no issuer and bypasses grants, never rule validation.</summary>
 public abstract record SimSystemCommand : SimInput;
 

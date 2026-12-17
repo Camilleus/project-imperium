@@ -39,12 +39,16 @@ public readonly record struct MarketGoodSnapshot(
     Money Price,
     Quantity Supply,
     Quantity Demand,
-    Quantity Volume);
+    Quantity Volume,
+    Quantity GovOrdered = default,
+    Quantity GovFunded = default,
+    Quantity GovBought = default,
+    Quantity StateStock = default);
 
 public readonly record struct MarketSnapshot(int CountryId, ImmutableArray<MarketGoodSnapshot> Goods);
 
 /// <summary>Money that moved inside one country during the last tick, by ledger category.</summary>
-public readonly record struct CountryFlowSnapshot(int CountryId, Money Wages, Money Tax, Money PublicSpending, Money Dividends, Money CapitalInjection, Money Purchases, Money TreasuryDividends = default, Money TreasuryInjected = default);
+public readonly record struct CountryFlowSnapshot(int CountryId, Money Wages, Money Tax, Money PublicSpending, Money Dividends, Money CapitalInjection, Money Purchases, Money TreasuryDividends = default, Money TreasuryInjected = default, Money GovernmentPurchases = default);
 
 public sealed record EconomyFlowSnapshot(ImmutableArray<Quantity> Produced, ImmutableArray<Quantity> Consumed, Money Wages)
 {
@@ -168,7 +172,7 @@ internal sealed partial class EconomyState
         var consumed = new Quantity[_rules.Goods.Length];
         Money wages = Money.Zero;
         int countries = _markets.Count;
-        var perCountry = new Money[countries + 1, 8];
+        var perCountry = new Money[countries + 1, 9];
         foreach (LedgerEntry entry in _ledger.Entries)
         {
             if (entry.Kind == EntryKind.Produce) produced[entry.Good - 1] += entry.Quantity;
@@ -188,6 +192,7 @@ internal sealed partial class EconomyState
                     TransferCategory.PublicSpending => 2,
                     TransferCategory.Dividend => 3,
                     TransferCategory.CapitalInjection => 4,
+                    TransferCategory.GovernmentPurchase => 8,
                     _ => 5,
                 };
                 perCountry[country, column] += entry.Money;
@@ -196,7 +201,7 @@ internal sealed partial class EconomyState
         var flows = ImmutableArray.CreateBuilder<CountryFlowSnapshot>(countries);
         for (int country = 1; country <= countries; country++)
         {
-            flows.Add(new CountryFlowSnapshot(country, perCountry[country, 0], perCountry[country, 1], perCountry[country, 2], perCountry[country, 3], perCountry[country, 4], perCountry[country, 5], perCountry[country, 6], perCountry[country, 7]));
+            flows.Add(new CountryFlowSnapshot(country, perCountry[country, 0], perCountry[country, 1], perCountry[country, 2], perCountry[country, 3], perCountry[country, 4], perCountry[country, 5], perCountry[country, 6], perCountry[country, 7], perCountry[country, 8]));
         }
         return new EconomyFlowSnapshot(ImmutableArray.CreateRange(produced), ImmutableArray.CreateRange(consumed), wages) { Countries = flows.MoveToImmutable() };
     }
@@ -235,7 +240,7 @@ internal sealed partial class EconomyState
             for (int good = 1; good <= _rules.Goods.Length; good++)
             {
                 int index = good - 1;
-                goods.Add(new MarketGoodSnapshot(good, row.Prices[index], row.Supply[index], row.Demand[index], row.Volume[index]));
+                goods.Add(new MarketGoodSnapshot(good, row.Prices[index], row.Supply[index], row.Demand[index], row.Volume[index], row.GovOrdered[index], row.GovFunded[index], row.GovBought[index], _ledger.Stock(new AccountRef(AccountKind.Treasury, row.CountryId), good)));
             }
             markets.Add(new MarketSnapshot(row.CountryId, goods.MoveToImmutable()));
         }
@@ -303,6 +308,9 @@ internal sealed partial class EconomyState
                 hasher.Add(market.Supply[i]);
                 hasher.Add(market.Demand[i]);
                 hasher.Add(market.Volume[i]);
+                hasher.Add(market.GovOrdered[i]);
+                hasher.Add(market.GovFunded[i]);
+                hasher.Add(market.GovBought[i]);
             }
         }
     }
@@ -316,6 +324,9 @@ internal sealed partial class EconomyState
             Supply = new Quantity[rules.Goods.Length];
             Demand = new Quantity[rules.Goods.Length];
             Volume = new Quantity[rules.Goods.Length];
+            GovOrdered = new Quantity[rules.Goods.Length];
+            GovFunded = new Quantity[rules.Goods.Length];
+            GovBought = new Quantity[rules.Goods.Length];
             for (int i = 0; i < rules.Goods.Length; i++) Prices[i] = rules.Goods[i].BasePrice;
         }
 
@@ -324,5 +335,8 @@ internal sealed partial class EconomyState
         internal Quantity[] Supply;
         internal Quantity[] Demand;
         internal Quantity[] Volume;
+        internal Quantity[] GovOrdered;
+        internal Quantity[] GovFunded;
+        internal Quantity[] GovBought;
     }
 }

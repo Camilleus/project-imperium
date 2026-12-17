@@ -9,10 +9,10 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 |---|---:|
 | BLOCKED | 0 |
 | CANCELLED | 0 |
-| DONE | 9 |
+| DONE | 12 |
 | IN_PROGRESS | 1 |
-| IN_REVIEW | 6 |
-| OPEN | 17 |
+| IN_REVIEW | 3 |
+| OPEN | 26 |
 | READY | 0 |
 
 ## Work inventory
@@ -73,6 +73,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0007-W` | DONE | SPECIFIED | P1 | Add controller identity and world identity to M1 |
+| `TEON-0036-A` | OPEN | NEEDS_DEFINITION | P3 | Decide viewer visibility of country finance and live settlement population |
 
 #### Economic ledger (`M1.C1`)
 
@@ -84,19 +85,19 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
-| `TEON-0010-W` | IN_REVIEW | SPECIFIED | P1 | Add economic ruleset and deterministic economy seeding |
+| `TEON-0010-W` | DONE | SPECIFIED | P1 | Add economic ruleset and deterministic economy seeding |
 
 #### Production and work (`M1.C3`)
 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
-| `TEON-0011-W` | IN_REVIEW | SPECIFIED | P1 | Implement deterministic production and work |
+| `TEON-0011-W` | DONE | SPECIFIED | P1 | Implement deterministic production and work |
 
 #### Markets and prices (`M1.C4`)
 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
-| `TEON-0012-W` | IN_REVIEW | SPECIFIED | P1 | Implement deterministic markets and prices |
+| `TEON-0012-W` | DONE | SPECIFIED | P1 | Implement deterministic markets and prices |
 
 #### Demography and dividends (`M1.C5`)
 
@@ -104,6 +105,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 |---|---|---|---|---|
 | `TEON-0015-W` | OPEN | SPECIFIED | P1 | Add monthly demography and dividends |
 | `TEON-0031-D` | OPEN | NEEDS_DEFINITION | P1 | Decide the initial company ownership model |
+| `TEON-0042-M` | OPEN | SPECIFIED | P3 | Tighten demography rate validation against checked overflow |
 
 #### Economy sweeps and hardening (`M1.C6`)
 
@@ -111,6 +113,10 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 |---|---|---|---|---|
 | `TEON-0016-H` | OPEN | SPECIFIED | P1 | Run economy sweeps and acceptance hardening |
 | `TEON-0032-H` | OPEN | SPECIFIED | P1 | Reach the planned employment and needs targets and reduce price-band saturation |
+| `TEON-0034-W` | OPEN | SPECIFIED | P2 | Make firm job targets and wage reserves honest |
+| `TEON-0035-W` | OPEN | SPECIFIED | P1 | Guarantee staple deposits for every country |
+| `TEON-0038-D` | OPEN | NEEDS_DEFINITION | P1 | Approve M1 economy acceptance criteria and consumption calibration |
+| `TEON-0041-W` | OPEN | SPECIFIED | P2 | Cap hiring at productive capacity |
 
 #### Economy snapshots and host wiring (`M1.C7`)
 
@@ -125,12 +131,14 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | `TEON-0013-W` | IN_REVIEW | SPECIFIED | P1 | Add the first deterministic TaxPolicyAI controller |
 | `TEON-0018-W` | OPEN | SPECIFIED | P1 | Replace placeholder tax accrual with public finance |
 | `TEON-0033-W` | OPEN | SPECIFIED | P2 | Add an economic policy AI on the economy view |
+| `TEON-0037-W` | OPEN | NEEDS_DEFINITION | P1 | Government purchases of goods |
 
 #### Map and economy inspection UI (`M1.E`)
 
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0019-W` | OPEN | SPECIFIED | P2 | Complete the economy and inspection client views |
+| `TEON-0039-W` | OPEN | NEEDS_DEFINITION | P1 | Budget screen, hoarding warning and three economic notifications |
 
 #### Time controls and observability (`M1.F`)
 
@@ -143,6 +151,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0021-W` | OPEN | SPECIFIED | P0 | Implement versioned save/load and deterministic continuation |
+| `TEON-0040-A` | OPEN | DEFERRED | P3 | Design versioned save snapshots over the command log |
 
 #### End-to-end playable acceptance (`M1.H`)
 

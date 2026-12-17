@@ -26,3 +26,6 @@ Concentrated private ownership with the present payout and spending parameters d
 
 ## Recommendation
 Keep `StateHeld` as the M1 scenario default until the owner decides. If the owner wants private capital in M1, choose alternative 3 and tune it with the same sweep (`C6EconomySweepTests`, 100-seed headless sweep) before accepting it.
+
+## Update (TEON-0031-D)
+A generic `Allocated` seeding mode and a 100-seed comparison of state-dominated, mixed and concentrated configurations are in `TEON-0031-D_OWNERSHIP_MODEL.md`. The decision above is still open; the default is unchanged.

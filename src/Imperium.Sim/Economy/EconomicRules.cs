@@ -77,17 +77,40 @@ public enum InitialOwnership
 
     /// <summary>Each company is wholly held by the cohort of <see cref="OwnershipRules.OwnerCohortKind"/> in its settlement.</summary>
     CohortOfKind = 1,
+
+    /// <summary>Each company is split by <see cref="OwnershipRules.Allocation"/>; what no rule assigns stays with the treasury of the company's country.</summary>
+    Allocated = 2,
 }
+
+/// <summary>
+/// One initial allocation rule: <see cref="SharePermille"/> of every company goes, split equally, to <see cref="Holders"/> cohort accounts of kind <see cref="CohortKind"/> in the company's country.
+/// The holders are taken consecutively from the first <see cref="Pool"/> such cohorts (by id; 0 means all of them), starting at the company id modulo the pool size,
+/// so a small pool concentrates ownership in few accounts and a large pool spreads it. No kind is special: any cohort kind may be named.
+/// </summary>
+public readonly record struct OwnerShareRule(int CohortKind, int SharePermille, int Holders, int Pool);
 
 /// <summary>Ownership allocation and dividend policy. Dividends follow ownership shares only.</summary>
 public sealed record OwnershipRules(InitialOwnership Initial, int OwnerCohortKind, int ReserveDays, int PayoutPermille)
 {
     public static OwnershipRules Default { get; } = new(InitialOwnership.StateHeld, 0, 5, 1000);
 
+    /// <summary>Used only with <see cref="InitialOwnership.Allocated"/>. The shares must not exceed 1000 in total; the rest is held by the treasury.</summary>
+    public ImmutableArray<OwnerShareRule> Allocation { get; init; } = ImmutableArray<OwnerShareRule>.Empty;
+
     internal void Validate(int cohortKinds)
     {
         if (!Enum.IsDefined(Initial) || ReserveDays < 0 || PayoutPermille is < 0 or > 1000) throw new ArgumentException("Ownership rules are invalid");
         if (Initial == InitialOwnership.CohortOfKind && (OwnerCohortKind < 0 || OwnerCohortKind >= cohortKinds)) throw new ArgumentException("Ownership cohort kind is unknown");
+        if (Initial != InitialOwnership.Allocated) return;
+        if (Allocation.IsDefault) throw new ArgumentException("Ownership allocation must be initialized");
+        int total = 0;
+        foreach (OwnerShareRule rule in Allocation)
+        {
+            if (rule.CohortKind < 0 || rule.CohortKind >= cohortKinds || rule.SharePermille < 1 || rule.Holders < 1 || rule.Pool < 0 || rule.Pool != 0 && rule.Pool < rule.Holders)
+                throw new ArgumentException("Ownership allocation rule is invalid");
+            total = checked(total + rule.SharePermille);
+        }
+        if (total > 1000) throw new ArgumentException("Ownership allocation exceeds 1000 permille");
     }
 
     internal void AddTo(ref StateHasher hasher)
@@ -96,6 +119,15 @@ public sealed record OwnershipRules(InitialOwnership Initial, int OwnerCohortKin
         hasher.Add(OwnerCohortKind);
         hasher.Add(ReserveDays);
         hasher.Add(PayoutPermille);
+        if (Initial != InitialOwnership.Allocated) return;
+        hasher.Add(Allocation.Length);
+        foreach (OwnerShareRule rule in Allocation)
+        {
+            hasher.Add(rule.CohortKind);
+            hasher.Add(rule.SharePermille);
+            hasher.Add(rule.Holders);
+            hasher.Add(rule.Pool);
+        }
     }
 }
 

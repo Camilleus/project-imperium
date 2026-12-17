@@ -27,7 +27,7 @@ internal sealed partial class EconomyState
             company.Employed = 0;
             company.TargetJobs = AdjustTarget(company, labour);
 
-            int desired = company.TargetJobs;
+            int desired = Math.Min(company.TargetJobs, UsefulJobs(company));
             if (company.RecipeId != 0)
             {
                 RecipeDefinition recipe = _rules.Recipes[company.RecipeId - 1];
@@ -124,6 +124,15 @@ internal sealed partial class EconomyState
         }
         Money wage = value.MulRatio(_rules.Labour.WageSharePermille, 1000);
         return wage > _rules.WagePerWorker ? wage : _rules.WagePerWorker;
+    }
+
+    /// <summary>The most workers whose labour can still become output: more would be paid for idle hands. Equals the plant's capacity expressed in worker-days.</summary>
+    private int UsefulJobs(CompanyRow company)
+    {
+        if (company.RecipeId == 0) return (int)Math.Min(int.MaxValue, company.Capacity.Milli / Quantity.Scale);
+        RecipeDefinition recipe = _rules.Recipes[company.RecipeId - 1];
+        long batches = company.Capacity.Milli / recipe.OutputAmount.Milli;
+        return (int)Int128.Min(int.MaxValue, (Int128)batches * recipe.LabourPerBatch.Milli / Quantity.Scale);
     }
 
     private long Workforce(CohortRow cohort) => cohort.Population * _rules.Labour.WorkforcePermille / 1000;

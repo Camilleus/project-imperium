@@ -886,7 +886,7 @@
       "title": "Add economic ruleset and deterministic economy seeding",
       "featureId": "M1.C2",
       "category": "W",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "readiness": "SPECIFIED",
       "priority": "P1",
       "objective": "Define ruleset-owned economy goods, cohorts, recipes and parameters, then seed state deterministically.",
@@ -935,10 +935,21 @@
             "head:13bcda151e0814d4a9f24dfce39f7c91e2f9e4d0",
             "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
           ]
+        },
+        {
+          "from": "IN_REVIEW",
+          "to": "DONE",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Merged 2026-12-16 with 11 green checks and green push CI on the merge commit; TEON-0156 independent audit re-ran C2EconomyTests and the full suite on the integrated tree (all pass) and found no seeding, validation or ledger defect.",
+          "evidence": [
+            "audit:docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md",
+            "merge:521128a703ff608cce786a3252d2dbe069b45e87"
+          ]
         }
       ],
       "createdOn": null,
-      "updatedOn": null,
+      "updatedOn": "2026-12-17",
       "recordedOn": "2026-12-12",
       "notes": [
         {
@@ -951,14 +962,23 @@
           "actor": "claude-agent",
           "text": "Independent verification 2026-12-17: PR #10 merge commit 521128a (gh). Full suite (Sim 583, Host 69, Core 278, Architecture 357, Client 36) passes on the PR #18 tree that contains it. Status left IN_REVIEW: acceptance must come from an actor other than the author; owner to accept or reassign."
         }
-      ]
+      ],
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/10",
+        "mergeCommit": "521128a703ff608cce786a3252d2dbe069b45e87",
+        "verifiedOn": "2026-12-17",
+        "verifiedBy": "claude-agent-teon0156-audit"
+      },
+      "mergedCommit": "521128a703ff608cce786a3252d2dbe069b45e87",
+      "completionSummary": "Ruleset and deterministic seeding accepted on criteria; economy viability is tracked separately by TEON-0032-H."
     },
     {
       "id": "TEON-0011-W",
       "title": "Implement deterministic production and work",
       "featureId": "M1.C3",
       "category": "W",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "readiness": "SPECIFIED",
       "priority": "P1",
       "objective": "Implement ledger-backed production, deterministic labor assignment and bounded wage transfers.",
@@ -1006,10 +1026,21 @@
             "head:ad4572278a39c1107548eca6c9787701459ca493",
             "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
           ]
+        },
+        {
+          "from": "IN_REVIEW",
+          "to": "DONE",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Merged 2026-12-16 with 11 green checks and green push CI on the merge commit; TEON-0156 independent audit re-ran C3ProductionTests and the full suite on the integrated tree (all pass). Wage and hiring behaviour was later changed by PR #18 and re-audited there.",
+          "evidence": [
+            "audit:docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md",
+            "merge:85fcd4557f358b6e74b6f2e7d59773ee5b7e0ae1"
+          ]
         }
       ],
       "createdOn": null,
-      "updatedOn": null,
+      "updatedOn": "2026-12-17",
       "recordedOn": "2026-12-12",
       "notes": [
         {
@@ -1017,14 +1048,23 @@
           "actor": "claude-agent",
           "text": "Independent verification 2026-12-17: PR #11 merge commit 85fcd45 (gh). Behaviour was reworked in PR #18 (national labour market, demand-driven targets) because on main only ~0.35% of people were employed; see M1_C5_C7_REPORT.md. Status left IN_REVIEW pending independent acceptance."
         }
-      ]
+      ],
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/11",
+        "mergeCommit": "85fcd4557f358b6e74b6f2e7d59773ee5b7e0ae1",
+        "verifiedOn": "2026-12-17",
+        "verifiedBy": "claude-agent-teon0156-audit"
+      },
+      "mergedCommit": "85fcd4557f358b6e74b6f2e7d59773ee5b7e0ae1",
+      "completionSummary": "Production and work accepted on criteria; hiring cap added in the TEON-0156 branch."
     },
     {
       "id": "TEON-0012-W",
       "title": "Implement deterministic markets and prices",
       "featureId": "M1.C4",
       "category": "W",
-      "status": "IN_REVIEW",
+      "status": "DONE",
       "readiness": "SPECIFIED",
       "priority": "P1",
       "objective": "Clear goods markets deterministically, execute household consumption and update bounded prices.",
@@ -1072,10 +1112,21 @@
             "head:f912072013d8385aa9e7b9d27e87f13e2324b706",
             "integration:6efb187efd56a27f509e97517a79e85df43b4bda"
           ]
+        },
+        {
+          "from": "IN_REVIEW",
+          "to": "DONE",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Merged 2026-12-16 with 11 green checks and green push CI on the merge commit; TEON-0156 independent audit re-ran C4MarketTests and the full suite on the integrated tree (all pass); market clearing is closed-money per country (new test).",
+          "evidence": [
+            "audit:docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md",
+            "merge:dc9d1eb50fcdd6359d5855fa56c6a26aa3629afc"
+          ]
         }
       ],
       "createdOn": null,
-      "updatedOn": null,
+      "updatedOn": "2026-12-17",
       "recordedOn": "2026-12-12",
       "notes": [
         {
@@ -1083,7 +1134,16 @@
           "actor": "claude-agent",
           "text": "Independent verification 2026-12-17: PR #12 merge commit dc9d1ef (gh). Price mechanics reworked in PR #18 (stock cover, input purchasing). Status left IN_REVIEW pending independent acceptance."
         }
-      ]
+      ],
+      "completionEvidence": {
+        "level": "GITHUB_VERIFIED",
+        "prUrl": "https://github.com/Camilleus/project-imperium/pull/12",
+        "mergeCommit": "dc9d1eb50fcdd6359d5855fa56c6a26aa3629afc",
+        "verifiedOn": "2026-12-17",
+        "verifiedBy": "claude-agent-teon0156-audit"
+      },
+      "mergedCommit": "dc9d1eb50fcdd6359d5855fa56c6a26aa3629afc",
+      "completionSummary": "Markets and prices accepted on criteria; price dynamics still sensitive to PriceTargetCoverDays (report C.5)."
     },
     {
       "id": "TEON-0013-W",
@@ -1422,6 +1482,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Partly implemented on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: wage tax withheld through the ledger, treasury payout policy and SetPublicSpending command, placeholder mint removed. Missing: treasury purchases of goods, budget categories, deficit rules. Not complete; status left OPEN."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "text": "TEON-0156 audit 2026-12-17 on PR #18 head 9b2a39d: acceptance criteria MET (new test: treasury balance change equals tax + treasury dividends - spending - injections on every tick; per-country money is closed; invalid commands rejected with reasons). Scope NOT met: no budget lines or categories, no public wages as a separate flow, no treasury purchases. Keep OPEN until PR #18 merges; remaining scope is TEON-0037-W (government purchases) and TEON-0039-W (budget screen). Evidence: docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md B.3, C.3."
         }
       ]
     },
@@ -1591,6 +1656,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Audit 2026-12-17 (PR #18 head 7dfea8d): fuzzed saves fail only with SaveException; load replays the log at ~160 ms per game year (3.2 s at 20 years, 8.4 s at 50), linear. Periodic snapshots are the next step, not built."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "text": "TEON-0156 audit 2026-12-17 on PR #18 head 9b2a39d: corrupt, truncated and incompatible saves fail with named SaveException (fuzz: truncation, token mutation, duplicate and swapped lines); rejected and foreign commands are not stored; loaded game reproduces every view field. Load cost is linear in game age: 0.4 s per game year measured under load (5.8 s at 20 years, 11.1 s at 40). NOT met: sectioned container, retained fixture, save at random ticks over two years. Snapshots are not needed for M1; design in docs/implementation/TEON-0156_ECONOMIC_CIRCULATION_AND_NEXT_MILESTONE.md section 3 (TEON-0040-A)."
         }
       ]
     },
@@ -2152,6 +2222,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Evidence 2026-12-17 on branch feat/economy-experiments: docs/implementation/TEON-0031-D_OWNERSHIP_MODEL.md. 100 seeds x 20 years, medians: state-held pop 78% emp 35% needs 72%; A 80% state 76/34/70; B mixed 69/30/64; C concentrated private 34/20/43 (only 64 of 100 seeds inside the population bound). Profit paid to private owners leaves circulation (no investment, dividends untaxed). Recommendation: keep state-held for M1 or choose B; do not ship C. OWNER DECISION still required; ticket stays OPEN."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "text": "TEON-0156 100-seed x 20-year paired evidence (docs/reports/economy-experiments-teon0156/PAIRED_VS_BASELINE.md): relative to state ownership, own-A -1.0 pt employment and -1.3 pt needs; own-B -4.2 / -5.6 and population -6.8 pt; own-C (elites 70%) employment -14.5, needs -28.5, population -41.9 pt, owners hold 91% of money. Tax 40% under private ownership costs a further 1 pt; spending 500 does not help. Recommendation (not a decision): state ownership for the first scenario, mixed allocation as ruleset data, private concentration only with investment and owner consumption. See design document section 4. Owner decision required; readiness stays NEEDS_DEFINITION."
         }
       ]
     },
@@ -2200,6 +2275,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Evidence 2026-12-17 on branch feat/economy-experiments: docs/implementation/TEON-0032-H_EMPLOYMENT_BALANCE.md. Employment is demand-determined: about 51% structural labour demand x 72% needs met = 35%. Job slots are not the limit (capacity 1.8x workforce). Proposed target: median 60-85%, p10 >=50%, needs >=80%; the 40-98% plan target is not a defensible single number. Open defects found: dead-economy trap in 4 of 400 countries, no consumers for stone/ore/iron/tools, paid idle extractor workers. Not implemented; ticket stays OPEN."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "text": "TEON-0156 independent verification 2026-12-17: employment = structural demand x needs x 0.96 reproduced (cons-x0.5: employment -14.4 pt, needs +11.9, population +21.3; cons-x1.5: +9.2 / -8.8 / -16.2); no variant reaches 60 percent employment and 80 percent needs together. The target 60-85 percent is NOT endorsed; the original acceptance criterion should be replaced by the criteria in report C.6 (TEON-0038-D). Paid idle labour is 0.00 percent at default values; a latent path is closed by the hiring cap (TEON-0041-W). Dead countries are explained by missing grain and wood deposits: 4 of 4 dead, 0 of 282 complete (TEON-0035-W). 40-year runs: population 71 percent and still falling. Not closed."
         }
       ]
     },
@@ -2252,8 +2332,385 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Evidence 2026-12-17 on branch fix/ai-controller-economy-compat (head 639fc25): PR #13 stays compatible with PR #18 semantics (authorization, replay-free load, determinism pass) but its TaxPolicyAI was blind to the economy; AdaptiveTaxPolicyAI added, see docs/implementation/TEON-0033-W_AI_COMPAT_REVIEW.md. Chasing treasury via the 40% cap costs ~27% employment (seed 42, 4 years). No spending control yet. Thresholds tuned on one seed."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "text": "TEON-0156 AI evaluation 2026-12-17 on PR #20 head 639fc25: 30 seeds x 4 countries x 20 years, AI on every country. AdaptiveTaxPolicyAI is safe (bounded 5-20 percent, steps of 250, one change per 30 ticks, deterministic, no information beyond own views, no run on load) but indistinguishable from a fixed 5 percent tax and from doing nothing (employment 35.4 vs 35.1 vs 35.5 percent); it spends most of the time at the floor because needs are under 80 percent in about 9 of 10 countries. Tax moves employment by under 2 points under state ownership, and spending (not controlled by the AI) is the dominant lever. Acceptance criterion 1 cannot be satisfied by a tax-only policy. Do not present as an economic improvement; extend to spending and a richer observation after TEON-0037-W."
         }
       ]
+    },
+    {
+      "id": "TEON-0034-W",
+      "title": "Make firm job targets and wage reserves honest",
+      "featureId": "M1.C6",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "TargetJobs and the wage reserve follow realised sales and headcount so open jobs and company cash figures mean what they say.",
+      "scope": [
+        "Shrink TargetJobs toward realised sales and input-limited headcount.",
+        "Size the dividend wage reserve from realised headcount, not TargetJobs.",
+        "Re-run the 100-seed paired experiments."
+      ],
+      "outOfScope": [
+        "Any change to prices, wages shares or consumption."
+      ],
+      "acceptanceCriteria": [
+        "Open jobs within 15 percent of what firms attempt to fill.",
+        "Companies hold under 30 percent of money.",
+        "Paired 95 percent intervals of employment, needs and population contain zero against the pre-change baseline.",
+        "Ledger, chunk equivalence and cross-OS hashes stay green."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0035-W",
+      "title": "Guarantee staple deposits for every country",
+      "featureId": "M1.C6",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "No country lacks grain or wood with no way to import it, because 1 percent of generated countries die and 3.5 percent lose most of their population from that alone.",
+      "scope": [
+        "World generation places at least one grain and one wood deposit per country, or the scenario declares an exception.",
+        "Document the change to world and ruleset identity."
+      ],
+      "outOfScope": [
+        "International trade."
+      ],
+      "acceptanceCriteria": [
+        "100 seeds x 20 years: no country below 5 percent employment and none below 50 percent of structural demand.",
+        "World identity change is recorded and tested."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0036-A",
+      "title": "Decide viewer visibility of country finance and live settlement population",
+      "featureId": "M1.C0",
+      "category": "A",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P3",
+      "objective": "CountryView shows every country's treasury, tax and spending policy and settlements show live populations to every viewer, unlike the viewer-scoped EconomyView; decide what is public.",
+      "scope": [
+        "Owner decides the public set; the host snapshot filter is changed in one place."
+      ],
+      "outOfScope": [
+        "Fog of war design."
+      ],
+      "acceptanceCriteria": [
+        "An ADR records which fields are public.",
+        "Tests assert no other country's private fields reach a viewer or an AI observation."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0037-W",
+      "title": "Government purchases of goods",
+      "featureId": "M1.D",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P1",
+      "objective": "Give the treasury a demand leg: it buys goods from a ruleset procurement list and consumes them under an explicit ledger reason, so tax revenue returns to firms and idle chains employ people.",
+      "scope": [
+        "SetGovernmentPurchases command, procurement list in the ruleset, GoodsReason.PublicUse, treasury as a market buyer.",
+        "Tests: treasury delta equals reported flows, closed-country money, determinism, zero reproduces current behaviour."
+      ],
+      "outOfScope": [
+        "Investment, profit tax, bankruptcy, trade, new AI."
+      ],
+      "acceptanceCriteria": [
+        "At zero the state hash path is unchanged.",
+        "Employment in the iron and tools chains rises; needs stay inside the paired interval.",
+        "Owner approves the effect on the core economy before merge."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0018-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMIC_CIRCULATION_AND_NEXT_MILESTONE.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0038-D",
+      "title": "Approve M1 economy acceptance criteria and consumption calibration",
+      "featureId": "M1.C6",
+      "category": "D",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P1",
+      "objective": "Owner approves or changes the acceptance criteria proposed in report C.6 and chooses the consumption-versus-productivity calibration that fixes the employment level.",
+      "scope": [
+        "Decide whether employment is a reported measure only, whether the stationary population criterion applies to M1, and the ConsumptionPerPerson target feel."
+      ],
+      "outOfScope": [
+        "Implementation of any calibration change."
+      ],
+      "acceptanceCriteria": [
+        "A decision record states the criteria and the calibration target.",
+        "TEON-0032-H acceptance criteria are replaced accordingly."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0039-W",
+      "title": "Budget screen, hoarding warning and three economic notifications",
+      "featureId": "M1.E",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P1",
+      "objective": "The economy tab shows tax, spending and purchases with last-tick and trailing 12-month flows and warns when a payout setting is destroying the economy.",
+      "scope": [
+        "Budget lines and 12-month history in the view, not in state.",
+        "Warning when payout is low and treasury grows.",
+        "Notifications: treasury empty, staple short, employment fell more than N points in a year."
+      ],
+      "outOfScope": [
+        "Price history charts, event feed, AI advisers."
+      ],
+      "acceptanceCriteria": [
+        "History and notifications do not change the state hash.",
+        "Client format tests cover every line."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0037-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0040-A",
+      "title": "Design versioned save snapshots over the command log",
+      "featureId": "M1.G",
+      "category": "A",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Keep the log as source of truth and add an optional verified snapshot section so loading no longer replays the whole game.",
+      "scope": [
+        "Design only, starting after the M1 economy stops changing."
+      ],
+      "outOfScope": [
+        "Implementation, cloud saves."
+      ],
+      "acceptanceCriteria": [
+        "An ADR with the hash-visitor design, fallback rules and test plan from the TEON-0156 design document."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMIC_CIRCULATION_AND_NEXT_MILESTONE.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "A campaign longer than about 20 game years, or load time above 10 seconds."
+    },
+    {
+      "id": "TEON-0041-W",
+      "title": "Cap hiring at productive capacity",
+      "featureId": "M1.C6",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P2",
+      "objective": "A firm never hires more workers than its plant can turn into output, so no worker is paid for idle hands under any ruleset.",
+      "scope": [
+        "UsefulJobs cap in RunProduction and the diagnostics dry run.",
+        "Mutation-checked test with extractor capacity below job slots."
+      ],
+      "outOfScope": [
+        "Changing default parameters."
+      ],
+      "acceptanceCriteria": [
+        "Default-ruleset state hashes unchanged for 6 seeds x 3600 ticks.",
+        "HiringNeverExceedsWhatTheFirmCanTurnIntoOutput passes and fails without the cap."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0042-M",
+      "title": "Tighten demography rate validation against checked overflow",
+      "featureId": "M1.C5",
+      "category": "M",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P3",
+      "objective": "Birth and death rates inside the validated range can overflow checked arithmetic after about 30 years; reject or saturate them explicitly.",
+      "scope": [
+        "Narrow DemographyRules.Validate or saturate the births numerator."
+      ],
+      "outOfScope": [
+        "Changing default rates."
+      ],
+      "acceptanceCriteria": [
+        "A ruleset at the old validated maximum either fails validation or runs 100 years without exception."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0156_ECONOMY_ACCEPTANCE_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0156-audit",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
     }
   ]
 }

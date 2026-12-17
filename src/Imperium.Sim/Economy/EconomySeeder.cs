@@ -58,6 +58,11 @@ internal static class EconomySeeder
 
     private static void SeedOwnership(EconomicRules rules, EconomyState state)
     {
+        if (rules.Ownership.Initial == InitialOwnership.Allocated)
+        {
+            SeedAllocatedOwnership(rules, state);
+            return;
+        }
         if (rules.Ownership.Initial != InitialOwnership.CohortOfKind) return;
         foreach (CompanyRow company in state.CompanyRows)
         {
@@ -69,6 +74,39 @@ internal static class EconomySeeder
                 if (owner < 0) owner = cohort.Id;
             }
             if (owner >= 0) state.AddStake(new StakeRow { CompanyId = company.Id, Owner = new AccountRef(AccountKind.Cohort, owner), SharePermille = 1000 });
+        }
+    }
+
+    private static void SeedAllocatedOwnership(EconomicRules rules, EconomyState state)
+    {
+        foreach (CompanyRow company in state.CompanyRows)
+        {
+            var stakes = new System.Collections.Generic.Dictionary<AccountRef, int>();
+            foreach (OwnerShareRule rule in rules.Ownership.Allocation)
+            {
+                var pool = new System.Collections.Generic.List<int>();
+                foreach (CohortRow cohort in state.CohortRows)
+                {
+                    if (cohort.CountryId == company.CountryId && cohort.KindIndex == rule.CohortKind) pool.Add(cohort.Id);
+                }
+                if (rule.Pool > 0 && pool.Count > rule.Pool) pool.RemoveRange(rule.Pool, pool.Count - rule.Pool);
+                if (pool.Count == 0) continue;
+                int holders = Math.Min(rule.Holders, pool.Count);
+                var parts = new long[holders];
+                var weights = new long[holders];
+                Array.Fill(weights, 1L);
+                Imperium.Core.Numerics.Apportion.Split(rule.SharePermille, weights, parts);
+                for (int i = 0; i < holders; i++)
+                {
+                    if (parts[i] == 0) continue;
+                    var owner = new AccountRef(AccountKind.Cohort, pool[(company.Id + i) % pool.Count]);
+                    stakes.TryGetValue(owner, out int held);
+                    stakes[owner] = held + (int)parts[i];
+                }
+            }
+            var owners = new System.Collections.Generic.List<AccountRef>(stakes.Keys);
+            owners.Sort();
+            foreach (AccountRef owner in owners) state.AddStake(new StakeRow { CompanyId = company.Id, Owner = owner, SharePermille = stakes[owner] });
         }
     }
 

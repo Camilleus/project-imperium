@@ -21,6 +21,7 @@
   "Imperium.Core.Tests.Time.FrequencyTests": 17,
   "Imperium.Core.Tests.Time.GameDateTests": 31,
   "Imperium.Host.Tests.ControllerHostTests": 8,
+  "Imperium.Host.Tests.AIControllerTests": 9,
   "Imperium.Host.Tests.Headless.HeadlessRunnerTests": 11,
   "Imperium.Host.Tests.HostIdentityTests": 2,
   "Imperium.Host.Tests.SimHostTests": 18,

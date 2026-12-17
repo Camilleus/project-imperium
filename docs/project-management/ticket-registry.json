@@ -945,6 +945,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Audit note, no evidence changed: the recorded PR reference is stale. PR #10 was merged to main (see git history of 371cfe2) and the C2 content is part of main. The ticket still needs independent acceptance by an actor other than its author; the implementing author must not self-accept."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Independent verification 2026-12-17: PR #10 merge commit 521128a (gh). Full suite (Sim 583, Host 69, Core 278, Architecture 357, Client 36) passes on the PR #18 tree that contains it. Status left IN_REVIEW: acceptance must come from an actor other than the author; owner to accept or reassign."
         }
       ]
     },
@@ -1005,7 +1010,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Independent verification 2026-12-17: PR #11 merge commit 85fcd45 (gh). Behaviour was reworked in PR #18 (national labour market, demand-driven targets) because on main only ~0.35% of people were employed; see M1_C5_C7_REPORT.md. Status left IN_REVIEW pending independent acceptance."
+        }
+      ]
     },
     {
       "id": "TEON-0012-W",
@@ -1064,7 +1076,14 @@
       ],
       "createdOn": null,
       "updatedOn": null,
-      "recordedOn": "2026-12-12"
+      "recordedOn": "2026-12-12",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Independent verification 2026-12-17: PR #12 merge commit dc9d1ef (gh). Price mechanics reworked in PR #18 (stock cover, input purchasing). Status left IN_REVIEW pending independent acceptance."
+        }
+      ]
     },
     {
       "id": "TEON-0013-W",
@@ -1567,6 +1586,11 @@
           "at": "2026-12-17",
           "actor": "claude-agent",
           "text": "Partly implemented on PR #18 head 4522b814045ea473c23b8d9f876f84d860fcc93a: SaveGame (versioned text save by command-log replay, hash verified, named failures) with tests and client Save/Load. Not meeting the ticket as written: no sectioned container or fixture migration; load cost grows with game age. Status left OPEN."
+        },
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Audit 2026-12-17 (PR #18 head 7dfea8d): fuzzed saves fail only with SaveException; load replays the log at ~160 ms per game year (3.2 s at 20 years, 8.4 s at 50), linear. Periodic snapshots are the next step, not built."
         }
       ]
     },
@@ -2122,7 +2146,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Evidence 2026-12-17 on branch feat/economy-experiments: docs/implementation/TEON-0031-D_OWNERSHIP_MODEL.md. 100 seeds x 20 years, medians: state-held pop 78% emp 35% needs 72%; A 80% state 76/34/70; B mixed 69/30/64; C concentrated private 34/20/43 (only 64 of 100 seeds inside the population bound). Profit paid to private owners leaves circulation (no investment, dividends untaxed). Recommendation: keep state-held for M1 or choose B; do not ship C. OWNER DECISION still required; ticket stays OPEN."
+        }
+      ]
     },
     {
       "id": "TEON-0032-H",
@@ -2163,7 +2194,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Evidence 2026-12-17 on branch feat/economy-experiments: docs/implementation/TEON-0032-H_EMPLOYMENT_BALANCE.md. Employment is demand-determined: about 51% structural labour demand x 72% needs met = 35%. Job slots are not the limit (capacity 1.8x workforce). Proposed target: median 60-85%, p10 >=50%, needs >=80%; the 40-98% plan target is not a defensible single number. Open defects found: dead-economy trap in 4 of 400 countries, no consumers for stone/ore/iron/tools, paid idle extractor workers. Not implemented; ticket stays OPEN."
+        }
+      ]
     },
     {
       "id": "TEON-0033-W",
@@ -2208,7 +2246,14 @@
       ],
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
-      "recordedOn": "2026-12-17"
+      "recordedOn": "2026-12-17",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent",
+          "text": "Evidence 2026-12-17 on branch fix/ai-controller-economy-compat (head 639fc25): PR #13 stays compatible with PR #18 semantics (authorization, replay-free load, determinism pass) but its TaxPolicyAI was blind to the economy; AdaptiveTaxPolicyAI added, see docs/implementation/TEON-0033-W_AI_COMPAT_REVIEW.md. Chasing treasury via the 40% cap costs ~27% employment (seed 42, 4 years). No spending control yet. Thresholds tuned on one seed."
+        }
+      ]
     }
   ]
 }

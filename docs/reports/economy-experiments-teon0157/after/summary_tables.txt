@@ -1,0 +1,221 @@
+
+### pop_ratio_end
+   variant  median    p10    p90   mean  sum
+  baseline  0.7929 0.6919 0.8832 0.7871  NaN
+    gp-low  0.8030 0.6878 0.8854 0.7922  NaN
+    gp-mid  0.8029 0.6880 0.8960 0.7941  NaN
+   gp-high  0.8027 0.6909 0.9126 0.8003  NaN
+gp-mid-sub  0.7841 0.6799 0.8792 0.7796  NaN
+gp-mid-all  0.8043 0.6919 0.9025 0.7966  NaN
+
+### needs_y11_20
+   variant  median    p10    p90   mean  sum
+  baseline  0.7225 0.6641 0.7740 0.7209  NaN
+    gp-low  0.7291 0.6620 0.7833 0.7236  NaN
+    gp-mid  0.7266 0.6626 0.7800 0.7226  NaN
+   gp-high  0.7255 0.6602 0.7887 0.7240  NaN
+gp-mid-sub  0.7203 0.6559 0.7730 0.7163  NaN
+gp-mid-all  0.7275 0.6577 0.7811 0.7223  NaN
+
+### employment_y11_20
+   variant  median    p10    p90   mean  sum
+  baseline  0.3560 0.3373 0.3759 0.3562  NaN
+    gp-low  0.3602 0.3399 0.3802 0.3595  NaN
+    gp-mid  0.3619 0.3335 0.3829 0.3601  NaN
+   gp-high  0.3671 0.3393 0.3875 0.3642  NaN
+gp-mid-sub  0.3538 0.3305 0.3735 0.3507  NaN
+gp-mid-all  0.3640 0.3380 0.3874 0.3631  NaN
+
+### active_work_y11_20
+   variant  median    p10    p90   mean  sum
+  baseline  0.3560 0.3373 0.3759 0.3562  NaN
+    gp-low  0.3602 0.3399 0.3802 0.3595  NaN
+    gp-mid  0.3619 0.3335 0.3829 0.3601  NaN
+   gp-high  0.3671 0.3393 0.3875 0.3642  NaN
+gp-mid-sub  0.3538 0.3305 0.3735 0.3507  NaN
+gp-mid-all  0.3640 0.3380 0.3874 0.3631  NaN
+
+### idle_employment_y11_20
+   variant  median    p10    p90   mean  sum
+  baseline  0.0000 0.0000 0.0000 0.0000  NaN
+    gp-low  0.0000 0.0000 0.0000 0.0000  NaN
+    gp-mid  0.0000 0.0000 0.0000 0.0000  NaN
+   gp-high  0.0000 0.0000 0.0000 0.0000  NaN
+gp-mid-sub  0.0000 0.0000 0.0000 0.0000  NaN
+gp-mid-all  0.0000 0.0000 0.0000 0.0000  NaN
+
+### capacity_utilization_y11_20
+   variant  median    p10    p90   mean  sum
+  baseline  0.1813 0.1497 0.2054 0.1809  NaN
+    gp-low  0.1847 0.1551 0.2073 0.1835  NaN
+    gp-mid  0.1866 0.1556 0.2108 0.1844  NaN
+   gp-high  0.1890 0.1553 0.2192 0.1880  NaN
+gp-mid-sub  0.1780 0.1493 0.2027 0.1768  NaN
+gp-mid-all  0.1876 0.1569 0.2162 0.1865  NaN
+
+### money_share_households
+   variant  median    p10    p90   mean  sum
+  baseline  0.0347 0.0265 0.0957 0.0528  NaN
+    gp-low  0.0349 0.0260 0.0862 0.0502  NaN
+    gp-mid  0.0340 0.0267 0.0853 0.0476  NaN
+   gp-high  0.0336 0.0242 0.0876 0.0468  NaN
+gp-mid-sub  0.0269 0.0203 0.0616 0.0396  NaN
+gp-mid-all  0.0345 0.0260 0.0996 0.0514  NaN
+
+### money_share_companies
+   variant  median    p10    p90   mean  sum
+  baseline  0.5269 0.5055 0.5471 0.5267  NaN
+    gp-low  0.5518 0.5310 0.5700 0.5490  NaN
+    gp-mid  0.5886 0.5694 0.6103 0.5863  NaN
+   gp-high  0.6593 0.6212 0.6766 0.6519  NaN
+gp-mid-sub  0.5260 0.5063 0.5459 0.5255  NaN
+gp-mid-all  0.5883 0.5670 0.6110 0.5859  NaN
+
+### money_share_treasury
+   variant  median    p10    p90   mean  sum
+  baseline  0.4307 0.3855 0.4481 0.4206  NaN
+    gp-low  0.4101 0.3650 0.4259 0.4008  NaN
+    gp-mid  0.3735 0.3393 0.3877 0.3660  NaN
+   gp-high  0.3073 0.2798 0.3176 0.3013  NaN
+gp-mid-sub  0.4425 0.4034 0.4559 0.4349  NaN
+gp-mid-all  0.3707 0.3315 0.3866 0.3627  NaN
+
+### treasury_end
+   variant     median        p10        p90       mean  sum
+  baseline 33628.1295 27920.5934 37092.0772 33156.1202  NaN
+    gp-low 32080.6020 27717.5213 35529.4256 31701.8704  NaN
+    gp-mid 29101.8865 25160.5975 32234.1263 28938.3059  NaN
+   gp-high 23806.6995 20640.3120 26165.5282 23726.9009  NaN
+gp-mid-sub 34699.4050 30828.1717 38420.4151 34474.7310  NaN
+gp-mid-all 29048.1425 25035.5370 32027.1645 28848.7680  NaN
+
+### gov_spend_per_day
+   variant   median      p10      p90     mean  sum
+  baseline   0.0000   0.0000   0.0000   0.0000  NaN
+    gp-low 101.3304  84.7566 113.7092 100.8502  NaN
+    gp-mid 276.5908 222.2353 310.0318 272.3513  NaN
+   gp-high 595.2366 478.8016 668.5767 585.6283  NaN
+gp-mid-sub 327.2062 279.9270 369.1120 323.8740  NaN
+gp-mid-all 275.6081 227.4626 310.0252 274.6480  NaN
+
+### gov_ordered_value_per_day
+   variant    median       p10       p90      mean  sum
+  baseline    0.0000    0.0000    0.0000    0.0000  NaN
+    gp-low 2194.7743 1439.0948 3088.5534 2242.6994  NaN
+    gp-mid 2494.7219 1629.3519 3482.6115 2509.7955  NaN
+   gp-high 2871.7491 2058.2665 3763.6632 2893.0978  NaN
+gp-mid-sub 2435.0938 1559.2587 3295.0484 2471.1005  NaN
+gp-mid-all 2848.5157 2030.5231 3753.2298 2887.4313  NaN
+
+### gov_bought_value_per_day
+   variant   median      p10      p90     mean  sum
+  baseline   0.0000   0.0000   0.0000   0.0000  NaN
+    gp-low 101.3223  84.7586 113.7128 100.8493  NaN
+    gp-mid 276.5713 222.1961 310.0432 272.3452  NaN
+   gp-high 595.2322 478.7771 668.5577 585.6248  NaN
+gp-mid-sub 327.2063 279.9033 369.1005 323.8604  NaN
+gp-mid-all 275.6155 227.4767 310.0313 274.6298  NaN
+
+### gov_unfilled_share
+   variant  median    p10    p90   mean  sum
+  baseline  0.0000 0.0000 0.0000 0.0000  NaN
+    gp-low  0.9539 0.9335 0.9675 0.9514  NaN
+    gp-mid  0.8908 0.8409 0.9190 0.8849  NaN
+   gp-high  0.7937 0.7345 0.8444 0.7893  NaN
+gp-mid-sub  0.8666 0.8120 0.9041 0.8606  NaN
+gp-mid-all  0.9036 0.8709 0.9265 0.9008  NaN
+
+### price_floor_share
+   variant  median    p10    p90   mean  sum
+  baseline  0.4546 0.3603 0.4879 0.4378  NaN
+    gp-low  0.4513 0.3713 0.4840 0.4368  NaN
+    gp-mid  0.4469 0.3722 0.4949 0.4359  NaN
+   gp-high  0.4426 0.3644 0.4841 0.4333  NaN
+gp-mid-sub  0.4444 0.3767 0.4863 0.4361  NaN
+gp-mid-all  0.4490 0.3636 0.4824 0.4328  NaN
+
+### countries_collapsed_below_50pct
+   variant  median    p10    p90   mean     sum
+  baseline  0.0000 0.0000 1.0000 0.2600 26.0000
+    gp-low  0.0000 0.0000 1.0000 0.2400 24.0000
+    gp-mid  0.0000 0.0000 1.0000 0.2500 25.0000
+   gp-high  0.0000 0.0000 1.0000 0.2700 27.0000
+gp-mid-sub  0.0000 0.0000 1.0000 0.2800 28.0000
+gp-mid-all  0.0000 0.0000 1.0000 0.2500 25.0000
+
+### countries_dead_below_10pct
+   variant  median    p10    p90   mean    sum
+  baseline  0.0000 0.0000 0.0000 0.0000 0.0000
+    gp-low  0.0000 0.0000 0.0000 0.0000 0.0000
+    gp-mid  0.0000 0.0000 0.0000 0.0000 0.0000
+   gp-high  0.0000 0.0000 0.0000 0.0000 0.0000
+gp-mid-sub  0.0000 0.0000 0.0000 0.0000 0.0000
+gp-mid-all  0.0000 0.0000 0.0000 0.0000 0.0000
+
+### worst_country_pop_ratio_end
+   variant  median    p10    p90   mean  sum
+  baseline  0.5977 0.4516 0.7452 0.5953  NaN
+    gp-low  0.5982 0.4561 0.7386 0.5956  NaN
+    gp-mid  0.5918 0.4458 0.7514 0.5967  NaN
+   gp-high  0.5957 0.4503 0.7503 0.5967  NaN
+gp-mid-sub  0.5841 0.4446 0.7291 0.5870  NaN
+gp-mid-all  0.5973 0.4419 0.7503 0.5977  NaN
+
+### ledger_violations
+   variant  median    p10    p90   mean    sum
+  baseline  0.0000 0.0000 0.0000 0.0000 0.0000
+    gp-low  0.0000 0.0000 0.0000 0.0000 0.0000
+    gp-mid  0.0000 0.0000 0.0000 0.0000 0.0000
+   gp-high  0.0000 0.0000 0.0000 0.0000 0.0000
+gp-mid-sub  0.0000 0.0000 0.0000 0.0000 0.0000
+gp-mid-all  0.0000 0.0000 0.0000 0.0000 0.0000
+
+## per-country (countries.csv), median over seeds
+
+[baseline]
+           pop  pop_p10  needs    emp  collapsed  treasury
+country                                                   
+1       0.7717   0.5314 0.6887 0.3431          7 8860.6390
+2       0.7961   0.5745 0.7110 0.3656          5 8697.4410
+3       0.8139   0.5099 0.7237 0.3664          9 8071.6625
+4       0.8580   0.6181 0.7445 0.3656          5 8352.4200
+
+[gp-low]
+           pop  pop_p10  needs    emp  collapsed  treasury
+country                                                   
+1       0.7830   0.5217 0.6933 0.3460          7 8443.8860
+2       0.8028   0.5721 0.7217 0.3661          4 8257.3815
+3       0.8232   0.5151 0.7244 0.3689          8 7851.4620
+4       0.8695   0.6222 0.7501 0.3651          5 7955.5155
+
+[gp-mid]
+           pop  pop_p10  needs    emp  collapsed  treasury
+country                                                   
+1       0.7780   0.5214 0.6893 0.3460          7 7667.2050
+2       0.7941   0.5673 0.7145 0.3689          4 7507.7715
+3       0.8239   0.5116 0.7214 0.3617         10 7081.2600
+4       0.8779   0.6113 0.7503 0.3663          4 7213.4245
+
+[gp-high]
+           pop  pop_p10  needs    emp  collapsed  treasury
+country                                                   
+1       0.7808   0.5178 0.6900 0.3516          7 6408.4435
+2       0.8120   0.5664 0.7204 0.3719          6 6178.1445
+3       0.8287   0.5101 0.7217 0.3779         10 5816.4615
+4       0.8590   0.6159 0.7458 0.3674          4 5880.7560
+
+[gp-mid-sub]
+           pop  pop_p10  needs    emp  collapsed  treasury
+country                                                   
+1       0.7654   0.5125 0.6860 0.3335          7 9276.0170
+2       0.7801   0.5540 0.7151 0.3534          5 8895.1040
+3       0.8061   0.4949 0.7150 0.3560         11 8475.8500
+4       0.8446   0.6160 0.7437 0.3592          5 8476.9260
+
+[gp-mid-all]
+           pop  pop_p10  needs    emp  collapsed  treasury
+country                                                   
+1       0.7742   0.5291 0.6855 0.3472          7 7635.6110
+2       0.7894   0.5579 0.7163 0.3662          5 7286.7700
+3       0.8252   0.5083 0.7232 0.3726          9 7155.2600
+4       0.8662   0.6130 0.7473 0.3653          4 7161.8590

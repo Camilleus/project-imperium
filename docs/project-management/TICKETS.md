@@ -12,7 +12,7 @@ Registry snapshot recorded 2026-12-12. This is a generated view; the JSON regist
 | DONE | 12 |
 | IN_PROGRESS | 1 |
 | IN_REVIEW | 3 |
-| OPEN | 26 |
+| OPEN | 29 |
 | READY | 0 |
 
 ## Work inventory
@@ -55,6 +55,7 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | ID | Status | Ready | Priority | Title |
 |---|---|---|---|---|
 | `TEON-0005-W` | DONE | SPECIFIED | P2 | Generate the deterministic M1 world and client shell |
+| `TEON-0045-H` | OPEN | SPECIFIED | P2 | Some seeds generate a non-contiguous country and new game creation throws |
 
 #### Multi-world and compatibility architecture (`M1.ARCH`)
 
@@ -132,6 +133,8 @@ Deliver a small deterministic world that can run, be inspected, saved, loaded an
 | `TEON-0018-W` | OPEN | SPECIFIED | P1 | Replace placeholder tax accrual with public finance |
 | `TEON-0033-W` | OPEN | SPECIFIED | P2 | Add an economic policy AI on the economy view |
 | `TEON-0037-W` | OPEN | NEEDS_DEFINITION | P1 | Government purchases of goods |
+| `TEON-0043-W` | OPEN | SPECIFIED | P1 | Government purchases of household goods (in-kind public consumption) |
+| `TEON-0044-H` | OPEN | SPECIFIED | P1 | Economic validation of government purchases across seeds and countries |
 
 #### Map and economy inspection UI (`M1.E`)
 

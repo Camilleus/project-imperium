@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Immutable;
 using Imperium.Core.Numerics;
 using Imperium.Core.Random;
@@ -38,8 +39,18 @@ public static class WorldGenerator
         new[] { Goods.Wool, Goods.Grain, Goods.Stone },
     };
 
-    public static WorldInfo Generate(ulong seed, int countryCount)
+    /// <summary>The goods every country is guaranteed a deposit of when the ruleset does not say otherwise: the grain and wood a country cannot do without while it has no trade.</summary>
+    public static ImmutableArray<int> DefaultGuaranteedDeposits { get; } = ImmutableArray.Create(Goods.Grain, Goods.Wood);
+
+    public static WorldInfo Generate(ulong seed, int countryCount) => Generate(seed, countryCount, DefaultGuaranteedDeposits);
+
+    /// <summary>
+    /// Generates the world. Every good in <paramref name="guaranteedDeposits"/> (raw goods only) is made available in each country: where no province of a country has a deposit of it,
+    /// one is added to the country's lowest-numbered province whose terrain can hold it (else its lowest-numbered province) at middling richness. No randomness is involved, so the result depends on the seed alone.
+    /// </summary>
+    public static WorldInfo Generate(ulong seed, int countryCount, ImmutableArray<int> guaranteedDeposits)
     {
+        if (guaranteedDeposits.IsDefault) throw new ArgumentException("Guaranteed deposits must be initialized", nameof(guaranteedDeposits));
         if (countryCount is < 1 or > MaxCountries) throw new ArgumentOutOfRangeException(nameof(countryCount), $"countryCount must be 1..{MaxCountries}");
 
         int[] cells = BuildCells(seed);
@@ -81,6 +92,7 @@ public static class WorldGenerator
         var deposits = new DepositInfo[ProvinceCount + 1][];
         for (int p = 1; p <= ProvinceCount; p++) deposits[p] = BuildDeposits(ref depositRng, terrain[p], coastal[p] || river[p]);
         EnsureFoodPerCountry(owners, countryCount, deposits);
+        EnsureGuaranteedDeposits(owners, countryCount, deposits, terrain, guaranteedDeposits);
 
         Rng nameRng = Rng.Derive(seed, SystemIds.WorldGenGeography, 3, 0);
         int[] names = Shuffle(ref nameRng, NamePrefixes.Length * NameSuffixes.Length);
@@ -318,6 +330,32 @@ public static class WorldGenerator
             var list = new System.Collections.Generic.List<DepositInfo>(deposits[firstProvince]) { new DepositInfo(Goods.Grain, 3) };
             list.Sort((a, b) => a.GoodId.CompareTo(b.GoodId));
             deposits[firstProvince] = list.ToArray();
+        }
+    }
+
+    private static void EnsureGuaranteedDeposits(int[] owners, int countryCount, DepositInfo[][] deposits, int[] terrain, ImmutableArray<int> guaranteed)
+    {
+        foreach (int good in guaranteed.Distinct().OrderBy(x => x))
+        {
+            for (int country = 1; country <= countryCount; country++)
+            {
+                int fitting = 0;
+                int any = 0;
+                bool present = false;
+                for (int p = 1; p <= ProvinceCount && !present; p++)
+                {
+                    if (owners[p] != country) continue;
+                    if (any == 0) any = p;
+                    foreach (DepositInfo deposit in deposits[p]) present |= deposit.GoodId == good;
+                    if (fitting == 0 && Array.IndexOf(TerrainDeposits[terrain[p]], good) >= 0) fitting = p;
+                }
+                if (present) continue;
+
+                int target = fitting != 0 ? fitting : any;
+                var list = new System.Collections.Generic.List<DepositInfo>(deposits[target]) { new DepositInfo(good, 3) };
+                list.Sort((a, b) => a.GoodId.CompareTo(b.GoodId));
+                deposits[target] = list.ToArray();
+            }
         }
     }
 

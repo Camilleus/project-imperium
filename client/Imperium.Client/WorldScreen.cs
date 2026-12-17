@@ -24,6 +24,8 @@ public partial class WorldScreen : Control
 
     public MapCanvas Map => _map;
 
+    internal EconomyPanel Economy => _economy;
+
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -77,6 +79,7 @@ public partial class WorldScreen : Control
         _map.ProvinceSelected += _inspect.ShowProvince;
         _economy.TaxRateRequested += (country, basisPoints) => _bridge.Submit(new SetTaxRate(_bridge.Player, country, basisPoints));
         _economy.PublicSpendingRequested += (country, permille) => _bridge.Submit(new SetPublicSpending(_bridge.Player, country, permille));
+        _economy.PurchasesRequested += (country, budget, mask) => _bridge.Submit(new SetGovernmentPurchases(_bridge.Player, country, budget, mask));
         _bridge.SnapshotChanged += OnSnapshot;
         _bridge.ResultReceived += _economy.ShowResult;
         OnSnapshot(_bridge.Snapshot);

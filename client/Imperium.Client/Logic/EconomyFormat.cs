@@ -41,12 +41,12 @@ public static class EconomyFormat
     {
         CountryFlowView f = view.LastTick;
         long income = f.TaxMilli + f.TreasuryDividendsMilli;
-        long outgoings = f.PublicSpendingMilli + f.TreasuryInjectionMilli;
+        long outgoings = f.PublicSpendingMilli + f.TreasuryInjectionMilli + f.GovernmentPurchasesMilli;
         long net = income - outgoings;
         var sb = new StringBuilder();
         sb.Append("[color=#f7cc52]Budget[/color]  [color=#b9ad94]per day, last day[/color]\n");
         sb.Append($"  In:  wage tax {Amount(f.TaxMilli)}, dividends from state firms {Amount(f.TreasuryDividendsMilli)}\n");
-        sb.Append($"  Out: payout to households {Amount(f.PublicSpendingMilli)}, wages funded for state firms {Amount(f.TreasuryInjectionMilli)}\n");
+        sb.Append($"  Out: payout to households {Amount(f.PublicSpendingMilli)}, goods bought for households {Amount(f.GovernmentPurchasesMilli)}, wages funded for state firms {Amount(f.TreasuryInjectionMilli)}\n");
         sb.Append($"  Net {Signed(net)} a day");
         if (net < 0 && view.TreasuryMilli > 0) sb.Append($"; at this rate the treasury lasts {(view.TreasuryMilli / -net).ToString("N0", CultureInfo.InvariantCulture)} days");
         sb.Append('\n');
@@ -75,7 +75,54 @@ public static class EconomyFormat
         return sb.ToString();
     }
 
-    public static string Report(CountryEconomyView view, ImmutableArray<GoodView> goods, EconomyHistory? history = null)
+    /// <summary>Whether the purchase policy of <paramref name="mask"/> includes <paramref name="good"/> (bit <c>good id - 1</c>).</summary>
+    public static bool InMask(int mask, GoodId good) => (mask >> (good.Value - 1) & 1) != 0;
+
+    /// <summary>
+    /// Why the last day's order for one good ended as it did. "filled": everything wanted was bought. "partly" and "rejected" say what stopped it: the budget (the monthly share of the treasury
+    /// had been used up for the day) or the market (not enough on sale). "nothing to buy": households covered their own need, so the treasury did not order.
+    /// </summary>
+    public static string PurchaseOutcome(MarketGoodView good)
+    {
+        if (good.OrderedMilli <= 0) return "nothing to buy, households cover their own need";
+        if (good.BoughtMilli >= good.OrderedMilli) return "filled";
+        bool budgetLimited = good.FundedMilli < good.OrderedMilli;
+        bool supplyLimited = good.BoughtMilli < good.FundedMilli;
+        string cause = budgetLimited && supplyLimited ? "the budget and the supply" : budgetLimited ? "the budget" : "the supply";
+        if (good.BoughtMilli <= 0) return "rejected, limited by " + cause;
+        return "partly filled, limited by " + cause;
+    }
+
+    /// <summary>The player's purchase policy, what the treasury ordered and bought for each chosen good on the last day, and a short history of the daily spending.</summary>
+    public static string Purchases(CountryEconomyView view, CountryView country, ImmutableArray<GoodView> goods, EconomyHistory? history = null)
+    {
+        var sb = new StringBuilder();
+        sb.Append("[color=#f7cc52]Government purchases[/color]  [color=#b9ad94]goods bought for households[/color]\n");
+        if (country.PurchaseBudgetPermille <= 0 || country.PurchaseGoodsMask == 0)
+        {
+            sb.Append("  Off. The treasury buys nothing; households spend only the cash they have.\n");
+            return sb.ToString();
+        }
+        long dailyCap = view.TreasuryMilli * country.PurchaseBudgetPermille / 30_000;
+        sb.Append($"  Budget {Permille(country.PurchaseBudgetPermille)} of the treasury per month, about {Amount(dailyCap)} a day at today's balance\n");
+        sb.Append($"  Spent last day {Amount(view.LastTick.GovernmentPurchasesMilli)}\n");
+        foreach (MarketGoodView good in view.Goods)
+        {
+            if (!InMask(country.PurchaseGoodsMask, good.Good)) continue;
+            string name = goods[good.Good.Value - 1].Name;
+            sb.Append($"  {name}: ordered {Amount(good.OrderedMilli)}, allowed {Amount(good.FundedMilli)}, bought {Amount(good.BoughtMilli)} at {Price(good.PriceMilli)} — {PurchaseOutcome(good)}\n");
+        }
+        if (history is { Samples.Count: > 0 })
+        {
+            sb.Append("  Spent per day, by month: ");
+            int from = System.Math.Max(0, history.Samples.Count - 6);
+            for (int i = from; i < history.Samples.Count; i++) sb.Append(Amount(history.Samples[i].PurchasesMilli)).Append(i < history.Samples.Count - 1 ? " · " : string.Empty);
+            sb.Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    public static string Report(CountryEconomyView view, ImmutableArray<GoodView> goods, EconomyHistory? history = null, CountryView? country = null)
     {
         var sb = new StringBuilder();
         sb.Append("[color=#f7cc52]People[/color]\n");
@@ -89,6 +136,7 @@ public static class EconomyFormat
 
         if (history is not null) sb.Append('\n').Append(Trends(history));
         sb.Append('\n').Append(Budget(view));
+        if (country is { } owner) sb.Append('\n').Append(Purchases(view, owner, goods, history));
 
         sb.Append("\n[color=#f7cc52]Money[/color]\n");
         sb.Append($"  Treasury {Amount(view.TreasuryMilli)}   households {Amount(view.HouseholdCashMilli)}   firms {Amount(view.CompanyCashMilli)}\n");

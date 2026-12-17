@@ -23,7 +23,7 @@ public sealed class SaveException : Exception
 /// </summary>
 public static class SaveGame
 {
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
     private const string Magic = "IMPERIUM-SAVE";
     private const long MaxTick = 360L * 200;
 
@@ -121,6 +121,7 @@ public static class SaveGame
         {
             SetTaxRate c => $"tax {c.Issuer.Value} {c.Country.Value} {c.BasisPoints}",
             SetPublicSpending c => $"spending {c.Issuer.Value} {c.Country.Value} {c.Permille}",
+            SetGovernmentPurchases c => $"purchases {c.Issuer.Value} {c.Country.Value} {c.BudgetPermille} {c.GoodsMask}",
             RegisterController c => $"register {c.Controller.Value} {(int)c.Kind}",
             GrantControl c => $"grant {c.Controller.Value} {c.Country.Value} {(int)c.Permissions}",
             RevokeControl c => $"revoke {c.Controller.Value} {c.Country.Value}",
@@ -139,6 +140,7 @@ public static class SaveGame
         {
             "tax" when p.Length == 7 => new SetTaxRate(new ControllerId(Int(4)), new CountryId(Int(5)), Int(6)),
             "spending" when p.Length == 7 => new SetPublicSpending(new ControllerId(Int(4)), new CountryId(Int(5)), Int(6)),
+            "purchases" when p.Length == 8 => new SetGovernmentPurchases(new ControllerId(Int(4)), new CountryId(Int(5)), Int(6), Int(7)),
             "register" when p.Length == 6 => new RegisterController(new ControllerId(Int(4)), (ControllerKind)Int(5)),
             "grant" when p.Length == 7 => new GrantControl(new ControllerId(Int(4)), new CountryId(Int(5)), (Permission)Int(6)),
             "revoke" when p.Length == 6 => new RevokeControl(new ControllerId(Int(4)), new CountryId(Int(5))),

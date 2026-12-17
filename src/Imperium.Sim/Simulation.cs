@@ -13,7 +13,7 @@ namespace Imperium.Sim;
 
 /// <summary>
 /// The simulation. State is private; it changes only through <see cref="RunTick"/>, whose Input phase applies validated commands.
-/// Tick order: Input (commands) -> Production and wages (taxed) -> Markets and consumption -> monthly (dividends, public spending, demography) -> PostTick (advance calendar).
+/// Tick order: Input (commands) -> Production and wages (taxed) -> Markets (households, firms and the treasury buy), delivery of public purchases, consumption -> monthly (dividends, public spending, demography) -> PostTick (advance calendar).
 /// </summary>
 public sealed class Simulation
 {
@@ -73,8 +73,8 @@ public sealed class Simulation
             if (player <= 0 || !seen.Add(player)) throw new ArgumentException("Player ids must be positive and distinct", nameof(parameters));
         }
 
-        WorldInfo world = WorldGenerator.Generate(parameters.Seed, parameters.CountryCount);
-        ImmutableArray<string> violations = WorldValidator.Validate(world, parameters.CountryCount);
+        WorldInfo world = WorldGenerator.Generate(parameters.Seed, parameters.CountryCount, ruleset.Rules.GuaranteedDeposits);
+        ImmutableArray<string> violations = WorldValidator.Validate(world, parameters.CountryCount, ruleset.Rules.GuaranteedDeposits);
         if (!violations.IsEmpty) throw new InvalidOperationException("Generated world violates invariants: " + string.Join("; ", violations));
 
         var sim = new Simulation(parameters.Seed, world, ruleset);
@@ -127,7 +127,7 @@ public sealed class Simulation
         foreach (Id<Country> id in _countries.AliveIds())
         {
             ref CountryRow row = ref _countries.Get(id);
-            builder.Add(new CountryInfo(id.Value, row.Name, row.TaxBasisPoints, _ledger.Balance(new AccountRef(AccountKind.Treasury, id.Value)), row.SpendingPermille));
+            builder.Add(new CountryInfo(id.Value, row.Name, row.TaxBasisPoints, _ledger.Balance(new AccountRef(AccountKind.Treasury, id.Value)), row.SpendingPermille, row.PurchaseBudgetPermille, row.PurchaseGoodsMask));
         }
         return builder.MoveToImmutable();
     }
@@ -165,6 +165,16 @@ public sealed class Simulation
                 if (spend.Permille < 0 || spend.Permille > 1000) return SimReject.OutOfRange;
                 return SimReject.None;
             }
+            case SetGovernmentPurchasesCommand buy:
+            {
+                var id = new Id<Country>(buy.CountryId);
+                if (!_countries.IsAlive(id)) return SimReject.UnknownTarget;
+                if (FindController(buy.Issuer) < 0) return SimReject.UnknownController;
+                if (!HasPermission(buy.Issuer, buy.CountryId, Permissions.Sovereign)) return SimReject.NotAuthorized;
+                if (buy.BudgetPermille < 0 || buy.BudgetPermille > 1000) return SimReject.OutOfRange;
+                if (buy.GoodsMask < 0 || (buy.GoodsMask & ~EconomyState.ProcurableGoodsMask(_ruleset.Economy!)) != 0) return SimReject.OutOfRange;
+                return SimReject.None;
+            }
             case RegisterControllerCommand reg:
                 if (reg.Controller <= 0 || !Enum.IsDefined(reg.Kind)) return SimReject.OutOfRange;
                 return FindController(reg.Controller) >= 0 ? SimReject.Conflict : SimReject.None;
@@ -195,14 +205,18 @@ public sealed class Simulation
         EconomyState economy = _economy ?? throw new InvalidOperationException("Economy has not been seeded");
         int[] taxes = new int[_countries.Count + 1];
         int[] spending = new int[_countries.Count + 1];
+        int[] purchaseBudget = new int[_countries.Count + 1];
+        int[] purchaseMask = new int[_countries.Count + 1];
         foreach (Id<Country> id in _countries.AliveIds())
         {
             ref CountryRow row = ref _countries.Get(id);
             taxes[id.Value] = row.TaxBasisPoints;
             spending[id.Value] = row.SpendingPermille;
+            purchaseBudget[id.Value] = row.PurchaseBudgetPermille;
+            purchaseMask[id.Value] = row.PurchaseGoodsMask;
         }
         economy.RunProduction(taxes);
-        economy.RunMarketsAndConsumption();
+        economy.RunMarketsAndConsumption(purchaseBudget, purchaseMask);
         economy.RunCirculation(spending);
         if ((_tick + 1) % GameDate.DaysPerMonth == 0) economy.RunMonthly();
 
@@ -237,6 +251,8 @@ public sealed class Simulation
             hasher.Add(id.Value);
             hasher.Add(row.TaxBasisPoints);
             hasher.Add(row.SpendingPermille);
+            hasher.Add(row.PurchaseBudgetPermille);
+            hasher.Add(row.PurchaseGoodsMask);
         }
         _ledger.AddTo(ref hasher);
         (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).AddTo(ref hasher);
@@ -298,6 +314,13 @@ public sealed class Simulation
             case SetPublicSpendingCommand spend:
                 _countries.Get(new Id<Country>(spend.CountryId)).SpendingPermille = spend.Permille;
                 break;
+            case SetGovernmentPurchasesCommand buy:
+            {
+                ref CountryRow row = ref _countries.Get(new Id<Country>(buy.CountryId));
+                row.PurchaseBudgetPermille = buy.BudgetPermille;
+                row.PurchaseGoodsMask = buy.GoodsMask;
+                break;
+            }
             default:
                 throw new InvalidOperationException("Unvalidated command reached Apply");
         }

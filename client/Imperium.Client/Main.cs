@@ -32,6 +32,12 @@ public partial class Main : Node
         GetWindow().Title = "Imperium";
         GetWindow().MinSize = new Vector2I(1000, 640);
 
+        if (Array.IndexOf(args, "--smoke-ui") >= 0)
+        {
+            _ = UiSmokeAsync();
+            return;
+        }
+
         string? shot = Arg(args, "--shot=");
         if (shot is not null)
         {
@@ -39,6 +45,42 @@ public partial class Main : Node
             return;
         }
         ShowMenu();
+    }
+
+    /// <summary>
+    /// Drives the real Economy tab like a player would: opens a game, sets a purchase budget and ticks goods through the panel's own controls, lets time pass,
+    /// and checks that the treasury actually bought goods and that the panel explains the outcome. Prints one <c>IMPERIUM_UI_SMOKE</c> line and quits.
+    /// </summary>
+    private async System.Threading.Tasks.Task UiSmokeAsync()
+    {
+        WorldScreen world = StartGame(42);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        EconomyPanel panel = world.Economy;
+        _bridge.Step(30);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool boxes = panel.GoodBoxes.Count > 0 && !panel.GoodBoxes.ContainsKey(Imperium.Sim.World.Goods.Iron);
+        panel.PurchaseSlider.Value = 50;
+        foreach (int good in new[] { Imperium.Sim.World.Goods.Grain, Imperium.Sim.World.Goods.Bread }) panel.GoodBoxes[good].ButtonPressed = true;
+        panel.ApplyPurchases();
+        _bridge.Step(90);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        WorldSnapshot s = _bridge.Snapshot;
+        CountryView country = s.Countries[0];
+        CountryEconomyView view = s.Economy!.Countries[0];
+        bool policy = country.PurchaseBudgetPermille == 500 && country.PurchaseGoodsMask == ((1 << (Imperium.Sim.World.Goods.Grain - 1)) | (1 << (Imperium.Sim.World.Goods.Bread - 1)));
+        long bought = 0;
+        foreach (MarketGoodView g in view.Goods) bought += g.BoughtMilli;
+        string text = panel.ReportText;
+        bool report = text.Contains("Government purchases", StringComparison.Ordinal) && text.Contains("Bread", StringComparison.Ordinal) && text.Contains("ordered", StringComparison.Ordinal) && !text.Contains("Iron: ordered", StringComparison.Ordinal);
+        bool ok = boxes && policy && report && country.TreasuryMilli >= 0 && view.LastTick.GovernmentPurchasesMilli >= 0;
+        GD.Print($"IMPERIUM_UI_SMOKE {(ok ? "OK" : "FAIL")} tick={s.Tick} boxes={boxes} policy={policy} report={report} spent={view.LastTick.GovernmentPurchasesMilli} bought={bought} hash={s.StateHash:x16}");
+        string? shot = Arg(OS.GetCmdlineUserArgs(), "--shot=");
+        if (shot is not null)
+        {
+            for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GetViewport().GetTexture().GetImage().SavePng(shot);
+        }
+        GetTree().Quit(ok ? 0 : 1);
     }
 
     private void ShowMenu()

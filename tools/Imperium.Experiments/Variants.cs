@@ -25,6 +25,7 @@ internal static class Variants
         "cons-x0.5", "cons-x0.75", "cons-x1.5", "cons-x2",
         "wage-share-500", "wage-share-850", "wage-min-50", "wage-min-200", "workforce-450", "workforce-750",
         "tax-0", "tax-20", "tax-40", "spend-0", "spend-250", "spend-500",
+        "gp-low", "gp-mid", "gp-high", "gp-mid-all", "gp-mid-sub", "gp-mid-wine",
         "demand-all-goods", "price-cover-5", "price-cover-20", "labour-fast", "labour-slow",
     };
 
@@ -64,6 +65,7 @@ internal static class Variants
             case "wage-min-200": return rules with { WagePerWorker = new Money(200) };
             case "workforce-450": return rules with { Labour = rules.Labour with { WorkforcePermille = 450 } };
             case "workforce-750": return rules with { Labour = rules.Labour with { WorkforcePermille = 750 } };
+            case "gp-low": case "gp-mid": case "gp-high": case "gp-mid-all": case "gp-mid-sub": case "gp-mid-wine": return rules;
             case "tax-0": case "tax-20": case "tax-40": case "spend-0": case "spend-250": case "spend-500": return rules;
             case "demand-all-goods": return AllGoodsDemand(rules);
             case "price-cover-5": return rules with { PriceTargetCoverDays = 5 };
@@ -91,6 +93,26 @@ internal static class Variants
             };
         }
         return rules;
+    }
+
+    /// <summary>Purchase policy variants are commands issued on the first tick, not ruleset changes. Returns null when the variant names none.</summary>
+    internal static PurchasePolicy? PurchasePolicyOf(string composite, EconomicRules rules)
+    {
+        int staples = (1 << (Goods.Grain - 1)) | (1 << (Goods.Fish - 1)) | (1 << (Goods.Bread - 1));
+        int all = Imperium.Sim.Economy.EconomyProcurement.Mask(rules);
+        foreach (string part in composite.Split('+', StringSplitOptions.RemoveEmptyEntries))
+        {
+            switch (part)
+            {
+                case "gp-low": return new PurchasePolicy(100, staples, null);
+                case "gp-mid": return new PurchasePolicy(300, staples, null);
+                case "gp-high": return new PurchasePolicy(800, staples, null);
+                case "gp-mid-all": return new PurchasePolicy(300, all, null);
+                case "gp-mid-sub": return new PurchasePolicy(300, staples, 700);
+                case "gp-mid-wine": return new PurchasePolicy(300, 1 << (Goods.Wine - 1), null);
+            }
+        }
+        return null;
     }
 
     internal static EconomicRules ApplyAll(EconomicRules rules, string composite)
@@ -129,3 +151,5 @@ internal static class Variants
 
     internal static IReadOnlyList<string> Names => Catalogue;
 }
+
+internal sealed record PurchasePolicy(int BudgetPermille, int GoodsMask, int? SpendingPermille);

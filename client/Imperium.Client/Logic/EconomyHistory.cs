@@ -4,7 +4,7 @@ using Imperium.Api;
 namespace Imperium.Client.Logic;
 
 /// <summary>One monthly reading of a country's economy, taken from a snapshot. Presentation only; never part of the simulation.</summary>
-public readonly record struct EconomySample(long Tick, long Population, int EmploymentPermille, int NeedsPermille, long TreasuryMilli);
+public readonly record struct EconomySample(long Tick, long Population, int EmploymentPermille, int NeedsPermille, long TreasuryMilli, long PurchasesMilli = 0);
 
 /// <summary>Keeps one sample per game month for the last two years so the player can see which way the economy is moving.</summary>
 public sealed class EconomyHistory
@@ -28,7 +28,7 @@ public sealed class EconomyHistory
         if (_samples.Count > 0 && month <= _samples[^1].Tick / TicksPerMonth) return;
         CountryView country = snapshot.Countries[view.Country.Value - 1];
         int employment = view.Workforce <= 0 ? 0 : (int)(view.Employed * 1000 / view.Workforce);
-        _samples.Add(new EconomySample(snapshot.Tick, view.Population, employment, view.NeedSatisfactionPermille, country.TreasuryMilli));
+        _samples.Add(new EconomySample(snapshot.Tick, view.Population, employment, view.NeedSatisfactionPermille, country.TreasuryMilli, view.LastTick.GovernmentPurchasesMilli));
         if (_samples.Count > Capacity) _samples.RemoveAt(0);
     }
 

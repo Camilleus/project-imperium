@@ -152,7 +152,7 @@ internal sealed partial class EconomyState
     /// Clears each country's market good by good. Supply is the stock of that good's producers; demand comes from households and from firms buying recipe inputs.
     /// Matched volume is split pro rata on both sides with <see cref="Apportion"/>, so no buyer or seller is favoured by list position.
     /// </summary>
-    internal void RunMarketsAndConsumption()
+    internal void RunMarketsAndConsumption(ReadOnlySpan<int> purchaseBudgetPermille, ReadOnlySpan<int> purchaseGoodsMask)
     {
         for (int i = 0; i < _companies.Count; i++)
         {
@@ -174,7 +174,12 @@ internal sealed partial class EconomyState
             Array.Clear(market.Supply, 0, market.Supply.Length);
             Array.Clear(market.Demand, 0, market.Demand.Length);
             Array.Clear(market.Volume, 0, market.Volume.Length);
-            for (int good = 1; good <= _rules.Goods.Length; good++) ClearGood(market, good, budgets);
+            Array.Clear(market.GovOrdered, 0, market.GovOrdered.Length);
+            Array.Clear(market.GovFunded, 0, market.GovFunded.Length);
+            Array.Clear(market.GovBought, 0, market.GovBought.Length);
+            Quantity[] funded = PlanPurchases(market, budgets, purchaseBudgetPermille[market.CountryId], purchaseGoodsMask[market.CountryId]);
+            for (int good = 1; good <= _rules.Goods.Length; good++) ClearGood(market, good, budgets, funded[good - 1]);
+            DeliverPublicPurchases(market);
             _markets[marketIndex] = market;
         }
 
@@ -225,7 +230,108 @@ internal sealed partial class EconomyState
         internal Quantity Wanted { get; }
     }
 
-    private void ClearGood(MarketRow market, int good, Money[] budgets)
+    /// <summary>
+    /// The treasury's orders for one day. For each good the policy allows, the order is what households of the country still lack after their own budget-limited purchases and
+    /// after goods the treasury already holds. The daily budget is a thirtieth of the policy share of the treasury balance; when the orders cost more, it is split across goods
+    /// in proportion to order value. Returns the quantity of each good the treasury is allowed to buy.
+    /// </summary>
+    private Quantity[] PlanPurchases(MarketRow market, Money[] budgets, int budgetPermille, int goodsMask)
+    {
+        int goodCount = _rules.Goods.Length;
+        var funded = new Quantity[goodCount];
+        if (budgetPermille <= 0 || goodsMask == 0) return funded;
+        var treasury = new AccountRef(AccountKind.Treasury, market.CountryId);
+        Money daily = _ledger.Balance(treasury).MulRatio(budgetPermille, 1000L * Imperium.Core.Time.GameDate.DaysPerMonth);
+        var values = new long[goodCount];
+        long total = 0;
+        for (int good = 1; good <= goodCount; good++)
+        {
+            if ((goodsMask >> (good - 1) & 1) == 0) continue;
+            Money price = market.Prices[good - 1];
+            if (price <= Money.Zero) continue;
+            Quantity unmet = Quantity.Zero;
+            Quantity bySelf = Quantity.Zero;
+            for (int cohortIndex = 0; cohortIndex < _cohorts.Count; cohortIndex++)
+            {
+                CohortRow cohort = _cohorts[cohortIndex];
+                if (cohort.CountryId != market.CountryId || cohort.Population <= 0 || !Needs(cohort, good)) continue;
+                Quantity lacking = _rules.ConsumptionPerPerson.MulRatio(cohort.Population, 1) - _ledger.Stock(cohort.Account, good);
+                if (lacking > Quantity.Zero) unmet += lacking;
+                bySelf += HouseholdDemand(cohort, good, price, budgets[cohortIndex]);
+            }
+            Quantity order = unmet - bySelf - _ledger.Stock(treasury, good);
+            if (order <= Quantity.Zero) continue;
+            market.GovOrdered[good - 1] = order;
+            values[good - 1] = PriceFor(price, order).Milli;
+            total += values[good - 1];
+        }
+
+        if (total <= 0) return funded;
+        if (total <= daily.Milli)
+        {
+            for (int i = 0; i < goodCount; i++) funded[i] = market.GovOrdered[i];
+        }
+        else
+        {
+            var shares = new long[goodCount];
+            Apportion.Split(daily.Milli, values, shares);
+            for (int i = 0; i < goodCount; i++)
+            {
+                if (values[i] <= 0) continue;
+                Quantity affordable = new(checked((long)((Int128)shares[i] * Quantity.Scale / market.Prices[i].Milli)));
+                funded[i] = affordable < market.GovOrdered[i] ? affordable : market.GovOrdered[i];
+            }
+        }
+        for (int i = 0; i < goodCount; i++) market.GovFunded[i] = funded[i];
+        return funded;
+    }
+
+    private bool Needs(CohortRow cohort, int good)
+    {
+        foreach (int need in _rules.CohortKinds[cohort.KindIndex].NeedGoods)
+        {
+            if (need == good) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Goods the treasury holds after clearing go to the country's households in proportion to what each cohort still lacks, never more. They are then consumed like any other household stock.</summary>
+    private void DeliverPublicPurchases(MarketRow market)
+    {
+        var treasury = new AccountRef(AccountKind.Treasury, market.CountryId);
+        for (int good = 1; good <= _rules.Goods.Length; good++)
+        {
+            Quantity held = _ledger.Stock(treasury, good);
+            if (held <= Quantity.Zero) continue;
+            var recipients = new List<int>();
+            var lacking = new List<long>();
+            long totalLacking = 0;
+            for (int cohortIndex = 0; cohortIndex < _cohorts.Count; cohortIndex++)
+            {
+                CohortRow cohort = _cohorts[cohortIndex];
+                if (cohort.CountryId != market.CountryId || cohort.Population <= 0 || !Needs(cohort, good)) continue;
+                long gap = (_rules.ConsumptionPerPerson.MulRatio(cohort.Population, 1) - _ledger.Stock(cohort.Account, good)).Milli;
+                if (gap <= 0) continue;
+                recipients.Add(cohortIndex);
+                lacking.Add(gap);
+                totalLacking += gap;
+            }
+            long give = Math.Min(held.Milli, totalLacking);
+            if (give <= 0) continue;
+            var shares = new long[recipients.Count];
+            Apportion.Split(give, lacking.ToArray(), shares);
+            for (int i = 0; i < shares.Length; i++)
+            {
+                long part = Math.Min(shares[i], lacking[i]);
+                if (part > 0) _ledger.Move(treasury, _cohorts[recipients[i]].Account, good, new Quantity(part));
+            }
+        }
+    }
+
+    /// <summary>Goods a government may buy: those at least one household segment needs, as a bit mask over good ids.</summary>
+    internal static int ProcurableGoodsMask(EconomicRules rules) => EconomyProcurement.Mask(rules);
+
+    private void ClearGood(MarketRow market, int good, Money[] budgets, Quantity treasuryOrder)
     {
         int index = good - 1;
         Money price = market.Prices[index];
@@ -257,6 +363,7 @@ internal sealed partial class EconomyState
             if (wanted > Quantity.Zero) buyers.Add(new Buyer(false, cohortIndex, cohort.Account, wanted));
         }
 
+        if (treasuryOrder > Quantity.Zero) buyers.Add(new Buyer(false, -1, new AccountRef(AccountKind.Treasury, market.CountryId), treasuryOrder));
         Quantity demand = Quantity.Zero;
         foreach (Buyer buyer in buyers) demand += buyer.Wanted;
         market.Supply[index] = supply;
@@ -285,11 +392,18 @@ internal sealed partial class EconomyState
                     {
                         CompanyRow seller = _companies[sellers[s]];
                         var amount = new Quantity(take);
+                        bool government = buyers[b].Account.Kind == AccountKind.Treasury;
+                        if (government)
+                        {
+                            Money balance = _ledger.Balance(buyers[b].Account);
+                            if (PriceFor(price, amount) > balance) amount = new Quantity(checked((long)((Int128)balance.Milli * Quantity.Scale / price.Milli)));
+                        }
                         Money cost = PriceFor(price, amount);
                         if (cost > Money.Zero && seller.Account != buyers[b].Account)
                         {
                             _ledger.Move(seller.Account, buyers[b].Account, good, amount);
-                            _ledger.Transfer(buyers[b].Account, seller.Account, cost, TransferCategory.Purchase);
+                            _ledger.Transfer(buyers[b].Account, seller.Account, cost, government ? TransferCategory.GovernmentPurchase : TransferCategory.Purchase);
+                            if (government) market.GovBought[index] += amount;
                             seller.Sold += amount;
                             _companies[sellers[s]] = seller;
                             market.Volume[index] += amount;
@@ -365,5 +479,20 @@ internal sealed partial class EconomyState
         if (next < floor) return floor;
         if (next > ceiling) return ceiling;
         return next;
+    }
+}
+
+/// <summary>Which goods a treasury may buy.</summary>
+public static class EconomyProcurement
+{
+    public static int Mask(EconomicRules rules)
+    {
+        System.ArgumentNullException.ThrowIfNull(rules);
+        int mask = 0;
+        foreach (CohortKindDefinition kind in rules.CohortKinds)
+        {
+            foreach (int good in kind.NeedGoods) mask |= 1 << (good - 1);
+        }
+        return mask;
     }
 }

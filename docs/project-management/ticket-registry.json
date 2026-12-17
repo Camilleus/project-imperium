@@ -2921,7 +2921,7 @@
       "title": "Some seeds generate a non-contiguous country and new game creation throws",
       "featureId": "M1.B",
       "category": "H",
-      "status": "OPEN",
+      "status": "IN_PROGRESS",
       "readiness": "SPECIFIED",
       "priority": "P2",
       "objective": "WorldValidator rejects generated worlds in which a country is not contiguous (4 countries: seeds 1543, 1606, 3269, 5271, 6062, 6556 and 11 more of 20000; 5, 6 and 8 countries similar), so Simulation.Create throws for roughly 0.03 to 0.09 percent of seeds. A player must never see a failed new game.",
@@ -2940,7 +2940,12 @@
         "docs/implementation/TEON-0157_M1D_REPORT.md"
       ],
       "links": [],
-      "execution": null,
+      "execution": {
+        "actor": "claude-agent-teon0158-lw",
+        "mode": "agent",
+        "branch": "fix/teon-0045-h-territorial-contiguity",
+        "worktree": "/home/camilleus/projekty/project-imperium-gen"
+      },
       "history": [
         {
           "from": null,
@@ -2948,6 +2953,22 @@
           "at": "2026-12-17",
           "actor": "claude-agent-teon0157-m1d",
           "reason": "Ticket created.",
+          "evidence": []
+        },
+        {
+          "from": "OPEN",
+          "to": "READY",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Cause identified and reproduced; scope and acceptance are unambiguous (TEON-0158-LW).",
+          "evidence": []
+        },
+        {
+          "from": "READY",
+          "to": "IN_PROGRESS",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Claimed for isolated execution.",
           "evidence": []
         }
       ],

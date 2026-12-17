@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Imperium.Experiments</RootNamespace>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Imperium.Sim\Imperium.Sim.csproj" />
+    <ProjectReference Include="..\..\src\Imperium.Core\Imperium.Core.csproj" />
+  </ItemGroup>
+</Project>

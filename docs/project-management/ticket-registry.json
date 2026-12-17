@@ -3530,7 +3530,14 @@
       "createdOn": "2026-12-17",
       "updatedOn": "2026-12-17",
       "recordedOn": "2026-12-17",
-      "trigger": "A second AI policy exists or player sessions need AI opponents."
+      "trigger": "A second AI policy exists or player sessions need AI opponents.",
+      "notes": [
+        {
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0161-lw",
+          "text": "Implemented on feat/teon-0161-ai-opponents (stacked on PR #26): shared AIOrchestrator for player and spectator sessions, AIConfiguration persisted in save format 3 with v2 compatibility, 29 new host tests, headless --smoke-ai. Left OPEN/DEFERRED: it requires TEON-0050-W (PR #25) which is not DONE, so it cannot be claimed or moved to IN_REVIEW by the tool; acceptance by a reviewer other than the implementer is still pending."
+        }
+      ]
     }
   ]
 }

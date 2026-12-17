@@ -5,25 +5,36 @@ using Imperium.Api;
 
 namespace Imperium.Host.AI;
 
-/// <summary>One decision pass over every AI-governed country: what the policies decided and what went wrong.</summary>
+/// <summary>What the policies decided so far and how it went.</summary>
 public sealed record OrchestrationStats(long Passes, long Decisions, long Holds, long Submitted, long Accepted, long Rejected, long Faults, ImmutableDictionary<string, long> Rationales);
 
 /// <summary>A policy that threw. The pass continues without it; the fault is kept and counted, never swallowed.</summary>
-public sealed record AIFault(long Tick, ControllerId Controller, CountryId Country, string Message);
+public sealed record AIFault(long Tick, ControllerId Controller, CountryId Country, string Policy, string Message);
+
+/// <summary>An AI command the host refused. The command changed nothing.</summary>
+public sealed record AIRejection(long Tick, ControllerId Controller, CountryId Country, string Policy, Reject Reason);
 
 /// <summary>
-/// Drives the AI controllers of a host, one pass per tick, before that tick's Input phase. It is the only thing that asks policies to decide:
-/// every proposal is submitted through <see cref="ISimHost.Submit"/> like a human command (so it is validated, logged and replayed), controllers are visited in
-/// ascending id then country order, and a policy with nothing to do leaves the world running. Loading a save replays the logged commands and never calls a policy.
+/// Drives the AI of a host, one pass per tick before that tick's Input phase. It is the only code that asks policies to decide, for Player and Spectator sessions alike.
+/// <list type="bullet">
+/// <item>A country is eligible when an AI controller holds a Sovereign grant on it and no human controller does. Observers hold no grants and are never eligible; a human-ruled country is never evaluated.</item>
+/// <item>Eligibility is recomputed every pass, each country is evaluated at most once per tick, in ascending country then controller order.</item>
+/// <item>Every proposal goes through <see cref="ISimHost.Submit"/> like a human command: authorization, validation, request-ordered queue, command log. Rejections are recorded with country, policy and tick.</item>
+/// <item>Nothing runs while time is paused (only <see cref="Advance"/> decides), and loading or replaying a save never reaches this class.</item>
+/// </list>
 /// </summary>
 public sealed class AIOrchestrator
 {
     private readonly SimHost _host;
-    private readonly List<AIController> _controllers = new();
-    private readonly HashSet<long> _owned = new();
+    private readonly Func<ControllerId, CountryId, IAIDecisionPolicy>? _factory;
+    private readonly int _fixedInterval;
+    private readonly IComparer<(int Country, int Controller)> _order;
+    private readonly Dictionary<(int Controller, int Country), (AIController Controller, IAIDecisionPolicy Policy)> _cache = new();
+    private readonly Dictionary<long, (ControllerId Controller, CountryId Country, string Policy, long Tick)> _owned = new();
     private readonly List<AIFault> _faults = new();
+    private readonly List<AIRejection> _rejections = new();
     private readonly Dictionary<string, long> _rationales = new(StringComparer.Ordinal);
-    private readonly int _interval;
+    private AIConfiguration? _cachedFor;
     private long _passes;
     private long _decisions;
     private long _holds;
@@ -31,53 +42,94 @@ public sealed class AIOrchestrator
     private long _accepted;
     private long _rejected;
 
-    /// <param name="policyFactory">Builds the policy of one AI-governed country. Called once per country at construction.</param>
-    /// <param name="decisionIntervalTicks">Policies are asked on ticks divisible by this; 1 asks every tick.</param>
-    public AIOrchestrator(SimHost host, Func<ControllerId, CountryId, IAIDecisionPolicy> policyFactory, int decisionIntervalTicks = 1)
+    /// <summary>Follows the host's persisted <see cref="SimHost.AiConfiguration"/>, re-read every pass.</summary>
+    public AIOrchestrator(SimHost host, IComparer<(int Country, int Controller)>? order = null)
     {
         ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(policyFactory);
-        if (decisionIntervalTicks < 1) throw new ArgumentOutOfRangeException(nameof(decisionIntervalTicks));
         _host = host;
-        _interval = decisionIntervalTicks;
-        var aiControllers = new HashSet<int>();
-        foreach (ControllerView c in host.Server.Controllers)
-        {
-            if (c.Kind == ControllerKind.Ai) aiControllers.Add(c.Id.Value);
-        }
-        foreach (GrantView g in host.Server.Grants)
-        {
-            if (aiControllers.Contains(g.Controller.Value) && (g.Permissions & Permission.Sovereign) != 0)
-                _controllers.Add(new AIController(host, g.Controller, g.Country, policyFactory(g.Controller, g.Country)));
-        }
-        _controllers.Sort((a, b) => a.Controller.Value != b.Controller.Value ? a.Controller.Value.CompareTo(b.Controller.Value) : a.Country.Value.CompareTo(b.Country.Value));
+        _order = order ?? DefaultOrder.Instance;
     }
 
-    /// <summary>The default autonomy of M1: every AI-governed country runs the bounded adaptive tax policy.</summary>
+    /// <summary>Custom policies, for tests and experiments; ignores the host configuration.</summary>
+    public AIOrchestrator(SimHost host, Func<ControllerId, CountryId, IAIDecisionPolicy> policyFactory, int decisionIntervalTicks = 1)
+        : this(host)
+    {
+        ArgumentNullException.ThrowIfNull(policyFactory);
+        if (decisionIntervalTicks < 1) throw new ArgumentOutOfRangeException(nameof(decisionIntervalTicks));
+        _factory = policyFactory;
+        _fixedInterval = decisionIntervalTicks;
+    }
+
+    /// <summary>Every AI-governed country runs the default adaptive tax rule, whatever the host is configured with.</summary>
     public static AIOrchestrator WithAdaptiveTax(SimHost host, int decisionIntervalTicks = 1) =>
         new(host, (_, _) => new AdaptiveTaxPolicyAI(), decisionIntervalTicks);
 
-    public int ControllerCount => _controllers.Count;
-
     public IReadOnlyList<AIFault> Faults => _faults;
+
+    public IReadOnlyList<AIRejection> Rejections => _rejections;
+
+    /// <summary>Countries that would be evaluated now.</summary>
+    public int ControllerCount => Eligible().Count;
 
     public OrchestrationStats Stats => new(_passes, _decisions, _holds, _submitted, _accepted, _rejected, _faults.Count, _rationales.ToImmutableDictionary(StringComparer.Ordinal));
 
-    /// <summary>One pass at the host's current tick: asks each policy and submits what it proposes. Does not advance time.</summary>
+    private string PolicyName => _factory is not null ? "custom" : _host.AiConfiguration.PolicyId;
+
+    private List<(int Country, int Controller)> Eligible()
+    {
+        var humans = new HashSet<int>();
+        var ai = new HashSet<int>();
+        foreach (ControllerView c in _host.Server.Controllers)
+        {
+            if (c.Kind == ControllerKind.Human) humans.Add(c.Id.Value);
+            else if (c.Kind == ControllerKind.Ai) ai.Add(c.Id.Value);
+        }
+        var ruledByHuman = new HashSet<int>();
+        var candidates = new List<(int Country, int Controller)>();
+        foreach (GrantView g in _host.Server.Grants)
+        {
+            if ((g.Permissions & Permission.Sovereign) == 0) continue;
+            if (humans.Contains(g.Controller.Value)) ruledByHuman.Add(g.Country.Value);
+            else if (ai.Contains(g.Controller.Value)) candidates.Add((g.Country.Value, g.Controller.Value));
+        }
+        candidates.RemoveAll(c => ruledByHuman.Contains(c.Country));
+        candidates.Sort(_order);
+        var seen = new HashSet<int>();
+        candidates.RemoveAll(c => !seen.Add(c.Country));
+        return candidates;
+    }
+
+    /// <summary>One pass at the host's current tick. Does not advance time.</summary>
     public void Decide()
     {
-        if (_host.Tick % _interval != 0) return;
-        _passes++;
-        foreach (AIController controller in _controllers)
+        AIConfiguration config = _host.AiConfiguration;
+        int interval = _factory is not null ? _fixedInterval : config.DecisionIntervalTicks;
+        if (_factory is null && config.IsOff) return;
+        if (_host.Tick % interval != 0) return;
+        if (!ReferenceEquals(_cachedFor, config))
         {
+            _cache.Clear();
+            _cachedFor = config;
+        }
+        _passes++;
+        foreach ((int country, int controller) in Eligible())
+        {
+            var id = new ControllerId(controller);
+            var target = new CountryId(country);
+            if (!_cache.TryGetValue((controller, country), out (AIController Controller, IAIDecisionPolicy Policy) entry))
+            {
+                IAIDecisionPolicy policy = _factory is not null ? _factory(id, target) : config.CreatePolicy();
+                entry = (new AIController(_host, id, target, policy), policy);
+                _cache[(controller, country)] = entry;
+            }
             AIDecision decision;
             try
             {
-                decision = controller.Decide();
+                decision = entry.Controller.Decide();
             }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException)
             {
-                _faults.Add(new AIFault(_host.Tick, controller.Controller, controller.Country, e.Message));
+                _faults.Add(new AIFault(_host.Tick, id, target, PolicyName, e.Message));
                 continue;
             }
             _decisions++;
@@ -87,13 +139,13 @@ public sealed class AIOrchestrator
                 _holds++;
                 continue;
             }
-            _owned.Add(_host.Submit(command));
+            _owned[_host.Submit(command)] = (id, target, PolicyName, _host.Tick);
             _submitted++;
         }
     }
 
     /// <summary>
-    /// Runs <paramref name="ticks"/> ticks: a decision pass, then one tick, repeatedly. Results of commands that were not this orchestrator's are returned so the caller can still report them.
+    /// Runs <paramref name="ticks"/> ticks: a decision pass, then one tick, repeatedly. Results of commands that were not this orchestrator's are returned.
     /// The outcome depends only on the number of ticks, never on how a caller splits them.
     /// </summary>
     public IReadOnlyList<CommandResult> Advance(int ticks)
@@ -106,14 +158,26 @@ public sealed class AIOrchestrator
             _host.Advance(1);
             foreach (CommandResult r in _host.DrainResults())
             {
-                if (_owned.Remove(r.RequestId))
+                if (_owned.Remove(r.RequestId, out (ControllerId Controller, CountryId Country, string Policy, long Tick) who))
                 {
                     if (r.Reason == Reject.None) _accepted++;
-                    else _rejected++;
+                    else
+                    {
+                        _rejected++;
+                        _rejections.Add(new AIRejection(who.Tick, who.Controller, who.Country, who.Policy, r.Reason));
+                    }
                 }
                 else foreign.Add(r);
             }
         }
         return foreign;
+    }
+
+    private sealed class DefaultOrder : IComparer<(int Country, int Controller)>
+    {
+        public static readonly DefaultOrder Instance = new();
+
+        public int Compare((int Country, int Controller) x, (int Country, int Controller) y) =>
+            x.Country != y.Country ? x.Country.CompareTo(y.Country) : x.Controller.CompareTo(y.Controller);
     }
 }

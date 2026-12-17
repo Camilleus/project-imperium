@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using Imperium.Api;
+using Imperium.Host.AI;
 
 namespace Imperium.Host;
 
@@ -23,7 +24,9 @@ public sealed class SaveException : Exception
 /// </summary>
 public static class SaveGame
 {
-    public const int FormatVersion = 2;
+    /// <summary>Written version. Version 2 (no <c>ai</c> line) is still read: see <see cref="Load"/>.</summary>
+    public const int FormatVersion = 3;
+    private const int OldestReadable = 2;
     private const string Magic = "IMPERIUM-SAVE";
     private const long MaxTick = 360L * 200;
 
@@ -40,6 +43,7 @@ public static class SaveGame
         sb.Append("players ").Append(host.Options.Spectator ? "spectator" : host.Options.Players.IsDefaultOrEmpty ? "-" : string.Join(",", host.Options.Players.Select(p => p.Value.ToString(CultureInfo.InvariantCulture)))).Append('\n');
         sb.Append("tick ").Append(host.Tick.ToString(CultureInfo.InvariantCulture)).Append('\n');
         sb.Append("hash ").Append(world.StateHash.ToString("x16", CultureInfo.InvariantCulture)).Append('\n');
+        sb.Append("ai ").Append(host.AiConfiguration.Serialize()).Append('\n');
         var commandText = new StringBuilder();
         foreach (LoggedCommand entry in host.CommandLog.Concat(host.PendingCommands)) commandText.Append(Line(entry)).Append('\n');
         sb.Append(commandText);
@@ -52,8 +56,10 @@ public static class SaveGame
         ArgumentNullException.ThrowIfNull(text);
         string[] lines = text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n', StringSplitOptions.RemoveEmptyEntries);
         if (lines.Length < 8 || !lines[0].StartsWith(Magic + " ", StringComparison.Ordinal)) throw new SaveException("This is not an Imperium save file.");
-        if (!int.TryParse(lines[0][(Magic.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out int version) || version != FormatVersion)
-            throw new SaveException($"Unsupported save format version '{lines[0][(Magic.Length + 1)..]}'; this build reads version {FormatVersion}.");
+        if (!int.TryParse(lines[0][(Magic.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out int version) || version < OldestReadable || version > FormatVersion)
+            throw new SaveException($"Unsupported save format version '{lines[0][(Magic.Length + 1)..]}'; this build reads versions {OldestReadable} to {FormatVersion}.");
+        int first = version >= 3 ? 8 : 7;
+        if (lines.Length < first + 1) throw new SaveException("The save is truncated.");
         if (!lines[^1].StartsWith("end ", StringComparison.Ordinal)) throw new SaveException("The save is truncated.");
 
         try
@@ -70,9 +76,24 @@ public static class SaveGame
             ulong hash = ulong.Parse(Fields(lines[6], "hash", 1)[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             if (tick > MaxTick) throw new SaveException("The save claims an implausible game age.");
             var recorded = new StringBuilder();
-            for (int i = 7; i < lines.Length - 1; i++) recorded.Append(lines[i]).Append('\n');
+            for (int i = first; i < lines.Length - 1; i++) recorded.Append(lines[i]).Append('\n');
             if (Checksum(recorded.ToString()) != ulong.Parse(Fields(lines[^1], "end", 1)[0], NumberStyles.HexNumber, CultureInfo.InvariantCulture))
                 throw new SaveException("The save is corrupted: the command list does not match its checksum.");
+
+            AIConfiguration configuration;
+            if (version >= 3)
+            {
+                if (!lines[7].StartsWith("ai ", StringComparison.Ordinal)) throw new SaveException("The save has no AI configuration line.");
+                try
+                {
+                    configuration = AIConfiguration.Parse(lines[7][3..]);
+                }
+                catch (AIConfigurationException e)
+                {
+                    throw new SaveException("The save cannot be loaded: " + e.Message);
+                }
+            }
+            else configuration = spectator ? AIConfiguration.AdaptiveTax() : AIConfiguration.Off;
 
             var host = new SimHost(new NewWorldOptions(seed, countries, players, world[2]) { Spectator = spectator });
             WorldIdentityView identity = host.Server.World.Identity;
@@ -81,7 +102,7 @@ public static class SaveGame
                 || identity.ManifestHash != ulong.Parse(world[4], NumberStyles.HexNumber, CultureInfo.InvariantCulture))
                 throw new SaveException("The save was made with different game content (world, ruleset or rule values) and cannot be loaded by this build.");
 
-            for (int i = 7; i < lines.Length - 1; i++)
+            for (int i = first; i < lines.Length - 1; i++)
             {
                 LoggedCommand entry = ParseCommand(lines[i]);
                 if (entry.Tick < host.Tick || entry.Tick > tick) throw new SaveException("The save lists a command out of order.");
@@ -92,6 +113,7 @@ public static class SaveGame
             if (host.Tick != tick || host.Server.World.StateHash != hash)
                 throw new SaveException("The save is corrupted or was made by a build with different rules: the replayed state does not match the recorded state.");
             host.DrainResults();
+            host.SetAiConfiguration(configuration);
             return host;
         }
         catch (Exception e) when (e is FormatException or OverflowException or ArgumentException or InvalidOperationException)

@@ -12,9 +12,10 @@ public partial class MainMenu : Control
     private OptionButton _country = null!;
 
     private OptionButton _mode = null!;
+    private CheckBox _ai = null!;
 
-    /// <summary>Seed, country to rule (ignored when spectating), and whether to spectate.</summary>
-    public event Action<ulong, int, bool>? NewGameRequested;
+    /// <summary>Seed, country to rule (ignored when spectating), whether to spectate, whether the AI governs the other countries (ignored when spectating).</summary>
+    public event Action<ulong, int, bool, bool>? NewGameRequested;
 
     public override void _Ready()
     {
@@ -48,7 +49,9 @@ public partial class MainMenu : Control
         _country = new OptionButton { CustomMinimumSize = new Vector2(0, 36) };
         for (int i = 1; i <= 4; i++) _country.AddItem("Country " + i);
         box.AddChild(_country);
-        box.AddChild(Styled(new Label { Text = "In play mode the other three countries hold their starting policy; spectators watch the AI tax rule on all four." }, 12, new Color(Palette.Parchment, 0.7f)));
+        _ai = new CheckBox { Text = "AI governs the other countries", ButtonPressed = true };
+        box.AddChild(_ai);
+        box.AddChild(Styled(new Label { Text = "The AI only sets the wage tax; it has no other decisions yet. Switch it off and the other countries keep their starting policy." }, 12, new Color(Palette.Parchment, 0.7f)));
         _error = Styled(new Label(), 13, new Color(0.9f, 0.45f, 0.4f));
         box.AddChild(_error);
 
@@ -68,7 +71,7 @@ public partial class MainMenu : Control
             _error.Text = "The seed must be a whole number, 0 or more.";
             return;
         }
-        NewGameRequested?.Invoke(seed, _country.Selected + 1, _mode.Selected == 1);
+        NewGameRequested?.Invoke(seed, _country.Selected + 1, _mode.Selected == 1, _ai.ButtonPressed);
     }
 
     private static Label Styled(Label label, int size, Color color)

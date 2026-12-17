@@ -41,12 +41,25 @@ public sealed class SimHost : ISimHost
         _identity = new WorldIdentityView(id.WorldKey, id.ScenarioKey, id.RulesetKey, id.RulesetVersion, id.ManifestHash);
         _statics = WorldStatics.From(_sim.World());
         _history = new HistoryBrowser(_sim);
+        AiConfiguration = options.Spectator ? AI.AIConfiguration.AdaptiveTax() : AI.AIConfiguration.Off;
         Server = BuildServer();
     }
 
     public NewWorldOptions Options { get; }
 
     public long Tick => _sim.Tick;
+
+    /// <summary>
+    /// What the AI will do from the next tick on. Host-side only: it is saved with the game but is not simulation state and not in the state hash, because
+    /// the decisions it produced are already in the command log. Defaults to the adaptive tax rule for spectator worlds and to off for player worlds.
+    /// </summary>
+    public AI.AIConfiguration AiConfiguration { get; private set; }
+
+    public void SetAiConfiguration(AI.AIConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        AiConfiguration = configuration;
+    }
 
     /// <summary>The Observer controller of a spectator session, or null in a player session. It holds no grants; the host refuses its commands through ordinary authorization.</summary>
     public ControllerId? ObserverController

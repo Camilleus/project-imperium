@@ -64,3 +64,17 @@ An *expansion* to a world is a content package with a `requires` on a ruleset ve
 ## 6. Out of scope
 
 Mod loading/sandboxing, package download, signature verification, cross-ruleset conversion. Not needed until after M1.
+
+
+## Save format 3: AI configuration (TEON-0161)
+
+`IMPERIUM-SAVE 3` adds one line after `hash`: `ai off` or `ai adaptive-tax 1 interval=1 cooldown=30 high=800 low=650 max=2000 min=500 reserve=3 step=250` (policy, policy version, then sorted `key=value` fields). It is host configuration for future decisions; it is not in the state hash, and loading never runs a policy because every past decision is already a command in the log.
+
+| Save | Reads as |
+|---|---|
+| v3 | the `ai` line, validated; unknown policy, unsupported policy version, wrong parameter set or bad values: load refused with the reason |
+| v2 player save | AI `off` (no AI ran) |
+| v2 spectator save | default adaptive tax (the AI that ran in spectator builds) |
+| v1, v4 or later | refused |
+
+Spectator sessions are stored as `players spectator` (TEON-0160). Older builds refuse v3.

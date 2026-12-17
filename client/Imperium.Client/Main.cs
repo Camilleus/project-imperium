@@ -4,6 +4,7 @@ using System.Globalization;
 using Godot;
 using Imperium.Api;
 using Imperium.Client.Logic;
+using System.Linq;
 using Imperium.Host;
 
 namespace Imperium.Client;
@@ -31,6 +32,12 @@ public partial class Main : Node
         AddChild(_bridge);
         GetWindow().Title = "Imperium";
         GetWindow().MinSize = new Vector2I(1000, 640);
+
+        if (Array.IndexOf(args, "--smoke-ai") >= 0)
+        {
+            _ = PlayerAiSmokeAsync();
+            return;
+        }
 
         if (Array.IndexOf(args, "--smoke-spectator") >= 0)
         {
@@ -90,6 +97,44 @@ public partial class Main : Node
     }
 
     /// <summary>
+    /// Player session with AI opponents through the real bridge: the human rules country 3, the others are AI; 61 ticks; the AI changes taxes of at least one of them and leaves the human's alone;
+    /// save, load (no decisions may happen), 61 more ticks, and the result must equal a twin that never saved. Prints one <c>IMPERIUM_AI_SMOKE</c> line and quits.
+    /// </summary>
+    private async System.Threading.Tasks.Task PlayerAiSmokeAsync()
+    {
+        WorldScreen world = StartGame(42, 3, false, true);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        WorldSnapshot start = _bridge.Snapshot;
+        bool setup = !_bridge.Spectator && start.Countries[2].Control == ControlRelation.Self && start.Countries[0].Control == ControlRelation.Ai && start.Countries[1].Control == ControlRelation.Ai && start.Countries[3].Control == ControlRelation.Ai;
+        string config = _bridge.AiConfigurationText;
+
+        _bridge.Step(61);
+        WorldSnapshot a = _bridge.Snapshot;
+        bool aiActed = _bridge.DecisionLog.Count > 0 && (a.Countries[0].TaxBasisPoints != 1000 || a.Countries[1].TaxBasisPoints != 1000 || a.Countries[3].TaxBasisPoints != 1000);
+        bool humanUntouched = a.Countries[2].TaxBasisPoints == 1000 && _bridge.DecisionLog.All(e => e.Command is not ControllerCommand c || c.Issuer.Value != _bridge.Player.Value);
+
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "imperium-ai-smoke.save");
+        _bridge.Save(path);
+        int logBefore = _bridge.DecisionLog.Count;
+        _bridge.Load(path);
+        System.IO.File.Delete(path);
+        bool loadQuiet = _bridge.DecisionLog.Count == logBefore && _bridge.Snapshot.Tick == a.Tick && _bridge.Snapshot.StateHash == a.StateHash && _bridge.AiConfigurationText == config;
+        _bridge.Step(61);
+        WorldSnapshot b = _bridge.Snapshot;
+
+        var twin = new HostBridge();
+        twin.StartNewGame(42, 4, 3, true);
+        twin.Step(122);
+        bool continued = twin.Snapshot.Tick == b.Tick && twin.Snapshot.StateHash == b.StateHash && _bridge.DecisionLog.Count > logBefore - 1;
+        twin.Free();
+
+        bool ok = setup && aiActed && humanUntouched && loadQuiet && continued;
+        GD.Print($"IMPERIUM_AI_SMOKE {(ok ? "OK" : "FAIL")} setup={setup} aiActed={aiActed} humanUntouched={humanUntouched} loadQuiet={loadQuiet} continued={continued} ticks={b.Tick} commands={_bridge.DecisionLog.Count} ai=\"{config}\"");
+        _ = world;
+        GetTree().Quit(ok ? 0 : 1);
+    }
+
+    /// <summary>
     /// Drives a spectator session through the real screen: runs the clock at speed 5, pauses, switches the watched country, tries to command a country (the host must refuse),
     /// browses the past and returns to the present, and checks none of that changed the world. Prints one <c>IMPERIUM_SPECTATOR_SMOKE</c> line and quits.
     /// </summary>
@@ -135,14 +180,14 @@ public partial class Main : Node
     {
         Swap(null);
         var menu = new MainMenu();
-        menu.NewGameRequested += (seed, country, spectator) => StartGame(seed, country, spectator);
+        menu.NewGameRequested += (seed, country, spectator, ai) => StartGame(seed, country, spectator, ai);
         Swap(menu);
     }
 
-    private WorldScreen StartGame(ulong seed, int country = 1, bool spectator = false)
+    private WorldScreen StartGame(ulong seed, int country = 1, bool spectator = false, bool ai = true)
     {
         if (spectator) _bridge.StartSpectatorGame(seed, 4);
-        else _bridge.StartNewGame(seed, 4, country);
+        else _bridge.StartNewGame(seed, 4, country, ai);
         var world = new WorldScreen(_bridge);
         world.MenuRequested += ShowMenu;
         Swap(world);

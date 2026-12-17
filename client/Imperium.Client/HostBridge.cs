@@ -41,6 +41,9 @@ public partial class HostBridge : Node
 
     public Imperium.Host.AI.OrchestrationStats? AiStats => _ai?.Stats;
 
+    /// <summary>The saved AI configuration in effect, for display and tests.</summary>
+    public string AiConfigurationText => _authoritative?.AiConfiguration.Serialize() ?? "none";
+
     /// <summary>Applied commands, oldest first: in a spectator session these are the AI's decisions.</summary>
     public IReadOnlyList<LoggedCommand> DecisionLog => _authoritative?.CommandLog ?? Array.Empty<LoggedCommand>();
 
@@ -74,24 +77,16 @@ public partial class HostBridge : Node
         _authoritative = host;
         Spectator = host.ObserverController is not null;
         Player = host.ObserverController ?? new ControllerId(1);
-        _ai = Spectator ? Imperium.Host.AI.AIOrchestrator.WithAdaptiveTax(host) : null;
+        _ai = new Imperium.Host.AI.AIOrchestrator(host);
     }
 
-    public void StartNewGame(ulong seed, int countries = 4, int playerCountry = 1)
+    /// <param name="aiOpponents">Run the adaptive tax AI for every other country. Off keeps them at their starting policy.</param>
+    public void StartNewGame(ulong seed, int countries = 4, int playerCountry = 1, bool aiOpponents = true)
     {
         var host = new SimHost(new NewWorldOptions(seed, countries, ImmutableArray.Create(Player)));
         PlayerCountry = new CountryId(playerCountry);
-        if (playerCountry != 1)
-        {
-            host.SubmitSystem(new RevokeControl(Player, new CountryId(1)));
-            foreach (GrantView grant in host.Server.Grants)
-            {
-                if (grant.Country == PlayerCountry) host.SubmitSystem(new RevokeControl(grant.Controller, PlayerCountry));
-            }
-            host.SubmitSystem(new GrantControl(Player, PlayerCountry, Permission.Sovereign));
-            host.Advance(1);
-            host.DrainResults();
-        }
+        if (playerCountry != 1) PlayerSetup.ChooseCountry(host, Player, PlayerCountry);
+        if (aiOpponents) host.SetAiConfiguration(Imperium.Host.AI.AIConfiguration.AdaptiveTax());
         Adopt(host);
         Clock.Pause();
         SnapshotChanged?.Invoke(_host!.SnapshotFor(Player));
@@ -142,7 +137,7 @@ public partial class HostBridge : Node
                 if (_ai.Faults.Count > faults)
                 {
                     Clock.Pause();
-                    Faulted?.Invoke("AI fault at tick " + _ai.Faults[^1].Tick + ": " + _ai.Faults[^1].Message);
+                    Faulted?.Invoke($"AI fault at tick {_ai.Faults[^1].Tick}, country {_ai.Faults[^1].Country.Value}, policy {_ai.Faults[^1].Policy}: {_ai.Faults[^1].Message}");
                 }
             }
             else

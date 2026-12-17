@@ -21,7 +21,11 @@ public abstract record SimInput;
 /// <summary>Issued by a registered controller; authorized against that controller's grants.</summary>
 public abstract record SimCommand(int Issuer) : SimInput;
 
+/// <summary>Tax withheld from wages, in basis points of each wage payment.</summary>
 public sealed record SetTaxRateCommand(int Issuer, int CountryId, int BasisPoints) : SimCommand(Issuer);
+
+/// <summary>Share of the treasury paid out to the country's households every month, in permille.</summary>
+public sealed record SetPublicSpendingCommand(int Issuer, int CountryId, int Permille) : SimCommand(Issuer);
 
 /// <summary>Issued only by the authoritative host; has no issuer and bypasses grants, never rule validation.</summary>
 public abstract record SimSystemCommand : SimInput;

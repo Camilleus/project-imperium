@@ -25,6 +25,80 @@ public sealed record RecipeDefinition(
     Quantity LabourPerBatch,
     int DepositGood);
 
+/// <summary>How firms hire and how much of a population can work. Hiring follows unsold stock: a firm with little stock hires, one with a glut fires.</summary>
+public sealed record LabourRules(int WorkforcePermille, int LowCoverDays, int HighCoverDays, int JobStepPermille, int SalesSmoothingDays, int WageSharePermille = 700)
+{
+    public static LabourRules Default { get; } = new(600, 5, 20, 30, 16, 700);
+
+    internal void Validate()
+    {
+        if (WorkforcePermille is < 1 or > 1000 || LowCoverDays < 0 || HighCoverDays <= LowCoverDays || JobStepPermille is < 1 or > 1000 || SalesSmoothingDays < 1 || WageSharePermille is < 1 or > 1000)
+            throw new ArgumentException("Labour rules are invalid");
+    }
+
+    internal void AddTo(ref StateHasher hasher)
+    {
+        hasher.Add(WorkforcePermille);
+        hasher.Add(LowCoverDays);
+        hasher.Add(HighCoverDays);
+        hasher.Add(JobStepPermille);
+        hasher.Add(SalesSmoothingDays);
+        hasher.Add(WageSharePermille);
+    }
+}
+
+/// <summary>Monthly aggregate demography. Rates are per year in permille; satisfaction is 0..1000.</summary>
+public sealed record DemographyRules(int BirthPermillePerYear, int DeathPermillePerYear, int StarvationDeathPermillePerYear, int SatisfactionSmoothingPermille, int BirthSatisfactionThresholdPermille)
+{
+    public static DemographyRules Default { get; } = new(45, 30, 80, 100, 600);
+
+    internal void Validate()
+    {
+        if (BirthPermillePerYear is < 0 or > 1000 || DeathPermillePerYear is < 0 or > 1000 || StarvationDeathPermillePerYear is < 0 or > 1000
+            || SatisfactionSmoothingPermille is < 1 or > 1000 || BirthSatisfactionThresholdPermille is < 1 or > 1000)
+            throw new ArgumentException("Demography rules are invalid");
+    }
+
+    internal void AddTo(ref StateHasher hasher)
+    {
+        hasher.Add(BirthPermillePerYear);
+        hasher.Add(DeathPermillePerYear);
+        hasher.Add(StarvationDeathPermillePerYear);
+        hasher.Add(SatisfactionSmoothingPermille);
+        hasher.Add(BirthSatisfactionThresholdPermille);
+    }
+}
+
+/// <summary>How equity in companies is first assigned. Ownership is a ledger-independent fact; social class never implies it.</summary>
+public enum InitialOwnership
+{
+    /// <summary>No private stakes exist; all equity is held by the treasury of the company's country.</summary>
+    StateHeld = 0,
+
+    /// <summary>Each company is wholly held by the cohort of <see cref="OwnershipRules.OwnerCohortKind"/> in its settlement.</summary>
+    CohortOfKind = 1,
+}
+
+/// <summary>Ownership allocation and dividend policy. Dividends follow ownership shares only.</summary>
+public sealed record OwnershipRules(InitialOwnership Initial, int OwnerCohortKind, int ReserveDays, int PayoutPermille)
+{
+    public static OwnershipRules Default { get; } = new(InitialOwnership.StateHeld, 0, 5, 1000);
+
+    internal void Validate(int cohortKinds)
+    {
+        if (!Enum.IsDefined(Initial) || ReserveDays < 0 || PayoutPermille is < 0 or > 1000) throw new ArgumentException("Ownership rules are invalid");
+        if (Initial == InitialOwnership.CohortOfKind && (OwnerCohortKind < 0 || OwnerCohortKind >= cohortKinds)) throw new ArgumentException("Ownership cohort kind is unknown");
+    }
+
+    internal void AddTo(ref StateHasher hasher)
+    {
+        hasher.Add((int)Initial);
+        hasher.Add(OwnerCohortKind);
+        hasher.Add(ReserveDays);
+        hasher.Add(PayoutPermille);
+    }
+}
+
 /// <summary>
 /// Simulation-affecting economy content and parameters. This is intentionally a concrete content table, not a plugin or scripting API.
 /// </summary>
@@ -33,7 +107,7 @@ public sealed record EconomicRules(
     ImmutableArray<CohortKindDefinition> CohortKinds,
     ImmutableArray<RecipeDefinition> Recipes,
     Money CompanyInitialCash,
-    Money WagePerWorker,
+    Money WagePerWorker, // minimum daily wage; actual wages follow the value a worker adds
     Quantity ConsumptionPerPerson,
     Quantity RawInitialStockPerRichness,
     Quantity RawCapacityPerRichness,
@@ -43,6 +117,18 @@ public sealed record EconomicRules(
     int PriceFloorPermille,
     int PriceCeilingPermille)
 {
+    /// <summary>A good is in balance when stock covers this many days of demand; prices rise below it and fall above it.</summary>
+    public int PriceTargetCoverDays { get; init; } = 10;
+
+    /// <summary>Processing capacity of each recipe firm, as jobs per thousand people in its country.</summary>
+    public int ProcessorJobsPermille { get; init; } = 90;
+
+    public LabourRules Labour { get; init; } = LabourRules.Default;
+
+    public DemographyRules Demography { get; init; } = DemographyRules.Default;
+
+    public OwnershipRules Ownership { get; init; } = OwnershipRules.Default;
+
     public void Validate(WorldInfo world)
     {
         ArgumentNullException.ThrowIfNull(world);
@@ -101,6 +187,11 @@ public sealed record EconomicRules(
             throw new ArgumentException("Economy seeding parameters are invalid", nameof(CompanyInitialCash));
         if (PriceStepPermille <= 0 || PriceChangeLimitPermille <= 0 || PriceFloorPermille <= 0 || PriceCeilingPermille < PriceFloorPermille)
             throw new ArgumentException("Economy price parameters are invalid", nameof(PriceStepPermille));
+        if (PriceTargetCoverDays < 1) throw new ArgumentException("PriceTargetCoverDays must be positive", nameof(PriceTargetCoverDays));
+        if (ProcessorJobsPermille < 0) throw new ArgumentException("ProcessorJobsPermille must not be negative", nameof(ProcessorJobsPermille));
+        Labour.Validate();
+        Demography.Validate();
+        Ownership.Validate(CohortKinds.Length);
     }
 
     internal void AddTo(ref StateHasher hasher)
@@ -149,6 +240,11 @@ public sealed record EconomicRules(
         hasher.Add(PriceChangeLimitPermille);
         hasher.Add(PriceFloorPermille);
         hasher.Add(PriceCeilingPermille);
+        hasher.Add(PriceTargetCoverDays);
+        hasher.Add(ProcessorJobsPermille);
+        Labour.AddTo(ref hasher);
+        Demography.AddTo(ref hasher);
+        Ownership.AddTo(ref hasher);
     }
 
     private static void ValidateGoodList(ImmutableArray<int> goods, int count, string label)
@@ -198,6 +294,6 @@ public static class HistoricalRuleset
             new RecipeDefinition(4, "recipe.tools", ImmutableArray.Create(new RecipeInput(Goods.Iron, Quantity.FromUnits(1)), new RecipeInput(Goods.Wood, Quantity.FromUnits(1))), Goods.Tools, Quantity.FromUnits(1), Quantity.FromUnits(1), 0),
             new RecipeDefinition(5, "recipe.furniture", ImmutableArray.Create(new RecipeInput(Goods.Wood, Quantity.FromUnits(1)), new RecipeInput(Goods.Cloth, Quantity.FromUnits(1))), Goods.Furniture, Quantity.FromUnits(1), Quantity.FromUnits(1), 0),
             new RecipeDefinition(6, "recipe.wine", ImmutableArray.Create(new RecipeInput(Goods.Grain, Quantity.FromUnits(1))), Goods.Wine, Quantity.FromUnits(1), Quantity.FromUnits(1), 0));
-        return new EconomicRules(goods, cohorts, recipes, Money.FromUnits(100), Money.FromUnits(1), Quantity.FromUnits(1), Quantity.FromUnits(20), Quantity.FromUnits(30), 2, 50, 100, 250, 4000);
+        return new EconomicRules(goods, cohorts, recipes, Money.FromUnits(100), new Money(100), new Quantity(60), Quantity.FromUnits(20), Quantity.FromUnits(50), 40, 50, 100, 250, 4000);
     }
 }

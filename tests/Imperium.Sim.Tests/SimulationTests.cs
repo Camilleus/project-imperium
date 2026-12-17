@@ -62,16 +62,16 @@ public class SimulationTests
     }
 
     [Fact]
-    public void RunTick_AccruesTaxIntoTreasuryDaily()
+    public void RunTick_WithholdsTaxFromWagesWithoutIssuance()
     {
-        Simulation sim = Create(3, 2, 1);
-        CountryInfo before = sim.Countries()[0];
-        Run(sim);
-        CountryInfo after = sim.Countries()[0];
-        Money gained = after.Treasury - before.Treasury;
-        Assert.True(gained > Money.Zero);
-        Run(sim);
-        Assert.Equal(gained, sim.Countries()[0].Treasury - after.Treasury);
+        Simulation untaxed = Create(3, 2, 1);
+        Simulation taxed = Create(3, 2, 1);
+        Run(untaxed, new SetTaxRateCommand(1, 1, 0));
+        Run(taxed, new SetTaxRateCommand(1, 1, 2000));
+        Assert.Equal(Money.Zero, untaxed.EconomyFlows.Countries[0].Tax);
+        Assert.True(taxed.EconomyFlows.Countries[0].Tax > Money.Zero);
+        Assert.Equal(untaxed.Audit.Minted, taxed.Audit.Minted);
+        Assert.Empty(taxed.Audit.Violations);
     }
 
     [Fact]

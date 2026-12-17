@@ -13,7 +13,7 @@ namespace Imperium.Sim;
 
 /// <summary>
 /// The simulation. State is private; it changes only through <see cref="RunTick"/>, whose Input phase applies validated commands.
-/// Tick order: Input (commands) -> Economy (daily tax accrual) -> PostTick (advance calendar).
+/// Tick order: Input (commands) -> Production and wages (taxed) -> Markets and consumption -> monthly (dividends, public spending, demography) -> PostTick (advance calendar).
 /// </summary>
 public sealed class Simulation
 {
@@ -82,7 +82,7 @@ public sealed class Simulation
             {
                 Name = "Country " + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
                 TaxBasisPoints = ruleset.Rules.InitialTaxBasisPoints,
-                TaxBase = Money.FromUnits(1000 + rng.NextInt(1000)),
+                SpendingPermille = ruleset.Rules.InitialSpendingPermille,
             };
             Id<Country> countryId = sim._countries.Add(in row);
             var treasury = new AccountRef(AccountKind.Treasury, countryId.Value);
@@ -124,7 +124,7 @@ public sealed class Simulation
         foreach (Id<Country> id in _countries.AliveIds())
         {
             ref CountryRow row = ref _countries.Get(id);
-            builder.Add(new CountryInfo(id.Value, row.Name, row.TaxBasisPoints, _ledger.Balance(new AccountRef(AccountKind.Treasury, id.Value))));
+            builder.Add(new CountryInfo(id.Value, row.Name, row.TaxBasisPoints, _ledger.Balance(new AccountRef(AccountKind.Treasury, id.Value)), row.SpendingPermille));
         }
         return builder.MoveToImmutable();
     }
@@ -151,6 +151,15 @@ public sealed class Simulation
                 if (FindController(set.Issuer) < 0) return SimReject.UnknownController;
                 if (!HasPermission(set.Issuer, set.CountryId, Permissions.Sovereign)) return SimReject.NotAuthorized;
                 if (set.BasisPoints < 0 || set.BasisPoints > _ruleset.Rules.MaxTaxBasisPoints) return SimReject.OutOfRange;
+                return SimReject.None;
+            }
+            case SetPublicSpendingCommand spend:
+            {
+                var id = new Id<Country>(spend.CountryId);
+                if (!_countries.IsAlive(id)) return SimReject.UnknownTarget;
+                if (FindController(spend.Issuer) < 0) return SimReject.UnknownController;
+                if (!HasPermission(spend.Issuer, spend.CountryId, Permissions.Sovereign)) return SimReject.NotAuthorized;
+                if (spend.Permille < 0 || spend.Permille > 1000) return SimReject.OutOfRange;
                 return SimReject.None;
             }
             case RegisterControllerCommand reg:
@@ -181,15 +190,18 @@ public sealed class Simulation
         }
 
         EconomyState economy = _economy ?? throw new InvalidOperationException("Economy has not been seeded");
-        economy.RunProduction();
-        economy.RunMarketsAndConsumption();
-
+        int[] taxes = new int[_countries.Count + 1];
+        int[] spending = new int[_countries.Count + 1];
         foreach (Id<Country> id in _countries.AliveIds())
         {
             ref CountryRow row = ref _countries.Get(id);
-            Money tax = row.TaxBase.MulRatio(row.TaxBasisPoints, 10_000);
-            if (tax > Money.Zero) _ledger.Mint(new AccountRef(AccountKind.Treasury, id.Value), tax, MintCategory.TaxPlaceholder);
+            taxes[id.Value] = row.TaxBasisPoints;
+            spending[id.Value] = row.SpendingPermille;
         }
+        economy.RunProduction(taxes);
+        economy.RunMarketsAndConsumption();
+        economy.RunCirculation(spending);
+        if ((_tick + 1) % GameDate.DaysPerMonth == 0) economy.RunMonthly();
 
         _tick = checked(_tick + 1);
         return outcomes;
@@ -221,7 +233,7 @@ public sealed class Simulation
             ref CountryRow row = ref _countries.Get(id);
             hasher.Add(id.Value);
             hasher.Add(row.TaxBasisPoints);
-            hasher.Add(row.TaxBase);
+            hasher.Add(row.SpendingPermille);
         }
         _ledger.AddTo(ref hasher);
         (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).AddTo(ref hasher);
@@ -279,6 +291,9 @@ public sealed class Simulation
                 break;
             case SetTaxRateCommand set:
                 _countries.Get(new Id<Country>(set.CountryId)).TaxBasisPoints = set.BasisPoints;
+                break;
+            case SetPublicSpendingCommand spend:
+                _countries.Get(new Id<Country>(spend.CountryId)).SpendingPermille = spend.Permille;
                 break;
             default:
                 throw new InvalidOperationException("Unvalidated command reached Apply");

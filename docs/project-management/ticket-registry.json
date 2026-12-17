@@ -2921,7 +2921,7 @@
       "title": "Some seeds generate a non-contiguous country and new game creation throws",
       "featureId": "M1.B",
       "category": "H",
-      "status": "IN_PROGRESS",
+      "status": "IN_REVIEW",
       "readiness": "SPECIFIED",
       "priority": "P2",
       "objective": "WorldValidator rejects generated worlds in which a country is not contiguous (4 countries: seeds 1543, 1606, 3269, 5271, 6062, 6556 and 11 more of 20000; 5, 6 and 8 countries similar), so Simulation.Create throws for roughly 0.03 to 0.09 percent of seeds. A player must never see a failed new game.",
@@ -2939,7 +2939,13 @@
       "sources": [
         "docs/implementation/TEON-0157_M1D_REPORT.md"
       ],
-      "links": [],
+      "links": [
+        {
+          "label": "PR under review",
+          "url": "https://github.com/Camilleus/project-imperium/pull/23",
+          "sha": "fc1ef3aa901372961d495467c5549c33654d909b"
+        }
+      ],
       "execution": {
         "actor": "claude-agent-teon0158-lw",
         "mode": "agent",
@@ -2969,6 +2975,192 @@
           "at": "2026-12-17",
           "actor": "claude-agent-teon0158-lw",
           "reason": "Claimed for isolated execution.",
+          "evidence": []
+        },
+        {
+          "from": "IN_PROGRESS",
+          "to": "IN_REVIEW",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Fix implemented and verified; independent acceptance needed from an actor other than the author.",
+          "evidence": [
+            "CI green on the code head (build-test x3 OS, probe-compare, client-smoke, ticket-registry): https://github.com/Camilleus/project-imperium/actions/runs/50056096437",
+            "140000 worlds (seeds 1..20000 x 2..8 countries) and 65000 more over 1..24 countries: 0 validator errors; WorldContiguityTests (8)"
+          ]
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0046-W",
+      "title": "Economy indicators with ledger-tied definitions in Sim and API",
+      "featureId": "M1.E",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "One employment figure and one needs figure mislead; the economy view reports nine separately defined indicators that each follow from a ledger or state quantity.",
+      "scope": [
+        "Define and expose: employed share of workforce, active share, utilisation of demandable capacity, labour demand (targets), unfilled labour demand, unemployment, idle capacity, output per worker, output per active worker.",
+        "Add staple fill and value-weighted fill beside the unweighted needs mean, each labelled."
+      ],
+      "outOfScope": [
+        "Any change to simulation state, prices, wages or consumption."
+      ],
+      "acceptanceCriteria": [
+        "A test per indicator ties its value to ledger or state quantities on at least 3 seeds.",
+        "Capacity utilisation excludes capacity of goods nobody can demand, and the definition is shown in the UI text.",
+        "The state hash is unchanged by this ticket."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0158_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0047-W",
+      "title": "Staple viability rule in world generation and validator",
+      "featureId": "M1.C6",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P2",
+      "objective": "Replace presence-only GuaranteedDeposits with a minimum staple capacity ratio at start population, capped in altered provinces, so geography keeps its variance.",
+      "scope": [
+        "One shared definition used by generator and validator; terrain-aware placement; diversity test against the unaltered map."
+      ],
+      "outOfScope": [
+        "Trade, substitution, any change to base consumption."
+      ],
+      "acceptanceCriteria": [
+        "Deterministic over at least 20000 seeds for 2 to 8 countries with zero validator errors.",
+        "Share of countries whose staple endowment stays within tolerance of the unaltered map is reported and above the owner-approved floor."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0035-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        },
+        {
+          "taskId": "TEON-0038-D",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0158_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0048-W",
+      "title": "Production per worker as an explicit ruleset parameter",
+      "featureId": "M1.C6",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "NEEDS_DEFINITION",
+      "priority": "P2",
+      "objective": "Output per worker-day is a hard-coded 1 unit; the intended productivity is a design choice that must be a stated, hashed ruleset parameter before calibration.",
+      "scope": [
+        "Add the parameter with default equal to current behaviour, include it in the ruleset hash and structural-labour diagnostics, document the hash change."
+      ],
+      "outOfScope": [
+        "Choosing a different default value (owner decision under TEON-0038-D)."
+      ],
+      "acceptanceCriteria": [
+        "Default value reproduces the current state hash and baseline results bit for bit apart from the documented ruleset hash change.",
+        "Experiment harness and diagnostics scale with the parameter."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0038-D",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0158_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0049-LW",
+      "title": "Ticket tool: allow DONE to IN_REVIEW to return work for independent acceptance",
+      "featureId": "OPS.TICKETS",
+      "category": "LW",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P3",
+      "objective": "TEON-0010-W to TEON-0012-W are DONE on author notes only; the tool permits DONE to OPEN but not back to IN_REVIEW, so the true state cannot be recorded without discarding the review stage.",
+      "scope": [
+        "Allow DONE to IN_REVIEW with a required reason and preserved completion evidence; keep history append-only; update governance text and regression tests."
+      ],
+      "outOfScope": [
+        "Changing the status of any existing ticket."
+      ],
+      "acceptanceCriteria": [
+        "Validator and tests accept the transition and reject it without a reason.",
+        "Existing registry validates unchanged."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0158_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0158-lw",
+          "reason": "Ticket created.",
           "evidence": []
         }
       ],

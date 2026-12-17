@@ -10,7 +10,8 @@ public sealed record AIObservation(
     long Tick,
     ulong StateHash,
     WorldIdentityView Identity,
-    CountryView OwnCountry);
+    CountryView OwnCountry,
+    CountryEconomyView? OwnEconomy = null);
 
 /// <summary>A policy result. A null command is an intentional no-op.</summary>
 public sealed record AIDecision(ControllerId Controller, CountryId Country, ControllerCommand? ProposedCommand, string Rationale)
@@ -70,7 +71,20 @@ public sealed class AIController : IAIController
         if (ownCountry is null) throw new InvalidOperationException("AI controller does not have a view of its assigned country");
         if (ownCountry.Control != ControlRelation.Self) throw new InvalidOperationException("AI controller does not hold a grant on its assigned country");
 
-        AIObservation observation = new(Controller, Country, snapshot.Tick, snapshot.StateHash, snapshot.Identity, ownCountry);
+        CountryEconomyView? ownEconomy = null;
+        if (snapshot.Economy is { } economy)
+        {
+            foreach (CountryEconomyView candidate in economy.Countries)
+            {
+                if (candidate.Country == Country)
+                {
+                    ownEconomy = candidate;
+                    break;
+                }
+            }
+        }
+
+        AIObservation observation = new(Controller, Country, snapshot.Tick, snapshot.StateHash, snapshot.Identity, ownCountry, ownEconomy);
         AIDecision decision = _policy.Decide(observation) ?? throw new InvalidOperationException("AI policy returned null");
         if (decision.Controller != Controller || decision.Country != Country)
             throw new InvalidOperationException("AI policy returned a decision for a different controller or country");
@@ -110,4 +124,71 @@ public sealed class TaxPolicyAI : IAIDecisionPolicy
             new SetTaxRate(observation.Controller, observation.Country, _targetBasisPoints),
             "set-tax-rate-to-configured-target");
     }
+}
+
+/// <summary>
+/// Deterministic economy-aware tax policy. Tax is withheld from wages, so a higher rate lowers household income and need satisfaction without guaranteeing more revenue.
+/// Every <c>cooldownTicks</c> it looks at the own economy only: it cuts tax when needs are poorly met, raises it only while needs are healthy and the treasury is thin,
+/// and otherwise holds. Steps are bounded and the rate stays inside [min, max]. The decision is a pure function of the observation.
+/// </summary>
+public sealed class AdaptiveTaxPolicyAI : IAIDecisionPolicy
+{
+    private readonly int _min;
+    private readonly int _max;
+    private readonly int _step;
+    private readonly long _cooldownTicks;
+    private readonly int _lowNeedsPermille;
+    private readonly int _highNeedsPermille;
+    private readonly int _reserveWageTicks;
+
+    public AdaptiveTaxPolicyAI(int minBasisPoints = 500, int maxBasisPoints = 2000, int stepBasisPoints = 250, int cooldownTicks = 30,
+        int lowNeedsPermille = 650, int highNeedsPermille = 800, int reserveWageTicks = 3)
+    {
+        if (minBasisPoints < 0 || maxBasisPoints > Limits.MaxTaxBasisPoints || minBasisPoints > maxBasisPoints) throw new ArgumentOutOfRangeException(nameof(maxBasisPoints));
+        if (stepBasisPoints < 1 || cooldownTicks < 1 || reserveWageTicks < 1) throw new ArgumentOutOfRangeException(nameof(stepBasisPoints));
+        if (lowNeedsPermille < 0 || lowNeedsPermille >= highNeedsPermille || highNeedsPermille > 1000) throw new ArgumentOutOfRangeException(nameof(lowNeedsPermille));
+        _min = minBasisPoints;
+        _max = maxBasisPoints;
+        _step = stepBasisPoints;
+        _cooldownTicks = cooldownTicks;
+        _lowNeedsPermille = lowNeedsPermille;
+        _highNeedsPermille = highNeedsPermille;
+        _reserveWageTicks = reserveWageTicks;
+    }
+
+    public AIDecision Decide(AIObservation observation)
+    {
+        ArgumentNullException.ThrowIfNull(observation);
+        if (observation.OwnEconomy is not { } economy) return Hold(observation, "no-economy-view");
+        if (observation.Tick % _cooldownTicks != 0) return Hold(observation, "cooldown");
+
+        int current = observation.OwnCountry.TaxBasisPoints;
+        int target = current;
+        string rationale = "inside-hysteresis-band";
+        if (economy.NeedSatisfactionPermille < _lowNeedsPermille)
+        {
+            target = Math.Max(_min, current - _step);
+            rationale = "needs-poorly-met-lower-tax";
+        }
+        else if (economy.NeedSatisfactionPermille >= _highNeedsPermille && economy.TreasuryMilli < economy.LastTick.WagesMilli * _reserveWageTicks)
+        {
+            target = Math.Min(_max, current + _step);
+            rationale = "needs-healthy-treasury-thin-raise-tax";
+        }
+        else if (current > _max)
+        {
+            target = _max;
+            rationale = "above-ceiling-lower-tax";
+        }
+        else if (current < _min)
+        {
+            target = _min;
+            rationale = "below-floor-raise-tax";
+        }
+
+        if (target == current) return Hold(observation, rationale);
+        return new AIDecision(observation.Controller, observation.Country, new SetTaxRate(observation.Controller, observation.Country, target), rationale);
+    }
+
+    private static AIDecision Hold(AIObservation observation, string rationale) => new(observation.Controller, observation.Country, null, rationale);
 }

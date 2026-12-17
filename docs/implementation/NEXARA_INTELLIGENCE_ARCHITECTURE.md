@@ -32,7 +32,7 @@ The current implementation is suitable as a foundation for AI, because:
 The following are blocking gaps:
 
 - M1.C production, labour, markets, consumption and demography are not implemented.
-- M1.D public finance is incomplete: the current tax treasury is a placeholder base, not real fiscal data.
+- M1.D public finance is incomplete: tax is now withheld from wages and the treasury is also drained by public spending; budgets and debt are still missing.
 - M1.G save/load is not implemented.
 - C0 provides positive `ControllerId` values for human and AI controllers; the remaining gap is AI decision-making, not controller identity.
 - there is no general AI decision scheduler, strategic planner, personality, memory or provider abstraction; the first deterministic policy slice is now implemented outside the simulation.
@@ -100,7 +100,7 @@ The distinction is important:
 |---|---|
 | AI controller identity and grants | Existing C0 infrastructure |
 | AI observation and proposal contracts | Implemented in `Imperium.Host.AI` |
-| Deterministic tax decision | Implemented as `TaxPolicyAI` |
+| Deterministic tax decisions | `TaxPolicyAI` (fixed target) and `AdaptiveTaxPolicyAI` (reads own `CountryEconomyView`) |
 | Strategic scheduling and long-term planning | Not implemented; future work |
 | Economic, political, diplomatic and military domain AI | Not implemented |
 | Personality, competence and persistent memory | Design only |
@@ -108,9 +108,9 @@ The distinction is important:
 
 ## 4. Minimal implemented AI contracts
 
-`AIController` obtains a `WorldSnapshot` only through `SnapshotFor(ControllerId)`, selects the assigned country's `CountryView`, and passes an immutable `AIObservation` to an `IAIDecisionPolicy`. The observation contains the controller, country, tick, state hash, world identity and own-country view; it does not contain a server snapshot or another controller's grant data.
+`AIController` obtains a `WorldSnapshot` only through `SnapshotFor(ControllerId)`, selects the assigned country's `CountryView`, and passes an immutable `AIObservation` to an `IAIDecisionPolicy`. The observation contains the controller, country, tick, state hash, world identity and own-country view and, when the host provides it, the own-country `CountryEconomyView`; it does not contain a server snapshot or another controller's grant data.
 
-The policy returns an `AIDecision`: an explainable rationale plus an optional `ControllerCommand`. `AIController` checks the decision identity and command issuer before calling the ordinary `ISimHost.Submit` method. `TaxPolicyAI` is deterministic, uses an explicit basis-point target, validates the existing tax limit and returns a no-op when the rate is already correct. It has no Godot, LLM or simulation-state dependency.
+The policy returns an `AIDecision`: an explainable rationale plus an optional `ControllerCommand`. `AIController` checks the decision identity and command issuer before calling the ordinary `ISimHost.Submit` method. `TaxPolicyAI` is deterministic, uses an explicit basis-point target, validates the existing tax limit and returns a no-op when the rate is already correct. It has no Godot, LLM or simulation-state dependency. `AdaptiveTaxPolicyAI` observes need satisfaction, treasury and last-tick wage flow, moves tax in bounded monthly steps inside a soft band and holds inside a hysteresis band; see `TEON-0033-W_AI_COMPAT_REVIEW.md`.
 
 Replay consumes the recorded accepted command log. It does not construct an AI controller or invoke policy code, so replay remains a deterministic simulation operation rather than a model rerun.
 

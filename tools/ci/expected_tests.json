@@ -30,7 +30,7 @@
   "Imperium.Host.Tests.HostIdentityTests": 2,
   "Imperium.Host.Tests.GovernmentPurchaseHostTests": 14,
   "Imperium.Host.Tests.SaveGameAuditTests": 4,
-  "Imperium.Host.Tests.SaveGameTests": 12,
+  "Imperium.Host.Tests.SaveGameTests": 13,
   "Imperium.Host.Tests.SimHostTests": 18,
   "Imperium.Host.Tests.TreasuryClosureTests": 3,
   "Imperium.Host.Tests.WorldSnapshotTests": 6,

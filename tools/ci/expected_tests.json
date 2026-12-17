@@ -50,6 +50,7 @@
   "Imperium.Sim.Tests.WorldGenerationTests": 444,
   "Imperium.Sim.Tests.GovernmentPurchaseTests": 12,
   "Imperium.Sim.Tests.StapleGuaranteeTests": 11,
+  "Imperium.Sim.Tests.WorldContiguityTests": 8,
   "Imperium.Sim.Tests.EconomyAcceptanceTests": 9,
   "Imperium.Host.Tests.EconomyAcceptanceHostTests": 15
 }

@@ -8,7 +8,7 @@ namespace Imperium.Sim.World;
 
 /// <summary>
 /// Deterministic M1 world: a 48x32 cell grid cut into 24 provinces by an integer Voronoi diagram around jittered sites
-/// on a 6x4 lattice. Provinces are dealt to countries in lattice snake order, so each country is contiguous.
+/// on a 6x4 lattice. Provinces are dealt to countries in lattice snake order, so each country is contiguous (see DealingOrder for when the map breaks a lattice link).
 /// Integer arithmetic only; every collection is built and visited in id order.
 /// </summary>
 public static class WorldGenerator
@@ -54,7 +54,6 @@ public static class WorldGenerator
         if (countryCount is < 1 or > MaxCountries) throw new ArgumentOutOfRangeException(nameof(countryCount), $"countryCount must be 1..{MaxCountries}");
 
         int[] cells = BuildCells(seed);
-        int[] owners = AssignOwners(countryCount);
         int[] cellCount = new int[ProvinceCount + 1];
         long[] sumX = new long[ProvinceCount + 1];
         long[] sumY = new long[ProvinceCount + 1];
@@ -73,6 +72,8 @@ public static class WorldGenerator
                 if (y + 1 < Height) Link(adjacent, p, cells[(y + 1) * Width + x]);
             }
         }
+
+        int[] owners = AssignOwners(countryCount, adjacent);
 
         int[] centerX = new int[ProvinceCount + 1];
         int[] centerY = new int[ProvinceCount + 1];
@@ -245,8 +246,9 @@ public static class WorldGenerator
     private static int LowerForeign(int current, int candidate, int own) =>
         candidate != own && (current == 0 || candidate < current) ? candidate : current;
 
-    private static int[] AssignOwners(int countryCount)
+    private static int[] AssignOwners(int countryCount, bool[,] adjacent)
     {
+        int[] order = DealingOrder(adjacent);
         int[] owners = new int[ProvinceCount + 1];
         int baseSize = ProvinceCount / countryCount;
         int extra = ProvinceCount % countryCount;
@@ -254,18 +256,63 @@ public static class WorldGenerator
         int remaining = baseSize + (extra > 0 ? 1 : 0);
         for (int k = 0; k < ProvinceCount; k++)
         {
-            int row = k / SiteColumns;
-            int offset = k % SiteColumns;
-            int col = row % 2 == 0 ? offset : SiteColumns - 1 - offset;
             if (remaining == 0)
             {
                 country++;
                 remaining = baseSize + (country <= extra ? 1 : 0);
             }
-            owners[row * SiteColumns + col + 1] = country;
+            owners[order[k]] = country;
             remaining--;
         }
         return owners;
+    }
+
+    /// <summary>
+    /// A path through every province in which consecutive provinces share a border on the map, so any run of it is contiguous.
+    /// The lattice snake order is preferred (it is a path while the Voronoi diagram keeps all lattice neighbours adjacent); where jitter
+    /// has severed one of its links, a depth-first search takes the first province of the snake order that still continues the path, then the lowest-numbered neighbours.
+    /// </summary>
+    private static int[] DealingOrder(bool[,] adjacent)
+    {
+        int[] snake = new int[ProvinceCount];
+        int[] rank = new int[ProvinceCount + 1];
+        for (int k = 0; k < ProvinceCount; k++)
+        {
+            int row = k / SiteColumns;
+            int offset = k % SiteColumns;
+            int col = row % 2 == 0 ? offset : SiteColumns - 1 - offset;
+            snake[k] = row * SiteColumns + col + 1;
+            rank[snake[k]] = k;
+        }
+
+        int[] path = new int[ProvinceCount];
+        bool[] used = new bool[ProvinceCount + 1];
+        path[0] = snake[0];
+        used[snake[0]] = true;
+        if (!Extend(1)) throw new InvalidOperationException("World generation found no path through all provinces");
+        return path;
+
+        bool Extend(int length)
+        {
+            if (length == ProvinceCount) return true;
+            int from = path[length - 1];
+            int[] candidates = new int[ProvinceCount];
+            int count = 0;
+            for (int q = 1; q <= ProvinceCount; q++)
+            {
+                if (!used[q] && adjacent[from, q]) candidates[count++] = q;
+            }
+            Array.Sort(candidates, 0, count, System.Collections.Generic.Comparer<int>.Create((a, b) => rank[a] != rank[b] ? rank[a].CompareTo(rank[b]) : a.CompareTo(b)));
+            for (int i = 0; i < count; i++)
+            {
+                int q = candidates[i];
+                used[q] = true;
+                path[length] = q;
+                if (Extend(length + 1)) return true;
+                used[q] = false;
+            }
+            return false;
+        }
     }
 
     private static void Link(bool[,] adjacent, int a, int b)

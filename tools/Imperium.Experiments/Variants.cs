@@ -24,7 +24,7 @@ internal static class Variants
         "proc-jobs-x0.5", "proc-jobs-x2", "proc-jobs-x4",
         "cons-x0.5", "cons-x0.75", "cons-x1.5", "cons-x2",
         "wage-share-500", "wage-share-850", "wage-min-50", "wage-min-200", "workforce-450", "workforce-750",
-        "tax-0", "tax-20", "tax-40", "spend-500",
+        "tax-0", "tax-20", "tax-40", "spend-0", "spend-250", "spend-500",
         "demand-all-goods", "price-cover-5", "price-cover-20", "labour-fast", "labour-slow",
     };
 
@@ -64,7 +64,7 @@ internal static class Variants
             case "wage-min-200": return rules with { WagePerWorker = new Money(200) };
             case "workforce-450": return rules with { Labour = rules.Labour with { WorkforcePermille = 450 } };
             case "workforce-750": return rules with { Labour = rules.Labour with { WorkforcePermille = 750 } };
-            case "tax-0": case "tax-20": case "tax-40": case "spend-500": return rules;
+            case "tax-0": case "tax-20": case "tax-40": case "spend-0": case "spend-250": case "spend-500": return rules;
             case "demand-all-goods": return AllGoodsDemand(rules);
             case "price-cover-5": return rules with { PriceTargetCoverDays = 5 };
             case "price-cover-20": return rules with { PriceTargetCoverDays = 20 };
@@ -84,6 +84,8 @@ internal static class Variants
                 "tax-0" => rules with { InitialTaxBasisPoints = 0 },
                 "tax-20" => rules with { InitialTaxBasisPoints = 2000 },
                 "tax-40" => rules with { InitialTaxBasisPoints = 4000 },
+                "spend-0" => rules with { InitialSpendingPermille = 0 },
+                "spend-250" => rules with { InitialSpendingPermille = 250 },
                 "spend-500" => rules with { InitialSpendingPermille = 500 },
                 _ => rules,
             };

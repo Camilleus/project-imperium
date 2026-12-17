@@ -32,6 +32,12 @@ public partial class Main : Node
         GetWindow().Title = "Imperium";
         GetWindow().MinSize = new Vector2I(1000, 640);
 
+        if (Array.IndexOf(args, "--smoke-spectator") >= 0)
+        {
+            _ = SpectatorSmokeAsync();
+            return;
+        }
+
         if (Array.IndexOf(args, "--smoke-ui") >= 0)
         {
             _ = UiSmokeAsync();
@@ -83,17 +89,60 @@ public partial class Main : Node
         GetTree().Quit(ok ? 0 : 1);
     }
 
+    /// <summary>
+    /// Drives a spectator session through the real screen: runs the clock at speed 5, pauses, switches the watched country, tries to command a country (the host must refuse),
+    /// browses the past and returns to the present, and checks none of that changed the world. Prints one <c>IMPERIUM_SPECTATOR_SMOKE</c> line and quits.
+    /// </summary>
+    private async System.Threading.Tasks.Task SpectatorSmokeAsync()
+    {
+        WorldScreen world = StartGame(42, 1, true);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool mode = _bridge.Spectator && _bridge.Snapshot.Countries.Length == 4;
+        Reject refused = Reject.None;
+        _bridge.ResultReceived += r => refused = r.Reason;
+        _bridge.Submit(new SetTaxRate(_bridge.Player, new CountryId(2), 3000));
+        _bridge.Step(1);
+        bool unauthorised = refused == Reject.NotAuthorized && _bridge.Snapshot.Countries[1].TaxBasisPoints != 3000;
+
+        _bridge.Clock.SetSpeed(5);
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        _bridge.Clock.Pause();
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        long paused = _bridge.Snapshot.Tick;
+        for (int i = 0; i < 10; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool timeOk = paused > 10 && _bridge.Snapshot.Tick == paused;
+
+        world.Observer.CountryPicker.Select(2);
+        world.Observer.CountryPicker.EmitSignal(OptionButton.SignalName.ItemSelected, 2L);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool observed = _bridge.PlayerCountry.Value == 3 && world.Observer.ReportText.Contains("Country 3", StringComparison.Ordinal);
+
+        ulong hash = _bridge.Snapshot.StateHash;
+        int log = _bridge.DecisionLog.Count;
+        world.ViewPast(paused / 2, true);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool inPast = world.Timeline.Model.ViewingPast && world.Timeline.Model.Cursor == paused / 2;
+        world.ViewPast(long.MaxValue, true);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool back = !world.Timeline.Model.ViewingPast && _bridge.Snapshot.StateHash == hash && _bridge.DecisionLog.Count == log;
+
+        bool ok = mode && unauthorised && timeOk && observed && inPast && back;
+        GD.Print($"IMPERIUM_SPECTATOR_SMOKE {(ok ? "OK" : "FAIL")} mode={mode} unauthorised={unauthorised} time={timeOk} ticks={paused} observed={observed} past={inPast} back={back}");
+        GetTree().Quit(ok ? 0 : 1);
+    }
+
     private void ShowMenu()
     {
         Swap(null);
         var menu = new MainMenu();
-        menu.NewGameRequested += (seed, country) => StartGame(seed, country);
+        menu.NewGameRequested += (seed, country, spectator) => StartGame(seed, country, spectator);
         Swap(menu);
     }
 
-    private WorldScreen StartGame(ulong seed, int country = 1)
+    private WorldScreen StartGame(ulong seed, int country = 1, bool spectator = false)
     {
-        _bridge.StartNewGame(seed, 4, country);
+        if (spectator) _bridge.StartSpectatorGame(seed, 4);
+        else _bridge.StartNewGame(seed, 4, country);
         var world = new WorldScreen(_bridge);
         world.MenuRequested += ShowMenu;
         Swap(world);
@@ -122,7 +171,7 @@ public partial class Main : Node
             GetTree().Quit(menuError == Error.Ok ? 0 : 1);
             return;
         }
-        WorldScreen world = StartGame(seed, country);
+        WorldScreen world = StartGame(seed, country, Array.IndexOf(args, "--spectator") >= 0);
         if (Array.IndexOf(args, "--demo-policy") >= 0)
         {
             for (int d = 0; d < days; d += 40)

@@ -120,6 +120,10 @@ public sealed class HistoryBrowser : IHistoryBrowser
     private Func<HistoryEvent, bool> Visibility(ControllerId viewer)
     {
         RequireViewer(viewer);
+        foreach (ControllerInfo c in _sim.Controllers())
+        {
+            if (c.Id == viewer.Value && c.Kind == Imperium.Sim.ControllerKind.Observer) return _ => true;
+        }
         var own = new HashSet<int>();
         foreach (GrantInfo g in _sim.Grants())
         {

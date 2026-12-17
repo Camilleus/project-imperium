@@ -319,6 +319,16 @@
         "docs/architecture/HISTORICAL_ATLAS.md",
         "docs/implementation/TEON-0159_REPORT.md"
       ]
+    },
+    {
+      "id": "POST-M1.SPECTATOR",
+      "epicId": "E-POST-M1",
+      "title": "Spectator mode and autonomous world",
+      "objective": "Let a player watch the same living simulation without ruling a country, with the world driven only by real deterministic AI through the ordinary command path.",
+      "sources": [
+        "docs/architecture/SPECTATOR_MODE.md",
+        "docs/implementation/TEON-0160_REPORT.md"
+      ]
     }
   ],
   "tasks": [
@@ -3392,6 +3402,135 @@
       "updatedOn": "2026-12-17",
       "recordedOn": "2026-12-17",
       "trigger": "A mechanic that changes province ownership or control is approved."
+    },
+    {
+      "id": "TEON-0055-W",
+      "title": "Spectator mode foundation: observer controller, AI orchestrator, observer UI and five-speed time controls",
+      "featureId": "POST-M1.SPECTATOR",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "SPECIFIED",
+      "priority": "P1",
+      "objective": "A session with no human and no ruled country where an Observer controller with no grants watches a world driven by the existing AI through the ordinary command path.",
+      "scope": [
+        "ControllerKind.Observer enforced by authorization; WorldParams and NewWorldOptions Spectator; AIOrchestrator; observer full-view snapshot and history visibility; save of the session mode; client spectator menu, observer panel, speeds 1-5, advance buttons, pause on event; tests and long-run measurements."
+      ],
+      "outOfScope": [
+        "New AI behaviours, war, diplomacy, rulers, religion, multiplayer spectating, persisting AI policy configuration in saves."
+      ],
+      "acceptanceCriteria": [
+        "Observer commands are refused by the host and change nothing; the world runs unattended without faults; replay and load never call a policy; slicing ticks differently gives the same state hash.",
+        "A spectator can browse history and return to the present with an identical world."
+      ],
+      "dependencies": [],
+      "sources": [
+        "docs/implementation/TEON-0160_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0160-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17"
+    },
+    {
+      "id": "TEON-0056-H",
+      "title": "Autonomy findings: low employment, shrinking population and hoarded treasuries in unattended worlds",
+      "featureId": "POST-M1.SPECTATOR",
+      "category": "H",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P2",
+      "objective": "Decide whether the observed 35-40 percent employment, 7-30 percent population loss over 10-50 years and treasuries growing to 25-39 thousand with no spending reflect intended M1 economics or missing government AI.",
+      "scope": [
+        "Review TEON-0160 long-run numbers against the economy design; propose either documented expected behaviour or new tickets."
+      ],
+      "outOfScope": [
+        "Tuning parameters to improve the numbers."
+      ],
+      "acceptanceCriteria": [
+        "A written decision per finding, each with evidence from at least three seeds."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0033-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/implementation/TEON-0160_REPORT.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0160-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "An economic policy AI exists or the owner asks for a review."
+    },
+    {
+      "id": "TEON-0057-W",
+      "title": "AI orchestration for opponents in player sessions and AI policy identity in saves",
+      "featureId": "POST-M1.SPECTATOR",
+      "category": "W",
+      "status": "OPEN",
+      "readiness": "DEFERRED",
+      "priority": "P3",
+      "objective": "Let player sessions run AI countries through the same orchestrator and make the policy that produced a save part of what a save records.",
+      "scope": [
+        "Opt-in AI opponents in player mode; save line naming the policy set and version; load refuses or warns on mismatch."
+      ],
+      "outOfScope": [
+        "New policies."
+      ],
+      "acceptanceCriteria": [
+        "A player session with AI opponents replays and loads to the same hash; a mismatched policy set is reported at load."
+      ],
+      "dependencies": [
+        {
+          "taskId": "TEON-0050-W",
+          "relation": "requires",
+          "reason": "declared at creation"
+        }
+      ],
+      "sources": [
+        "docs/architecture/SPECTATOR_MODE.md"
+      ],
+      "links": [],
+      "execution": null,
+      "history": [
+        {
+          "from": null,
+          "to": "OPEN",
+          "at": "2026-12-17",
+          "actor": "claude-agent-teon0160-lw",
+          "reason": "Ticket created.",
+          "evidence": []
+        }
+      ],
+      "createdOn": "2026-12-17",
+      "updatedOn": "2026-12-17",
+      "recordedOn": "2026-12-17",
+      "trigger": "A second AI policy exists or player sessions need AI opponents."
     }
   ]
 }

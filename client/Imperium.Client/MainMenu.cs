@@ -11,7 +11,10 @@ public partial class MainMenu : Control
 
     private OptionButton _country = null!;
 
-    public event Action<ulong, int>? NewGameRequested;
+    private OptionButton _mode = null!;
+
+    /// <summary>Seed, country to rule (ignored when spectating), and whether to spectate.</summary>
+    public event Action<ulong, int, bool>? NewGameRequested;
 
     public override void _Ready()
     {
@@ -35,11 +38,17 @@ public partial class MainMenu : Control
         _seed = new LineEdit { Text = "42", PlaceholderText = "any whole number", CustomMinimumSize = new Vector2(0, 36) };
         _seed.TextSubmitted += _ => StartGame();
         box.AddChild(_seed);
+        box.AddChild(Styled(new Label { Text = "Mode" }, 14, Palette.Parchment));
+        _mode = new OptionButton { CustomMinimumSize = new Vector2(0, 36) };
+        _mode.AddItem("Play a country");
+        _mode.AddItem("Spectate: the AI governs every country");
+        _mode.ItemSelected += index => _country.Disabled = index == 1;
+        box.AddChild(_mode);
         box.AddChild(Styled(new Label { Text = "Country to rule" }, 14, Palette.Parchment));
         _country = new OptionButton { CustomMinimumSize = new Vector2(0, 36) };
         for (int i = 1; i <= 4; i++) _country.AddItem("Country " + i);
         box.AddChild(_country);
-        box.AddChild(Styled(new Label { Text = "The other three countries are governed by AI." }, 12, new Color(Palette.Parchment, 0.7f)));
+        box.AddChild(Styled(new Label { Text = "In play mode the other three countries hold their starting policy; spectators watch the AI tax rule on all four." }, 12, new Color(Palette.Parchment, 0.7f)));
         _error = Styled(new Label(), 13, new Color(0.9f, 0.45f, 0.4f));
         box.AddChild(_error);
 
@@ -59,7 +68,7 @@ public partial class MainMenu : Control
             _error.Text = "The seed must be a whole number, 0 or more.";
             return;
         }
-        NewGameRequested?.Invoke(seed, _country.Selected + 1);
+        NewGameRequested?.Invoke(seed, _country.Selected + 1, _mode.Selected == 1);
     }
 
     private static Label Styled(Label label, int size, Color color)

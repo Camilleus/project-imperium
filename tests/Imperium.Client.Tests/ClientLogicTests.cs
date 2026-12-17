@@ -132,6 +132,18 @@ public class SimClockTests
         Assert.Equal(ticks, clock.Consume(seconds));
     }
 
+    [Theory]
+    [InlineData(4, 15)]
+    [InlineData(5, 60)]
+    public void FastSpeeds_ProduceTheirRateAcrossNormalFrames(int speed, int ticksPerSecond)
+    {
+        var clock = new SimClock();
+        clock.SetSpeed(speed);
+        int total = 0;
+        for (int i = 0; i < 60; i++) total += clock.Consume(1.0 / 60);
+        Assert.InRange(total, ticksPerSecond - 1, ticksPerSecond);
+    }
+
     [Fact]
     public void FractionalFrames_AccumulateWithoutLosingTime()
     {
@@ -172,6 +184,6 @@ public class SimClockTests
     {
         var clock = new SimClock();
         Assert.Throws<System.ArgumentOutOfRangeException>(() => clock.SetSpeed(0));
-        Assert.Throws<System.ArgumentOutOfRangeException>(() => clock.SetSpeed(4));
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => clock.SetSpeed(6));
     }
 }

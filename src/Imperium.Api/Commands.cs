@@ -31,6 +31,7 @@ public enum ControllerKind
 {
     Human = 1,
     Ai = 2,
+    Observer = 3,
 }
 
 /// <summary>What a grant allows on its target country. M1 defines one permission; the flag layout leaves room for narrower grants.</summary>

@@ -53,6 +53,9 @@ public sealed class Simulation
 
     public EconomyFlowSnapshot EconomyFlows => (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).Flows();
 
+    /// <summary>Read-only experiment diagnostics derived from the last tick's ledger and the current state. Not part of the state hash.</summary>
+    public EconomyDiagnostics Diagnostics => (_economy ?? throw new InvalidOperationException("Economy has not been seeded")).Diagnostics();
+
     public GameDate Date => StartDate.AddDays(_tick);
 
     public static Simulation Create(WorldParams parameters)

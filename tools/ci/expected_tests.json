@@ -45,5 +45,7 @@
   "Imperium.Sim.Tests.LedgerTests": 13,
   "Imperium.Sim.Tests.PublicFinanceTests": 15,
   "Imperium.Sim.Tests.SimulationTests": 24,
-  "Imperium.Sim.Tests.WorldGenerationTests": 444
+  "Imperium.Sim.Tests.WorldGenerationTests": 444,
+  "Imperium.Sim.Tests.EconomyAcceptanceTests": 9,
+  "Imperium.Host.Tests.EconomyAcceptanceHostTests": 15
 }

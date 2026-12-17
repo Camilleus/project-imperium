@@ -80,7 +80,7 @@ internal sealed partial class EconomyState
                 foreach (RecipeInput input in recipe.Inputs) batches = Math.Min(batches, _ledger.Stock(company.Account, input.GoodId).Milli / input.Amount.Milli);
                 inputLimit = batches == long.MaxValue ? target : (int)Math.Min(int.MaxValue, (long)((Int128)batches * recipe.LabourPerBatch.Milli / Quantity.Scale));
             }
-            int desired = inputLimit >= 0 ? Math.Min(target, inputLimit) : target;
+            int desired = Math.Min(UsefulJobs(company), inputLimit >= 0 ? Math.Min(target, inputLimit) : target);
             Money wageRate = WageRate(company);
             Money funds = _ledger.Balance(company.Account);
             Money shortfall = wageRate.MulRatio(desired, 1) - funds;
